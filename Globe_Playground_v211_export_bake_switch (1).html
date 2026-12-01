@@ -404,7 +404,7 @@ canvas{touch-action:none!important}
 <label class=r>3D cloud quality<select id=cvq><option value=0>Fast<option value=1>Balanced<option value=2>High<option value=3>Ultra</select></label><p class=hint>Sharper, smoother edges for the volumetric clouds (fall and normal view). High and Ultra use more battery. If the clouds lag badly for about 10 seconds in a row, they ease down one step for a while and come back to your setting by themselves once it runs smoothly; short hiccups are ignored.</p>
 <label class=r>God rays<input type=range id=fry min=0 max=2 step=.05></label><p class=hint>Sun shafts streaming through gaps in the clouds. Strongest when the sun is low and in front of you.</p>
 <label class=r>Cloud clearance (km)<input type=range id=cvd min=2 max=20 step=1></label><p class=hint>A tiny soft bubble around the camera so clouds never pop up right on the lens. It is kept small on purpose, so inside the clouds you are fully surrounded by them, just like in fall mode.</p>
-<label class="fade-switch"><input type=checkbox id=cloudfade><span>Fade clouds when zooming in (like Google Earth)</span></label><p class=hint>Off = clouds stay visible all the way down to surface view.</p><label class="fade-switch"><input type=checkbox id=cshadow><span>Clouds cast shadows on land and ocean</span></label><label class=r>Cloud shadow strength<input type=range id=cshadamt min=0 max=1 step=.01></label><label class=r>Cloud shadow distance<input type=range id=cshadlen min=1 max=40 step=1></label><p class="hint">Shadows are cast down onto the ground or sea, offset away from the sun by the cloud height. They stay crisp at midday, stretch long at sunrise and sunset, and fade smoothly into twilight. Distance exaggerates the offset so you can see shadows from orbit; lower it for a realistic, tighter shadow.</p><div class="cpk"><div class="cpk-head"><span>Cloud color (full daylight)</span><button type="button" id="cpkbtn" class="cpk-sw" aria-label="Open cloud color picker"></button></div><div class="cpk-body" id="cpkbody" hidden><div class="cpk-presets" id="cpkpre"></div><label class=r>Hue<input type=range id=cpkh min=0 max=360 step=1></label><label class=r>Saturation<input type=range id=cpks min=0 max=100 step=1></label><label class=r>Brightness<input type=range id=cpkv min=0 max=100 step=1></label><label class=r>Hex<input type=text id=cpkhex maxlength=7 autocapitalize=off autocomplete=off spellcheck=false></label></div></div><p class=hint>White keeps clouds bright. Pick gray or black to dim only the middle of the day side; the soft twilight edge stays exactly as it is.</p><label class=r>Cloud drift speed<input type=range id=cdr min=0 max=4 step=.05></label><div class="r s"><button type="button" id="cloudreset">Reset cloud position</button></div><p class=hint>Clouds slowly rotate around the planet, each layer at a slightly different speed. Follows Auto rotate and Rotation speed.</p><div id="cloudLayers" class="spec-layers"></div></details>
+<label class="fade-switch"><input type=checkbox id=cloudfade><span>Fade clouds when zooming in (like Google Earth)</span></label><p class=hint>Off = clouds stay visible all the way down to surface view.</p><label class="fade-switch"><input type=checkbox id=cshadow><span>Clouds cast shadows on land and ocean</span></label><label class=r>Cloud shadow strength<input type=range id=cshadamt min=0 max=1 step=.01></label><label class=r>Cloud shadow distance<input type=range id=cshadlen min=1 max=40 step=1></label><p class="hint">Shadows are cast down onto the ground or sea, offset away from the sun by the cloud height. They stay crisp at midday, stretch long at sunrise and sunset, and fade smoothly into twilight. Distance exaggerates the offset so you can see shadows from orbit; lower it for a realistic, tighter shadow.</p><div class="cpk"><div class="cpk-head"><span>Cloud color (full daylight)</span><button type="button" id="cpkbtn" class="cpk-sw" aria-label="Open cloud color picker"></button></div><div class="cpk-body" id="cpkbody" hidden><div class="cpk-presets" id="cpkpre"></div><label class=r>Hue<input type=range id=cpkh min=0 max=360 step=1></label><label class=r>Saturation<input type=range id=cpks min=0 max=100 step=1></label><label class=r>Brightness<input type=range id=cpkv min=0 max=100 step=1></label><label class=r>Hex<input type=text id=cpkhex maxlength=7 autocapitalize=off autocomplete=off spellcheck=false></label></div></div><p class=hint>White keeps clouds bright. Pick gray or black to dim only the middle of the day side; the soft twilight edge stays exactly as it is.</p><label class=r>Cloud drift speed<input type=range id=cdr min=0 max=4 step=.05></label><div class="r s"><button type="button" id="cloudreset">Reset cloud position</button></div><p class=hint>Clouds slowly rotate around the planet, each layer at a slightly different speed. Follows Auto rotate and Time speed.</p><div id="cloudLayers" class="spec-layers"></div></details>
 <details id="specMenu"><summary>Specular mapper & slots</summary><p class=hint>Use up to ten additive specular layers over the planet texture. Each layer is independently named, uploaded, blended, saved, and restored. Name and tune each layer, then save the organized stack in a slot. Atmo edge is a separate twilight-only effect and never uses the map, map opacity, map color, or orbit blend. Save named map sets in slots; they survive refreshes.</p><div class="sme-launch"><button type="button" id="smeOpenBtn">🎨 Speculator Mapper Editor</button><button type="button" id="smeLibBtn">🗂️ Collected maps (<span id="smeCount">0</span>)</button></div><p class="hint">Build maps from a diffuse texture in the editor and tap 📥 Collect. They are saved with your globe and appear under every layer's Choose image, so there is nothing to download or re-upload.</p><div id="specLayers" class="spec-layers" aria-label="Specular map layers"></div><div class="r s"><button type="button" id="layeradd"></button></div><div class="spec-map-preview"><canvas id=specmappreview width=320 height=160></canvas><small class="map-upload-status" id=upsstatus>No specular map selected</small></div><div class="spec-card"><h4>Map response</h4><label class=r>Map intensity<input type=range id=spm min=0 max=2 step=.01></label><label class=r>Map opacity<input type=range id=spopacity min=0 max=1 step=.01></label><label class="r color-row">Specular color<input type=color id=spcolor value="#ffffff" aria-label="Specular color"></label><label class=r>Orbit-to-surface blend<input type=range id=spfade min=0 max=1 step=.01></label></div><div class="spec-card"><h4>Saved map slots</h4><label class="r s">Choose map slot<select id=slot><option value="">Choose a saved slot</option></select></label><label class="r s">Slot name<input id=slotname type=text maxlength=32 placeholder="e.g. Blue marble / ice pass"></label><div class="r bt slot-actions"><button id=slotsave>Save as new slot</button><button id=slotload>Load slot</button></div><div class="r bt slot-actions"><button id=slotdelete>Delete slot</button><button id=slotsnap>Update selected slot</button></div><p class=hint id=slotstatus>Pick a slot to load or update it, or name it and tap Save as new slot. Slots store the color map, height map, all ten specular layers (names and opacities) and Atmo edge settings for this planet.</p></div></details><details><summary>Export</summary><label class=r>Resolution<select id=xr><option value=4096>4k<option value=8192>8k<option value=12288>12k<option value=16384>16k<option value=20480>20k<option value=40960>40k</select></label><label class="fade-switch"><input type=checkbox id=xbk><span>Surface bake</span></label>
 <label class=r>Type<select id=xt><option value=0>Everything (texture, relief, layers, clouds)<option value=1>Colour only<option value=2>Height map<option value=3>Normal map<option value=4>Colour + relief only</select></label>
 <label class=r>Format<select id=xf><option value=0>PNG (lossless, any size)<option value=1>JPEG (smaller, up to 20k)</select></label>
@@ -3392,7 +3392,7 @@ function cinPathBuild(){CP.ver=CIN.ver;CP.t=performance.now();CP.P=null;CP.K=nul
   for(let k=0;k<n-1;k++)for(let j=0;j<per;j++){const t=CIN.times[k]+(CIN.times[k+1]-CIN.times[k])*j/per,v=cinSample(t),d=cinVec(v.lat,v.lon),r0=rad(v.lat,v.lon,v.alt);P[o++]=d[0]*r0;P[o++]=d[1]*r0;P[o++]=d[2]*r0}
   const v=cinSample(CIN.total),d=cinVec(v.lat,v.lon),r0=rad(v.lat,v.lon,v.alt);P[o++]=d[0]*r0;P[o++]=d[1]*r0;P[o++]=d[2]*r0;CP.P=P;CP.n=tot}}
 function cinPathDraw(){const c=cinPC,x=cinPX,bd=document.body;
- const want=!!S.cinShow&&CIN.frames.length>0&&!CIN.playing&&!CIN.recording&&!CIN.off&&!FALL.on&&!bd.classList.contains('cinp')&&!bd.classList.contains('addp');
+ const want=!!S.cinShow&&CIN.frames.length>0&&!CIN.playing&&!CIN.recording&&!CIN.off&&!FALL.on&&!bd.classList.contains('cinp')&&!bd.classList.contains('addp')&&!bd.classList.contains('uioff229')/* v229: UI off = no keyframe markers to grab */;
  if(!want){CP.hit=[];if(CP.drag||CP.pend)cinDragCancel();if(CP.on){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);CP.on=false}return}
  const dp=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;if(c.width!==Math.round(W*dp)||c.height!==Math.round(H*dp)){c.width=Math.round(W*dp);c.height=Math.round(H*dp)}
  x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,W,H);CP.on=true;CP.hit=[];
@@ -5044,7 +5044,7 @@ if(k>0&&!window.__imp&&(ov||(MB.ok&&MB.b===S.body))){const Rp=B[S.body][0],cl=Ma
 ['ai','ad','az','lhz','ag','ao','ah'].forEach(k=>{$(k).value=S[k];$(k).oninput=e=>{S[k]=+e.target.value;setAtm();apply(1)};$(k).onchange=sv});
 ['tw','tsp','msp'].forEach(k=>{$(k).value=S[k];$(k).oninput=e=>{S[k]=+e.target.value;apply(1)};$(k).onchange=sv});
 const csw=$('cshadow');csw.checked=!!S.cshadow;csw.onchange=()=>{S.cshadow=csw.checked?1:0;updateShadows();sv()};
-const sn=()=>{const d=((S.doy%365)+365)%365,dec=S.tilt*Math.sin(6.283185307*(d-80)/365),nm=d>=80&&d<172?"Spring to summer":d>=172&&d<266?"Summer to autumn":d>=266&&d<355?"Autumn to winter":"Winter to spring",e=$('seasonnote');if(e)e.textContent="Northern hemisphere: "+nm+" · sun declination "+dec.toFixed(1)+"°"};
+const sn=()=>{if(window.UI229&&UI229.note){try{UI229.note()}catch(_){}return}/* v229 */const d=((S.doy%365)+365)%365,dec=S.tilt*Math.sin(6.283185307*(d-80)/365),nm=d>=80&&d<172?"Spring to summer":d>=172&&d<266?"Summer to autumn":d>=266&&d<355?"Autumn to winter":"Winter to spring",e=$('seasonnote');if(e)e.textContent="Northern hemisphere: "+nm+" · sun declination "+dec.toFixed(1)+"°"};
 ['spin','tilt','cdr','cshadamt','cshadlen'].forEach(/* v229: no day-of-year slider any more */k=>{$(k).value=S[k];$(k).oninput=e=>{S[k]=+e.target.value;sn();try{seaUni()}catch(_){}};$(k).onchange=sv});sn();try{seaUni()}catch(_){}{const cv=$('seaV');if(cv){cv.checked=!(S.seaV===0||S.seaV===false);cv.onchange=()=>{S.seaV=cv.checked?1:0;seaUni();sv()}}}{const cb=$('seaOn');if(cb){cb.checked=!!S.sea;cb.onchange=()=>{S.sea=cb.checked?1:0;applyMoonTiles();sv()}}['seaSn','seaIc','seaSp','seaPt'].forEach(k=>{const e=$(k);if(!e)return;e.value=S[k];e.oninput=()=>{S[k]=+e.value;seaUni()};e.onchange=sv})}(function(){const h2x=(h,sa,v)=>{sa/=100;v/=100;const f=n=>{const k=(n+h/60)%6;return v-v*sa*Math.max(0,Math.min(k,4-k,1))};return'#'+[f(5),f(3),f(1)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')},x2h=x=>{const r=parseInt(x.slice(1,3),16)/255,g=parseInt(x.slice(3,5),16)/255,b=parseInt(x.slice(5,7),16)/255,mx2=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx2-mn;let h=0;if(d){h=mx2===r?((g-b)/d)%6:mx2===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return{h:Math.round(h),s:Math.round(mx2?d/mx2*100:0),v:Math.round(mx2*100)}};
  const sw=$('cpkbtn'),body=$('cpkbody'),H=$('cpkh'),Sa=$('cpks'),Va=$('cpkv'),hx=$('cpkhex'),pre=$('cpkpre');let cur=x2h(/^#[0-9a-f]{6}$/i.test(S.ccolor||'')?S.ccolor:'#ffffff');
  const paint=()=>{const hex=h2x(cur.h,cur.s,cur.v);S.ccolor=hex;sw.style.background=hex;H.value=cur.h;Sa.value=cur.s;Va.value=cur.v;if(document.activeElement!==hx)hx.value=hex;H.style.background='linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)';Sa.style.background='linear-gradient(90deg,'+h2x(cur.h,0,cur.v)+','+h2x(cur.h,100,cur.v)+')';Va.style.background='linear-gradient(90deg,#000,'+h2x(cur.h,cur.s,100)+')'};
@@ -7945,7 +7945,7 @@ function apAcc(L,GM,out){for(let i=0;i<L.length;i++){const a=L[i],p=a.gp,r=Math.
 function apPhys(){const L=MN.items.filter(m=>m.grav&&m.gp&&m.gv&&!m.cr),d=MN.days||0;if(!L.length){AP.pd=undefined;return}
  if(AP.pd===undefined)AP.pd=d;let dt=(d-AP.pd)*86400;AP.pd=d;if(!(dt>0))return;
  const R=B[S.body][0],GM=AP_GM[S.body]||398600,n=Math.min(400,Math.max(1,Math.ceil(dt/30))),h=dt/n,A=[];
- for(let s=0;s<n;s++){apAcc(L,GM,A);L.forEach((m,i)=>{for(let k=0;k<3;k++)m.gv[k]+=A[i][k]*h/2;for(let k=0;k<3;k++)m.gp[k]+=m.gv[k]*h});apAcc(L,GM,A);L.forEach((m,i)=>{for(let k=0;k<3;k++)m.gv[k]+=A[i][k]*h/2})}
+ for(let s=0;s<n;s++){apAcc(L,GM,A);L.forEach((m,i)=>{for(let k=0;k<3;k++)m.gv[k]+=A[i][k]*h/2;for(let k=0;k<3;k++)m.gp[k]+=m.gv[k]*h});apAcc(L,GM,A);L.forEach((m,i)=>{for(let k=0;k<3;k++)m.gv[k]+=A[i][k]*h/2});if(n>1&&L.some(m=>Math.hypot(m.gp[0],m.gp[1],m.gp[2])<R+m.rad+2500))break/* v229: high time speeds take big steps - check for a crash at every substep */}
  const dead=new Set();
  for(const m of L){const r=Math.hypot(m.gp[0],m.gp[1],m.gp[2]);m.dist=Math.max(.01,r/R);if(r<R+m.rad+2500){try{mnCrashGo(m,{fromGrav:1});apNote(m.name+' is falling into the planet.')}catch(e){console.warn('grav impact',e);dead.add(m.id)}}}
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(dead.has(a.id)||dead.has(b.id)||a.cr||b.cr)continue;
@@ -11943,17 +11943,18 @@ try{(function(){
 /* v229: Solar UI phase 1 - UI on/off pill, tap-a-body "Customize" chip, top info card, name labels under bodies */
 #pn{z-index:10}
 /* v229: bottom controls sit a little higher so the UI pill fits underneath them */
-.pd{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 18px)}
-#fbar{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 130px)}
-#astfab{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 138px)}
-#addPlanetBtn{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 196px)}
-#obhud{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 114px)}
-#mnback{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 168px)}
+/* v229: measured from the pill's own bottom (max(5px, safe area)) so they clear it on phones with a home indicator too */
+.pd{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 27px)}
+#fbar{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 139px)}
+#astfab{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 147px)}
+#addPlanetBtn{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 205px)}
+#obhud{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 123px)}
+#mnback{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 177px)}
 /* v229: UI on/off pill (grey, low contrast, bottom centre) */
 #uiPill229{position:fixed;left:50%;bottom:max(5px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;min-width:58px;height:22px;margin:0;padding:0 12px;border-radius:11px;border:1px solid rgba(190,200,215,.22);background:rgba(46,52,62,.5);color:rgba(214,222,234,.6);font:600 11px/20px system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #uiPill229[aria-pressed=false]{color:rgba(214,222,234,.42);background:rgba(46,52,62,.32)}
 /* v229: top info card */
-#card229{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 52px);transform:translateX(-50%);z-index:8;width:min(280px,calc(100vw - 32px));box-sizing:border-box;background:rgba(10,24,44,.78);border:1px solid rgba(150,200,255,.35);border-radius:14px;color:#e8f3ff;font:13px/1.3 system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#card229{position:fixed;left:50%;top:max(calc(max(10px,env(safe-area-inset-top)) + 52px),var(--hudB229,0px));transform:translateX(-50%);z-index:8;width:min(280px,calc(100vw - 32px));box-sizing:border-box;background:rgba(10,24,44,.78);border:1px solid rgba(150,200,255,.35);border-radius:14px;color:#e8f3ff;font:13px/1.3 system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 #card229 [hidden]{display:none!important}
 #card229 .hd{display:flex;align-items:center;gap:9px;width:100%;margin:0;padding:8px 8px 8px 12px;background:none;border:0;border-radius:14px;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #card229 .dot{flex:0 0 12px;height:12px;border-radius:50%;background:#2457a8;box-shadow:0 0 0 1px rgba(255,255,255,.28),0 0 8px rgba(120,180,255,.35)}
@@ -11963,7 +11964,9 @@ try{(function(){
 #card229 .chev{flex:0 0 26px;height:26px;display:grid;place-items:center;border-radius:50%;color:#87c7ff;font-size:14px;transition:transform .18s}
 #card229.open .chev{transform:rotate(180deg)}
 #card229 .bd{display:none;padding:2px 12px 11px;border-top:1px solid rgba(150,200,255,.18)}
-#card229.open .bd{display:block}
+#card229.open .bd{display:block;max-height:calc(100vh - max(calc(max(10px,env(safe-area-inset-top)) + 52px),var(--hudB229,0px)) - 106px - env(safe-area-inset-bottom));max-height:calc(100dvh - max(calc(max(10px,env(safe-area-inset-top)) + 52px),var(--hudB229,0px)) - 106px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+/* v229: between phone and wide desktop the open menu would cover the card's right side: centre the card in the space left of the menu */
+@media (min-width:701px) and (max-width:1040px){body.pnon229 #card229{left:calc((100vw - 380px)/2)}}
 #card229 .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:9px 0 4px}
 #card229 button.b{min-width:0;margin:0;padding:7px 4px;border-radius:9px;border:1px solid rgba(150,200,255,.3);background:rgba(22,40,70,.85);color:#e8f3ff;font:600 12px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 #card229 button.b:disabled{opacity:.4;cursor:default}
@@ -11986,8 +11989,8 @@ try{(function(){
 #chip229.on{display:block;animation:chip229In .16s ease-out}
 @keyframes chip229In{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
 /* v229: name labels under the planet and its moons */
-#lbl229{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-#lbl229 .lb{position:absolute;left:0;top:0;padding:1px 7px;border-radius:8px;font:600 12px/16px system-ui,sans-serif;color:#e8f3ff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.85);white-space:nowrap;pointer-events:none;cursor:pointer;opacity:0;transition:opacity .2s;will-change:transform;-webkit-tap-highlight-color:transparent}
+#lbl229{position:fixed;inset:0;pointer-events:none;z-index:auto;overflow:hidden}
+#lbl229 .lb{position:absolute;left:0;top:0;padding:1px 7px;border-radius:8px;font:600 12px/16px system-ui,sans-serif;color:#e8f3ff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.85);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s;will-change:transform;-webkit-tap-highlight-color:transparent}
 #lbl229 .lb.mn{color:#d3dff0;font-weight:550;font-size:11.5px}
 #lbl229 .lb.sel{background:rgba(10,24,44,.55);box-shadow:0 0 0 1px rgba(150,200,255,.35)}
 /* v229: customize mode - the menu shows only this world's settings (no sun, camera, models or data sections) */
@@ -11999,9 +12002,9 @@ body.cust229:not(.custm229) #pb>details.np229,body.cust229.custm229 #pb>details:
 #pn input[type=number]{width:100%;box-sizing:border-box;background:rgba(22,35,63,.85);color:#fff;border:1px solid #456;border-radius:8px;padding:7px;font:inherit;min-width:0}
 /* v229: the info card replaces the old moon name bar */
 body.sui229 #mnhud{display:none!important}
-body.sui229 #ahud{top:calc(max(10px,env(safe-area-inset-top)) + 112px)}
+body.sui229 #ahud{top:calc(max(calc(max(10px,env(safe-area-inset-top)) + 52px),var(--hudB229,0px)) + 60px)}
 /* v229: UI off = only the 3D view and the pill */
-body.uioff229 #hud,body.uioff229 #mb,body.uioff229 #lk,body.uioff229 .pd,body.uioff229 #wpcGo,body.uioff229 #astfab,body.uioff229 #addPlanetBtn,body.uioff229 #ahud,body.uioff229 #obhud,body.uioff229 #mnhud,body.uioff229 #mnback,body.uioff229 #fbar,body.uioff229 #lagbox,body.uioff229 #pn,body.uioff229 #rgGo,body.uioff229 #astret,body.uioff229 #card229,body.uioff229 #lbl229,body.uioff229 #chip229,body.uioff229>button:not(#uiPill229){display:none!important}
+body.uioff229 #hud,body.uioff229 #mb,body.uioff229 #lk,body.uioff229 .pd,body.uioff229 #wpcGo,body.uioff229 #astfab,body.uioff229 #addPlanetBtn,body.uioff229 #ahud,body.uioff229 #obhud,body.uioff229 #mnhud,body.uioff229 #mnback,body.uioff229 #fbar,body.uioff229 #lagbox,body.uioff229 #pn,body.uioff229 #rgGo,body.uioff229 #astret,body.uioff229 #card229,body.uioff229 #lbl229,body.uioff229 #chip229,body.uioff229 #artov,body.uioff229 #rgBar,body.uioff229 #rgEat,body.uioff229>button:not(#uiPill229){display:none!important}
 body.uioff229 #cinPath{visibility:hidden!important}
 body.cinp #uiPill229,body.addp #uiPill229,body.wpc #uiPill229,body.driving #uiPill229,
 body.cinp #card229,body.addp #card229,body.wpc #card229,body.driving #card229,body.menuopen #card229,
@@ -12054,9 +12057,18 @@ const fmtRate=r=>{if(!(r>0))return'Paused';if(r<1.5)return'Real time';if(r<59.5)
 const fmtHours=h=>{if(h<48){const n=Math.abs(h-Math.round(h))<.05?Math.round(h):Math.round(h*10)/10;return n+' h'}const d=h/24;return(d<10?Math.round(d*10)/10:Math.round(d))+' days'};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],ML=[31,28,31,30,31,30,31,31,30,31,30,31];
 const dateOf=doy=>{let d=Math.floor(((doy%365)+365)%365),i=0;while(i<11&&d>=ML[i]){d-=ML[i];i++}return MON[i]+' '+(d+1)};
+const hhmm=h=>{const m=Math.floor((((h%24)+24)%24)*60+1e-6)%1440,hh=Math.floor(m/60),mm=m%60;return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')};
 // local solar time under the camera: noon when the sun is overhead (planet longitude + sun angle = 0)
-const localTime=()=>{let h=12+(st.lon+S.sd)/TAU*24;h=((h%24)+24)%24;const hh=Math.floor(h),mm=Math.floor((h-hh)*60);return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')};
-const seasonText=()=>{const tilt=+S.tilt||0;if(tilt<.5)return'No seasons (axial tilt '+tilt.toFixed(1)+'°)';const d=((S.doy%365)+365)%365,nm=d>=80&&d<172?'Spring':d>=172&&d<266?'Summer':d>=266&&d<355?'Autumn':'Winter',opp={Spring:'autumn',Summer:'winter',Autumn:'spring',Winter:'summer'}[nm];return nm+' in the north, '+opp+' in the south · tilt '+tilt.toFixed(1)+'°'};
+const localTime=()=>hhmm(12+(st.lon+S.sd)/TAU*24);
+// v229: simulated date + time from one counter (the day of year), so both move together at the time speed whatever the
+// camera does. With a 24 h day (day-night cycle not capped) it is lined up with the sun: 12:00 = sun over longitude 0.
+let clkOff=0;
+const simT=()=>{const doy=+S.doy||0;
+ if(Math.abs(TM.dayH()-24)<1e-6&&!TM.capped()){let d=(.5+S.sd/TAU)-(doy+clkOff);d-=Math.round(d);if(Math.abs(d)>1e-5){clkOff+=d;if(clkOff>.5)clkOff-=1;else if(clkOff<-.5)clkOff+=1}}
+ return doy+clkOff};
+const clock=t=>hhmm((t-Math.floor(t))*24);
+const dayNo=t=>Math.floor(((t%365)+365)%365+1);
+const seasonText=(T)=>{const tilt=+S.tilt||0;if(tilt<.5)return'No seasons (axial tilt '+tilt.toFixed(1)+'°)';const d=((T%365)+365)%365,nm=d>=80&&d<172?'Spring':d>=172&&d<266?'Summer':d>=266&&d<355?'Autumn':'Winter',opp={Spring:'autumn',Summer:'winter',Autumn:'spring',Winter:'summer'}[nm];return nm+' in the north, '+opp+' in the south · tilt '+tilt.toFixed(1)+'°'};
 const physText=()=>{const b=S.body;let R=B[b]?B[b][0]:0,g,M,kn=false;try{R=PHYS.R(b)||R;kn=PHYS.known(b);if(kn){g=PHYS.g(b);M=PHYS.mass(b)}}catch(e){}
  return'Radius '+fmtKm(R)+(g!=null&&isFinite(g)?' · gravity '+g.toFixed(2)+' m/s²':'')+(kn&&M!=null&&isFinite(M)?' · mass '+(M>=.1?M.toFixed(2):M.toPrecision(3))+' Earths':'')};
 const running=()=>!!S.ar&&TM.rate()>0;
@@ -12070,6 +12082,7 @@ const inCamOf=m=>{try{const c=MN.cam;return!!(c&&c.mode!=='back'&&c.id===m.id)}c
 
 // ---------- DOM
 const body=document.body;body.classList.add('sui229');
+let placeCard=()=>{};
 const pill=document.createElement('button');pill.id='uiPill229';pill.type='button';
 const chip=document.createElement('button');chip.id='chip229';chip.type='button';
 const layer=document.createElement('div');layer.id='lbl229';
@@ -12081,7 +12094,7 @@ card.innerHTML='<button type="button" class="hd" aria-expanded="false" title="Ta
  '<div class="kv kvT"><span>Time</span><button type="button" class="b s" data-a="t-" aria-label="Slower time">−</button><button type="button" class="val" data-a="tp" title="Pause / play"></button><button type="button" class="b s" data-a="t+" aria-label="Faster time">+</button></div>'+
  '<div class="kv kvR"><span>Rotation</span><button type="button" class="b s" data-a="r-" aria-label="Spin slower (longer day)">−</button><output class="val"></output><button type="button" class="b s" data-a="r+" aria-label="Spin faster (shorter day)">+</button></div>'+
  '<p class="info iS"></p><p class="info iP"></p><button type="button" class="cus" data-a="cus"></button></div>';
-body.appendChild(layer);body.appendChild(card);body.appendChild(chip);body.appendChild(pill);
+body.insertBefore(layer,body.firstChild);body.appendChild(card);body.appendChild(chip);body.appendChild(pill);   // v229: labels first in the page, so every control draws over them
 const q=s=>card.querySelector(s);
 const E={hd:q('.hd'),dot:q('.dot'),nm:q('.nm'),sub:q('.sub'),acts:q('.acts'),ren:q('[data-a=ren]'),ctr:q('[data-a=ctr]'),del:q('[data-a=del]'),rrow:q('.ren'),inp:q('.ren input'),note:q('.note'),
  kvT:q('.kvT'),tv:q('[data-a=tp]'),kvR:q('.kvR'),rv:q('.kvR .val'),iS:q('.iS'),iP:q('.iP'),cus:q('.cus')};
@@ -12131,7 +12144,7 @@ function openCustomize(f){
  const pb=$('pb');
  if(f.k==='moon'){try{MN.sel=f.m.id;mnUi()}catch(e){}const mb=$('moonbox');if(mb){mb.open=true;setTimeout(()=>{try{const r0=pb.getBoundingClientRect(),r1=mb.getBoundingClientRect();pb.scrollTo({top:pb.scrollTop+r1.top-r0.top-(mobile()&&$('mnav')?$('mnav').offsetHeight:0)-8,behavior:'smooth'})}catch(e){}},60)}}
  else if(pb)pb.scrollTo({top:0})}
-{const pn=$('pn');if(pn)new MutationObserver(()=>{if(!pn.classList.contains('on'))exitCust(true)}).observe(pn,{attributes:true,attributeFilter:['class']})}
+{const pn=$('pn');if(pn)new MutationObserver(()=>{const on=pn.classList.contains('on');body.classList.toggle('pnon229',on);placeCard();if(!on)exitCust(true)}).observe(pn,{attributes:true,attributeFilter:['class']})}
 document.addEventListener('click',e=>{if(custBusy||!body.classList.contains('cust229'))return;const t=e.target;if(t&&t.closest&&t.closest('#mnav .mcats button')){body.classList.remove('cust229','custm229');prevCat=null}},true);
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='msearch'&&body.classList.contains('cust229')){body.classList.remove('cust229','custm229');prevCat=null}},true);
 
@@ -12178,7 +12191,7 @@ let lastCamId=null,rT=0;
 function render(force){
  const now=performance.now();if(!force&&now-rT<250)return;rT=now;
  const f=focus(),nm=nameOf(f);let sub='',col='#2457a8';
- const paused=!running(),when=dateOf(S.doy)+' · '+localTime()+(paused?' ⏸':'');
+ const paused=!running(),T=simT(),when=dateOf(T)+' · '+clock(T)+(paused?' ⏸':'');
  if(f.k==='planet'){col=(B[S.body]&&B[S.body][4])||col;sub=(TYPE[S.body]||'Planet')+' · '+when}
  else{const m=f.m,c=MN.cam,live=inCamOf(m);
   if(f.k==='sun'){col='#ffd36b';sub='Star · '+(live&&c.k<1?'flying there…':live?fmtKm(Math.max(0,c.d-m.rad))+' above · tap the planet to return':when)}
@@ -12197,7 +12210,7 @@ function render(force){
  txt(E.tv,(paused?'▶ ':'')+fmtRate(paused?0:TM.rate()));att(E.tv,'title',paused?'Play':'Pause'+(TM.capped()?' (day–night cycle shown at 1 turn per second)':''));
  E.kvR.hidden=isS;
  if(isP)txt(E.rv,fmtHours(TM.dayH())+' day');else if(isM)txt(E.rv,(+f.m.spin||0)>0?fmtHours(+f.m.spin)+' day':'Locked');
- txt(E.iS,'📅 Day '+Math.floor(((S.doy%365)+365)%365+1)+' · '+seasonText());
+ txt(E.iS,'📅 Day '+dayNo(T)+' · '+(isP&&!MN.cam?'local time below you '+localTime()+' · ':'')+seasonText(T));
  if(isP)txt(E.iP,physText());
  else if(isM){const m=f.m;let d=0;try{d=mnDistKm(m)}catch(e){}const per=+m.per||0;txt(E.iP,'Radius '+fmtKm(m.rad)+' · '+(m.grav?'free orbit':'orbit '+(per<1?(Math.round(per*240)/10)+' h':(per<10?per.toFixed(2):per.toFixed(1))+' days'))+' · '+fmtKm(d)+' from '+planetName())}
  else txt(E.iP,'Radius '+fmtKm(SB.rad||696000)+' · '+fmtKm(SB.dist)+' from '+planetName()+' · a separate physical body');
@@ -12214,7 +12227,13 @@ const upH=e=>{downs.delete(e.pointerId);const t0=tap0;if(!t0||t0.id!==e.pointerI
 cvs.addEventListener('pointerup',upH);cvs.addEventListener('pointercancel',upH);
 function busyMode(){const c=body.classList;if(c.contains('cinp')||c.contains('addp')||c.contains('wpc')||c.contains('driving')||c.contains('uioff229'))return true;
  try{if(S.atp||S.rsDrop>0||FALL.on||DRIVE.on||AP.on||CIN.playing||OKP)return true}catch(e){}return false}
+try{const _mt=mnTap;mnTap=function(x,y){if(!busyMode()&&labelAt(x,y))return;return _mt.apply(this,arguments)}}catch(e){}   // v229: a label tap selects that body only (no fly-to of a moon that happens to be near the label)
+function labelAt(x,y){let best=null,bd=1e9;for(const[k,L]of pool){if(L.o!==1)continue;const rc=L.el.getBoundingClientRect();if(!rc.width||x<rc.left-6||x>rc.right+6||y<rc.top-6||y>rc.bottom+6)continue;
+ const d=Math.hypot(x-(rc.left+rc.right)/2,y-(rc.top+rc.bottom)/2);if(d<bd){bd=d;best=k}}return best}
 function onTap(x,y){if(busyMode())return;
+ const lk=labelAt(x,y);   // v229: a tap on a name label selects that body
+ if(lk==='planet'){sel={k:'planet'};render(true);showChip({k:'planet'},x,y);return}
+ if(lk){const lm=MN.items.find(z=>'m:'+z.id===lk);if(lm&&!(lm.cr&&lm.cr.ph==='dead')){sel={k:'moon',id:lm.id};render(true);showChip({k:'moon',m:lm},x,y);return}}
  let m=null;try{m=mnPick(x,y)}catch(e){}
  if(m){if(m.cr&&m.cr.ph==='dead')return;sel={k:'moon',id:m.id};render(true);showChip({k:'moon',m},x,y);return}
  try{if(sbPick(x,y))return}catch(e){}   // the Sun is its own body: no customize chip for it
@@ -12226,14 +12245,11 @@ const pool=new Map();let frameN=0;
 function lab(key,cls){let L=pool.get(key);if(!L){const el=document.createElement('div');el.className='lb '+cls;el.dataset.k=key;layer.appendChild(el);L={el,x:NaN,y:NaN,o:-1,t:'',s:-1,seen:0};pool.set(key,L)}L.seen=frameN;return L}
 function put(L,text,x,y,vis,isSel){if(L.t!==text){L.t=text;L.el.textContent=text}
  if(vis){const X=Math.round(x*2)/2,Y=Math.round(y*2)/2;if(X!==L.x||Y!==L.y){L.x=X;L.y=Y;L.el.style.transform='translate3d('+X+'px,'+Y+'px,0) translateX(-50%)'}}
- const o=vis?1:0;if(o!==L.o){L.o=o;L.el.style.opacity=o;L.el.style.pointerEvents=vis?'auto':'none'}
+ const o=vis?1:0;if(o!==L.o){L.o=o;L.el.style.opacity=o}
  const s=isSel?1:0;if(s!==L.s){L.s=s;L.el.classList.toggle('sel',!!s)}}
-layer.addEventListener('click',e=>{const el=e.target.closest('.lb');if(!el)return;const k=el.dataset.k,rc=el.getBoundingClientRect(),x=rc.left+rc.width/2,y=rc.top;
- if(k==='planet'){sel={k:'planet'};render(true);showChip({k:'planet'},x,y)}
- else if(k.indexOf('m:')===0){const m=MN.items.find(z=>'m:'+z.id===k);if(m){sel={k:'moon',id:m.id};render(true);showChip({k:'moon',m},x,y)}}});
 const V3=THREE.Vector3,w1=new V3(),w2=new V3(),w3=new V3(),upv=new V3(),oc=new V3();
-const proj=(p,o)=>{w3.copy(p).project(cam);o[0]=(w3.x*.5+.5)*innerWidth;o[1]=(-w3.y*.5+.5)*innerHeight;return w3.z<1};
-const pp=[0,0];
+const proj=(p,o,W,H)=>{w3.copy(p).project(cam);o[0]=(w3.x*.5+.5)*W;o[1]=(-w3.y*.5+.5)*H;return w3.z<1};
+const pp=[0,0],pc=[0,0],onScr=(o,W,H)=>o[0]>=0&&o[0]<=W&&o[1]>=0&&o[1]<=H;
 function labels(){
  frameN++;const W=innerWidth,H=innerHeight,th=Math.tan(cam.fov*Math.PI/360),f=focus(),R=B[S.body][0],O=cam.position,C=P.position;
  // main planet: under its disc, only while the planet is small enough on screen
@@ -12243,7 +12259,7 @@ function labels(){
    if(w2.z<0){const al=Math.asin(clampN(R/d,0,1)),frac=Math.tan(al)/th;
     if(frac<=.6){w1.multiplyScalar(1/d);upv.set(0,1,0).applyQuaternion(cam.quaternion);upv.addScaledVector(w1,-upv.dot(w1));
      if(upv.lengthSq()>1e-12){upv.normalize();const tl=Math.sqrt(Math.max(0,d*d-R*R));w2.copy(w1).multiplyScalar(Math.cos(al)).addScaledVector(upv,-Math.sin(al)).multiplyScalar(tl).add(O);
-      if(proj(w2,pp)){x=pp[0];y=pp[1]+5;vis=x>-40&&x<W+40&&y>-10&&y<H-30}}}}}
+      if(proj(w2,pp,W,H)&&proj(C,pc,W,H)&&onScr(pc,W,H)){x=pp[0];y=pp[1]+5;vis=x>=0&&x<=W&&y<H-30}}}}}   // v229: only while the body itself is on screen
   put(L,planetName(),x,y,vis,f.k==='planet')}
  // moons
  try{for(const m of MN.items){const L=lab('m:'+m.id,'mn');let vis=false,x=0,y=0;
@@ -12252,7 +12268,7 @@ function labels(){
    if(w2.z<0){const dist=m.pos.distanceTo(O),rpx=(m.g.scale.x/Math.max(dist,1e-9))/th*(H/2);
     if(rpx<H*.3){let hidden=false;oc.copy(O).sub(C);w1.copy(m.pos).sub(O).multiplyScalar(1/Math.max(dist,1e-9));const b=oc.dot(w1),dd=b*b-(oc.lengthSq()-R*R);
      if(dd>0){const t1=-b-Math.sqrt(dd);if(t1>0&&t1<dist)hidden=true}
-     if(!hidden&&proj(m.pos,pp)){x=pp[0];y=pp[1]+Math.max(rpx,2)+4;vis=x>-40&&x<W+40&&y>-10&&y<H-30}}}}
+     if(!hidden&&proj(m.pos,pp,W,H)&&onScr(pp,W,H)){x=pp[0];y=pp[1]+Math.max(rpx,2)+4;vis=y<H-30}}}}
   put(L,String(m.name||'Moon'),x,y,vis,f.k==='moon'&&f.m===m)}}catch(e){}
  for(const[k,L]of pool)if(L.seen!==frameN){L.el.remove();pool.delete(k)}}
 
@@ -12266,19 +12282,26 @@ function panelTick(){const pn=$('pn');if(!pn||!pn.classList.contains('on'))retur
  if(sl)txt(sl,'Time speed · '+(running()?fmtRate(TM.rate()):'Paused'));
  const dh=$('dayH');if(dh&&document.activeElement!==dh&&+dh.value!==S.dayH)dh.value=S.dayH;
  const ar=$('ar');if(ar&&ar.checked!==!!S.ar)ar.checked=!!S.ar;
- const sn=$('seasonnote');if(sn)txt(sn,'📅 Day '+Math.floor(((S.doy%365)+365)%365+1)+' ('+dateOf(S.doy)+') · '+seasonText()+'. The seasons follow the time of year and the axial tilt by themselves: speed up time to watch them change. Tilt 0 = no seasons.')}
+ seasonNote()}
+function seasonNote(){const sn=$('seasonnote');if(!sn)return;const T=simT(),s='📅 Day '+dayNo(T)+' ('+dateOf(T)+') · '+seasonText(T)+'. The seasons follow the time of year and the axial tilt by themselves: speed up time to watch them change. Tilt 0 = no seasons.';
+ if(sn.textContent!==s)sn.textContent=s}
+// v229: the card moves below the top-left HUD whenever the HUD reaches into it (e.g. its 4-line readout near the ground)
+{const hud=$('hud');let hb=-1;
+ placeCard=()=>{let b=0;try{if(hud){const r=hud.getBoundingClientRect();if(r.height>0){const W=innerWidth,cw=Math.min(280,W-32),cl=(W>700&&W<=1040&&body.classList.contains('pnon229'))?(W-380-cw)/2:(W-cw)/2;
+  if(r.right>cl-4&&r.left<cl+cw+4)b=Math.ceil(r.bottom+6)}}}catch(e){}if(b!==hb){hb=b;body.style.setProperty('--hudB229',b+'px')}};
+ if(hud&&window.ResizeObserver)new ResizeObserver(()=>placeCard()).observe(hud);addEventListener('resize',()=>placeCard());placeCard()}
 
 // ---------- one cheap loop after the app's own frame
 function loop(){requestAnimationFrame(loop);
  try{if(window.__smeOpen||window.__glbPause||document.hidden)return;
   const c=MN.cam,cid=c&&c.mode!=='back'?c.id:null;if(lastCamId&&!cid&&sel.k==='moon'&&sel.id===lastCamId)sel={k:'planet'};lastCamId=cid;
   const cl=body.classList,hideL=cl.contains('uioff229')||cl.contains('menuopen')||cl.contains('cinp')||cl.contains('addp')||cl.contains('wpc')||cl.contains('driving');
-  if(!hideL)labels();
+  if(!hideL&&!(typeof busy!=='undefined'&&busy))labels();   // v229: not while a picture is being rendered (camera view offset)
   if(!cl.contains('uioff229'))render(false);
   panelTick()}catch(e){if(!window.__ui229e){window.__ui229e=1;console.warn('solar ui',e)}}}
 let uiOff=false;try{uiOff=localStorage.getItem('ls3d_uioff')==='1'}catch(e){}
 setUi(!uiOff);render(true);requestAnimationFrame(loop);
-window.UI229={setUi,openCustomize,focus,select:k=>{sel=k&&k.k?k:{k:'planet'};render(true)},setOpen,showChip,labels:()=>pool};
+window.UI229={note:seasonNote,setUi,openCustomize,focus,select:k=>{sel=k&&k.k?k:{k:'planet'};render(true)},setOpen,showChip,labels:()=>pool};
 }catch(e){console.warn('solar ui v229',e)}})();
 </script>
 </body></html>
