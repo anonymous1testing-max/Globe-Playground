@@ -526,7 +526,7 @@ let nightTex=null,nightFile=null;let S=Object.assign({},D);try{Object.assign(S,J
 for(const k in D){const v=S[k];if(v==null||(typeof v==='number'&&!isFinite(v)))S[k]=D[k]}
 for(const k of['camhd','campt']){if(k in S&&!(typeof S[k]==='number'&&isFinite(S[k])))delete S[k]}
 if(!B[S.body])S.body='earth';if(!(S.alt>0))S.alt=D.alt;S.lat=Math.max(-1.5,Math.min(1.5,+S.lat||0));
-const sv=()=>{if(window.__imp||window.__glbSB)return;try{localStorage.setItem('ls3d',JSON.stringify(Object.assign({},S,camSave())))}catch(e){}try{saveLayerInfo()}catch(e){}try{markDirty()}catch(e){}try{vaultSnapshotSoon()}catch(e){}};
+const sv=()=>{if(window.__imp||window.__glbSB)return;try{localStorage.setItem('ls3d',JSON.stringify(Object.assign({},S,camSave(),window.__arHold230!=null?{ar:window.__arHold230}:{})))/* v230 */}catch(e){}try{saveLayerInfo()}catch(e){}try{markDirty()}catch(e){}try{vaultSnapshotSoon()}catch(e){}};
 const st={lat:S.lat,lon:S.lon,alt:S.alt,zt:S.alt,zr:12,pv:[0,0],tm0:0,hd:+S.camhd||0,pt:(typeof S.campt==='number'?S.campt:-1.5708),off:[0,0],ae:0,an:0,h0:0};let tgt=0;
 window.__pxCap=q=>{try{if(!matchMedia('(pointer:coarse)').matches)return q;const m=navigator.deviceMemory||4,bud=m>=8?1.5e6:m>=6?1.25e6:1.0e6;return Math.max(.5,Math.min(q,Math.sqrt(bud/Math.max(1,innerWidth*innerHeight))))}catch(e){return q}};
 window.__PRCAP=(()=>{try{const c=matchMedia('(pointer:coarse)').matches,m=navigator.deviceMemory||8,h=navigator.hardwareConcurrency||8;return c&&(m<=4||h<=4)?1.5:2}catch(e){return 2}})();const r=new T.WebGLRenderer({antialias:window.__PRCAP>=2&&!matchMedia('(pointer:coarse)').matches,alpha:false,powerPreference:'high-performance'}),mx=r.capabilities.getMaxAnisotropy(),sc=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.0004,1e5);document.body.appendChild(r.domElement);
@@ -4586,7 +4586,7 @@ $('modelVisible').onchange=()=>{const m=modSelected();if(m){m.visible=$('modelVi
 $('body').addEventListener('change',()=>{MOD.items.forEach(m=>{sc.remove(m.group);m.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(q=>q.dispose())})});MOD.items=[];MOD.selected=null;MOD.booted=false;MOD.restoring=true;MOD.keep=[];MOD.dirty=false;setTimeout(modRestore,200)});setTimeout(modRestore,1000);
 // ==================== MOONS 🌙 ====================
 const MN={items:[],sel:null,booted:false,fly:null,ray:new T.Raycaster(),_v:new V(),_q:new T.Quaternion(),_m:new T.Matrix4(),clock:0};
-const MN_MAX=24/* v230: was 8; added stars / planets / asteroids use moon items as proxies */,MN_CL=2,MN_SP=3,MN_TEX=4096;
+const MN_MAX=32/* v230: was 8; added stars / planets / asteroids use moon items as proxies */,MN_USER=8/* v230: Moons-menu moons keep the old limit */,MN_CL=2,MN_SP=3,MN_TEX=4096;
 const mnKey=()=>`ls3d_moons_${S.body}`;
 const mnLog=(v,lo,hi)=>lo*Math.pow(hi/lo,v/1000), mnUnlog=(x,lo,hi)=>Math.round(1000*Math.log(x/lo)/Math.log(hi/lo));
 const MN_DIST=[1.2,2000],MN_RAD=[.005,40000],MN_PER=[.05,5000];     // distance in planet radii, radius km, period days
@@ -4650,7 +4650,7 @@ function mnApply(m){const u=m.mat.uniforms;u.col.value.set(m.col);u.spc.value.se
  const N=180,pts=new Float32Array(N*3);for(let i=0;i<N;i++){const a=i/N*6.2831853;pts[i*3]=Math.cos(a);pts[i*3+1]=0;pts[i*3+2]=Math.sin(a)}m.line.geometry.setAttribute('position',new T.BufferAttribute(pts,3));m.line.geometry.computeBoundingSphere();
 }
 async function mnAdd(meta){
- if(MN.items.length>=MN_MAX)throw Error('Moon limit reached ('+MN_MAX+').');
+ {const _nu=MN.items.filter(x=>!x.nb).length;if(meta&&meta.nb?MN.items.length>=MN_MAX:(_nu>=MN_USER||MN.items.length>=MN_MAX))throw Error(meta&&meta.nb?'Too many bodies ('+MN_MAX+'). Delete one first.':'Moon limit reached ('+(_nu>=MN_USER?MN_USER:MN_MAX)+').')}/* v230 */
  const m=meta||mnDef(MN.items.length);
  mnBuild(m);MN.items.push(m);MN.sel=m.id;
  await mnLoadAssets(m);mnApply(m);if(!meta)mnPersist();mnUi();return m}
@@ -4662,7 +4662,7 @@ const mnSel=()=>MN.items.find(m=>m.id===MN.sel)||null;
 async function mnRestore(){if(MN.booted)return;MN.booted=true;let metas=[];try{metas=JSON.parse(localStorage.getItem(mnKey())||'[]')}catch(e){}
  const bk='ls3d_mnboot_'+S.body;let bad=null;try{bad=localStorage.getItem(bk)}catch(e){}if(bad){metas=metas.filter(x=>x.id!==bad);try{localStorage.removeItem(bk)}catch(e){}}
  await new Promise(r=>setTimeout(r,900));
- for(const meta of metas.slice(0,MN_MAX)){try{localStorage.setItem(bk,meta.id)}catch(e){}try{await mnAdd(meta)}catch(e){console.warn('moon restore',e)}try{localStorage.removeItem(bk)}catch(e){}await new Promise(r=>setTimeout(r,120))}
+ for(const meta of metas.slice(0,MN_USER)){try{localStorage.setItem(bk,meta.id)}catch(e){}try{await mnAdd(meta)}catch(e){console.warn('moon restore',e)}try{localStorage.removeItem(bk)}catch(e){}await new Promise(r=>setTimeout(r,120))}
  MN.sel=MN.items[0]?.id||null;mnUi()}
 // distance from planet centre in km
 const mnDistKm=m=>m.isSun?SB.dist:(m.cr&&m.cr.pos?m.cr.pos.length():m.dist*B[S.body][0]);
@@ -4763,17 +4763,17 @@ function mnLookStep(dt){
 // A real sphere (696,000 km across, 1 AU away for Earth) that you can see, tap, fly to and orbit like a moon.
 const SB_AU={mercury:.387,venus:.723,earth:1,moon:1,mars:1.524,pluto:39.5,eris:68};
 const SB={rad:696000,dist:149.6e6,dir:new V(1,0,0),wp:new V(),cd:1e6,gs:1,fl:1,m:{id:'sun',isSun:true,rad:696000,name:'Sun'},g:null};
-SB.g=new T.Mesh(new T.SphereGeometry(1,64,48),new T.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,blending:T.NoBlending,uniforms:{rel:{value:new V()},tm:{value:0},cT:{value:0}},
+SB.g=new T.Mesh(new T.SphereGeometry(1,64,48),new T.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,blending:T.NoBlending,uniforms:{rel:{value:new V()},tm:{value:0},cT:{value:0},cH:{value:0}/* v230 */},
  vertexShader:`uniform vec3 rel;varying vec3 vN,vL,vW;void main(){vL=normalize(position);vN=normalize(mat3(modelMatrix)*normal);vec3 w=rel+mat3(modelMatrix)*position;vW=w;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*w,1.);}`,
- fragmentShader:`uniform float tm,cT;varying vec3 vN,vL,vW;
+ fragmentShader:`uniform float tm,cT,cH;varying vec3 vN,vL,vW;
 float hh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float nz(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1.,0.,0.)),f.x),mix(hh(i+vec3(0.,1.,0.)),hh(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(hh(i+vec3(0.,0.,1.)),hh(i+vec3(1.,0.,1.)),f.x),mix(hh(i+vec3(0.,1.,1.)),hh(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
 void main(){float mu=clamp(dot(normalize(vN),normalize(-vW)),0.,1.);float gk=mix(1.,.12,cT);
  float g=nz(vL*38.*gk+tm*.05)*.5+nz(vL*85.*gk-tm*.07)*.3+nz(vL*16.*gk+tm*.02)*.2;
  float sp=smoothstep(.66,.74,nz(vL*5.5+7.3+tm*.004));
  float ld=.35+.65*pow(mu,.55);
- vec3 cA=mix(vec3(1.,.42,.1),vec3(.75,.1,.015),cT),cB=mix(vec3(1.,.96,.82),vec3(1.,.48,.16),cT);vec3 col=mix(cA,cB,pow(mu,.7))*(.8+.45*g)*ld*(1.-mix(.5,.7,cT)*sp);
- gl_FragColor=vec4(col*mix(1.5,1.2,cT),1.);}`}));
+ vec3 cA=mix(mix(vec3(1.,.42,.1),vec3(.75,.1,.015),cT),vec3(.45,.6,1.),cH),cB=mix(mix(vec3(1.,.96,.82),vec3(1.,.48,.16),cT),vec3(.8,.88,1.),cH);vec3 col=mix(cA,cB,pow(mu,.7))*(.8+.45*g)*ld*(1.-mix(.5,.7,cT)*sp);
+ gl_FragColor=vec4(col*mix(mix(1.5,1.2,cT),1.,cH),1.);}`}));
 SB.g.renderOrder=19;SB.g.frustumCulled=false;sc.add(SB.g);
 function sbTick(a,R){
  const camP=new V(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320;
@@ -5033,7 +5033,7 @@ function frameBody(t){if(busy)return;const R=B[S.body][0],dt=Math.min(.05,(t-(st
  {const kz=1-Math.exp(-dt*st.zr);st.alt=Math.exp(Math.log(st.alt)+(Math.log(st.zt)-Math.log(st.alt))*kz)}SG('cinematic',()=>cinStep(dt));SG('okstep',()=>okStep(dt));const a=st.alt;
  if(tgt&&tgt<50&&a<R*.5){const k=clamp(1-Math.log(a/50)/Math.log(R*.5/50),0,1);st.pt+=(-.15-st.pt)*.06*k}if(a>R*1.2&&!tgt&&!MN.cam&&!MN.look&&!CIN.playing&&!(CIN.hold>performance.now()))st.pt+=(-1.5708-st.pt)*.05;
  SG('asteroid-pre',()=>AST.pre(dt));const cl=Math.cos(st.lat),sl=Math.sin(st.lat),co=Math.cos(st.lon),so=Math.sin(st.lon),n=new V(cl*co,sl,-cl*so),e=new V(-so,0,-co),no=new V(-sl*co,cl,sl*so),ch=Math.cos(st.hd),sh=Math.sin(st.hd),f=no.clone().multiplyScalar(ch).addScaledVector(e,sh);
- X.crossVectors(f,n);Z.copy(f).negate();q4.makeBasis(X,n,Z);P.quaternion.setFromRotationMatrix(q4.clone().transpose());try{U.uReliefAx.value.set(0,1,0).applyQuaternion(P.quaternion)}catch(_e){};const wgt=1-clamp((a-100)/60,0,1)/* v217: detailed terrain + ocean surface stays on up to 100 km camera height (was 25 km, gone by 90) */,hR=hCPU(st.lat,st.lon),kAlt=1-clamp((a-1)/Math.max(3,2*hR),0,1),kClr=hR>1e-4?1-(a-.5)/(1.5*hR+1):0,kT=clamp(Math.max(kAlt,kClr),0,1);if(st.hk==null)st.hk=kT;st.hk+=(kT-st.hk)*(1-Math.exp(-dt*6));GU.h0k.value=st.hk;{/* Terrain-follow offset: the GPU used the camera-point height every frame, so crossing relief/coast slid the whole world (and horizon) up and down. Follow it slowly instead, and only snap to exact when the camera would get within 30% of its altitude of the ground (or is within ~100 m of it). */let hc=hR;try{if(hm){const q=hFullAt(st.lat,st.lon,0,0)+impHcpu(0,0);if(isFinite(q))hc=q}}catch(_e){}let _gpr=null,_hcCpu=hc;try{_gpr=gpuGround(a,R);if(_gpr&&isFinite(_gpr[0]))hc=_gpr[0];else _gpr=null}catch(_e){_gpr=null}let _gwc=-1e9;try{if(OWG.on&&!(hc>0)){const ec=OWG.enOf(st.lat,st.lon),gw=OWG.h(ec[0],ec[1],OWG.dmAt(st.lat,st.lon));if(isFinite(gw)&&gw>0)_gwc=gw}}catch(_e){}if(st.mk==null)st.mk=1;{let md=0;try{md=(window.__tfMod||(typeof AST!=='undefined'&&AST&&AST.imps&&AST.imps.length))?1:0}catch(_e){}st.mk+=((md?0:1)-st.mk)*(1-Math.exp(-dt*4));if(!isFinite(st.mk))st.mk=1}/* v88: camera and terrain are decoupled. The old offset was hc*hk where hk (a function of ALTITUDE) went 0.9 -> 0 between ~1 and ~6 km, so zooming out slid the whole ground up/down by ~hc*dhk (about 2 km over a plateau), and the raw per-frame ground height under the camera made the world bob whenever the camera moved. Now the offset target depends on the ground under the camera only, fades out solely at orbital altitudes (same 25-90 km window as the tile/sphere crossfade), is smoothed over time, and a clearance floor (30% of altitude, evaluated in the tile shader with the GPU's own camera-point height) keeps the camera above the ground without the world following every bump. *//* v94: ring radii and the fall-back speed no longer have 12/40/90 m floors, so at 2-20 m the camera follows the ground under it instead of hovering over the highest bump within 90 m */ /* v91 camera hitbox: the clearance floor now checks the highest ground in a ring around the camera (radius ~0.6a and ~1.5a), not just the single point under it, so walls and ridges lift the camera before it can sink into them */let hcm=Math.max(hc,_gwc),_hardF=-1e9;if(hm&&a<50){try{/* v92 hitbox: wider rings (3rd ring ~4a, only low down) cover how far the camera travels in a frame or two (it moves ~0.9a per second), so walls and ridges are seen before the camera reaches them */const _r1=Math.min(2,Math.max(.0012,.6*a)),_r2=Math.min(5,Math.max(.003,1.5*a)),_r3=Math.min(8,Math.max(.006,4*a)),_n=a<5?24:16;for(let _i=0;_i<_n;_i++){const _r=_i<8?_r1:_i<16?_r2:_r3,_g=(_i&7)*.78539816+(_i>=16?.3927:0),_ex=_r*Math.cos(_g),_ey=_r*Math.sin(_g),_la=st.lat+_ey/R,_lo=st.lon+_ex/(R*cpEN(_ey,R)),_q=(_gpr&&isFinite(_gpr[1+_i]))?_gpr[1+_i]:hFullAt(_la,_lo,_ex,_ey)+impHcpu(_ex,_ey);{/* v96: low down, ground that is farther away may be higher by up to ~0.8 m per m of distance (about 39 degrees) before it lifts the camera; steeper walls still do. Without this, steep bump-map relief lifted the camera 5-10 m above the ground under it */const _qe=_q-_r*.8*clamp(1-a/.05,0,1);if(isFinite(_qe)&&_qe>hcm)hcm=_qe}}/* hard floor: never below ~55% of the normal clearance above the highest ground found, whatever the smoothing is doing */_hardF=hcm-a+Math.max(.002,.3*a)}catch(_e){}}const Lx=hc*wgt,sw=1,Ls0=Math.max(0,hcm-a+Math.max(.002,.3*a));{let _dl=st.lon-(st._Llo==null?st.lon:st._Llo);_dl-=6.283185307*Math.round(_dl/6.283185307);const _jd=Math.hypot(_dl*R*Math.max(.05,Math.cos(st.lat)),(st.lat-(st._Lla==null?st.lat:st._Lla))*R);st._Lla=st.lat;st._Llo=st.lon;/* v97: the camera-height offset (Ls) and clearance floor (Lf) are eased over time, but when the bump strength, terrain slider or bump map changes the ground under the camera changes INSTANTLY (CPU and GPU both read the new value). The eased offset then lagged behind, so with bump going down the ground sank away under a camera that still believed it was at the old height (floating), and going up the ground rose into it. Now any change to the terrain relief snaps both smoothers straight to the new ground height. */let _bsg='';try{_bsg=(U.bmS?+U.bmS.value:0).toFixed(5)+'|'+(GU.bmp?+GU.bmp.value:0).toFixed(5)+'|'+((bt&&bt.bt&&bt.bt.uuid)||'')+'|'+(hm?(hm.__sid||(hm.__sid=Math.random().toString(36).slice(2))):'')}catch(_e){}const _bch=(st._bsg!==undefined&&st._bsg!==_bsg);st._bsg=_bsg;st._bchF=_bch;if(st.Ls==null||st.Lb!==S.body||_jd>Math.max(25,6*a)||_bch){st.Ls=st.Ls1=Lx;st.Lb=S.body;st.Lf=st.Lf1=Ls0}}/* v90: two-stage easing (no sudden velocity changes) so the world glides instead of snapping */if(st.Ls1==null||!isFinite(st.Ls1))st.Ls1=st.Ls;{const k=1-Math.exp(-dt*(3+7*clamp(1-a/.05,0,1)));st.Ls1+=(Lx-st.Ls1)*k;st.Ls+=(st.Ls1-st.Ls)*k}/* v89: the clearance floor used to be the raw per-frame ground height under the camera (CPU) plus a second raw GPU copy in the tile shader, so the world snapped up with every bump and then released slowly = terrain jumping up and down. Now one smoothed floor: quick to rise (stays inside the 30% clearance), slow to fall. */if(st.Lf==null||!isFinite(st.Lf))st.Lf=Ls0;if(st.Lf1==null||!isFinite(st.Lf1))st.Lf1=st.Lf;{const _fl=3+7*clamp(1-a/.05,0,1),k1=1-Math.exp(-dt*(Ls0>st.Lf1?16:_fl));st.Lf1+=(Ls0-st.Lf1)*k1;const k2=1-Math.exp(-dt*(st.Lf1>st.Lf?16:_fl));st.Lf+=(st.Lf1-st.Lf)*k2}/* soft max: no corner when the follow offset and the clearance floor swap places */const _A=st.Ls,_B=st.Lf,_w=Math.max(.001,(MN.cam&&MN.cam.mode!=='back')?Math.min(.1*a,5):.1*a)/* v230: while the camera follows a moon / star / planet the smooth-max must not push the planet 2.5% of the altitude away (it put far bodies off-centre) */,_d=Math.abs(_A-_B),Lm=Math.max(_A,_B)+(_d<_w?(_w-_d)*(_w-_d)/(4*_w):0),Le=Math.max(Lm,_hardF);if(Le>Lm){/* keep the smoothed floor in step so it can't pull back under the hard floor next frame */st.Lf1=Math.max(st.Lf1,_hardF);st.Lf=Math.max(st.Lf,_hardF)}/* v98 hover ceiling: the eased offset (Ls/Lf) falls slowly, so walking DOWN a slope left the camera floating well above the ground it reported (HUD: lift 6.8 m above the ground at 2 m altitude). Close to the ground the offset may now be at most ~30% of the altitude (min 0.6 m) above the collision floor (highest ground in the hitbox ring), and the smoothers are pulled down with it so nothing rebounds. Fades out between 20 and 40 m altitude. */let Le2=Le;if(hm&&a<.04){const _cw=clamp(1-(a-.02)/.02,0,1),_ce=hcm+Math.max(.3*a,.0006);if(_cw>0&&Le2>_ce){Le2-=_cw*(Le2-_ce);const _pull=v=>v>Le2?v-_cw*(v-_ce):v;st.Ls=_pull(st.Ls);st.Ls1=_pull(st.Ls1);st.Lf=_pull(st.Lf);st.Lf1=_pull(st.Lf1)}}/* v99 (from reading v77): in the older versions the camera offset below 20 m was EXACTLY the ground under the camera (sw=0 -> Le=Lx, no smoothing) and only the high-altitude view was eased. v96-v98 smoothed it at every altitude, which is why the camera lagged behind the bump terrain. Now below 20 m the offset is the instant collision floor (highest ground in the hitbox ring): it rises immediately, falls with a very fast 40/s follow (and snaps on a bump change), then blends back to the eased offset between 20 and 100 m. */{const _sl=clamp((a-.02)/.08,0,1);if(hm&&_sl<1&&_hardF>-1e8){const _tq=Math.max(0,_hardF);if(st.Lq==null||!isFinite(st.Lq)||st.Lb2!==S.body){st.Lq=_tq;st.Lb2=S.body}else if(_tq>st.Lq||st._bchF)st.Lq=_tq;else st.Lq+=(_tq-st.Lq)*(1-Math.exp(-dt*40));Le2=st.Lq*(1-_sl)+Le2*_sl}else st.Lq=null}st.Leff=Le2;st.Geff=Le2;st.h0=Le2;st.dbg=[hc,hcm,Le2,_hardF,st.Ls,st.Lf,_gpr?1:0,_hcCpu];GU.h0L.value=Le2;GU.h0w.value=sw}P.position.set(0,-R-st.h0-.01-AST.drop,0);P.scale.setScalar(R);SG('mods',()=>modTick(dt));try{lmTick(a,R)}catch(e){if(!window.__lmerr){window.__lmerr=1;console.warn("bootprint",e)}}try{mnTick(dt,a,R)}catch(e){if(!window.__mnerr){window.__mnerr=1;console.warn('moons',e)}}try{rgTick(a,R)}catch(e){if(!window.__rgerr){window.__rgerr=1;console.warn('red giant',e)}}try{sbTick(a,R)}catch(e){if(!window.__sberr){window.__sberr=1;console.warn('sun',e)}}try{updateClouds(a,R)}catch(e){}SG('fall-shells',()=>FALL.shells());
+ X.crossVectors(f,n);Z.copy(f).negate();q4.makeBasis(X,n,Z);P.quaternion.setFromRotationMatrix(q4.clone().transpose());try{U.uReliefAx.value.set(0,1,0).applyQuaternion(P.quaternion)}catch(_e){};const wgt=1-clamp((a-100)/60,0,1)/* v217: detailed terrain + ocean surface stays on up to 100 km camera height (was 25 km, gone by 90) */,hR=hCPU(st.lat,st.lon),kAlt=1-clamp((a-1)/Math.max(3,2*hR),0,1),kClr=hR>1e-4?1-(a-.5)/(1.5*hR+1):0,kT=clamp(Math.max(kAlt,kClr),0,1);if(st.hk==null)st.hk=kT;st.hk+=(kT-st.hk)*(1-Math.exp(-dt*6));GU.h0k.value=st.hk;{/* Terrain-follow offset: the GPU used the camera-point height every frame, so crossing relief/coast slid the whole world (and horizon) up and down. Follow it slowly instead, and only snap to exact when the camera would get within 30% of its altitude of the ground (or is within ~100 m of it). */let hc=hR;try{if(hm){const q=hFullAt(st.lat,st.lon,0,0)+impHcpu(0,0);if(isFinite(q))hc=q}}catch(_e){}let _gpr=null,_hcCpu=hc;try{_gpr=gpuGround(a,R);if(_gpr&&isFinite(_gpr[0]))hc=_gpr[0];else _gpr=null}catch(_e){_gpr=null}let _gwc=-1e9;try{if(OWG.on&&!(hc>0)){const ec=OWG.enOf(st.lat,st.lon),gw=OWG.h(ec[0],ec[1],OWG.dmAt(st.lat,st.lon));if(isFinite(gw)&&gw>0)_gwc=gw}}catch(_e){}if(st.mk==null)st.mk=1;{let md=0;try{md=(window.__tfMod||(typeof AST!=='undefined'&&AST&&AST.imps&&AST.imps.length))?1:0}catch(_e){}st.mk+=((md?0:1)-st.mk)*(1-Math.exp(-dt*4));if(!isFinite(st.mk))st.mk=1}/* v88: camera and terrain are decoupled. The old offset was hc*hk where hk (a function of ALTITUDE) went 0.9 -> 0 between ~1 and ~6 km, so zooming out slid the whole ground up/down by ~hc*dhk (about 2 km over a plateau), and the raw per-frame ground height under the camera made the world bob whenever the camera moved. Now the offset target depends on the ground under the camera only, fades out solely at orbital altitudes (same 25-90 km window as the tile/sphere crossfade), is smoothed over time, and a clearance floor (30% of altitude, evaluated in the tile shader with the GPU's own camera-point height) keeps the camera above the ground without the world following every bump. *//* v94: ring radii and the fall-back speed no longer have 12/40/90 m floors, so at 2-20 m the camera follows the ground under it instead of hovering over the highest bump within 90 m */ /* v91 camera hitbox: the clearance floor now checks the highest ground in a ring around the camera (radius ~0.6a and ~1.5a), not just the single point under it, so walls and ridges lift the camera before it can sink into them */let hcm=Math.max(hc,_gwc),_hardF=-1e9;if(hm&&a<50){try{/* v92 hitbox: wider rings (3rd ring ~4a, only low down) cover how far the camera travels in a frame or two (it moves ~0.9a per second), so walls and ridges are seen before the camera reaches them */const _r1=Math.min(2,Math.max(.0012,.6*a)),_r2=Math.min(5,Math.max(.003,1.5*a)),_r3=Math.min(8,Math.max(.006,4*a)),_n=a<5?24:16;for(let _i=0;_i<_n;_i++){const _r=_i<8?_r1:_i<16?_r2:_r3,_g=(_i&7)*.78539816+(_i>=16?.3927:0),_ex=_r*Math.cos(_g),_ey=_r*Math.sin(_g),_la=st.lat+_ey/R,_lo=st.lon+_ex/(R*cpEN(_ey,R)),_q=(_gpr&&isFinite(_gpr[1+_i]))?_gpr[1+_i]:hFullAt(_la,_lo,_ex,_ey)+impHcpu(_ex,_ey);{/* v96: low down, ground that is farther away may be higher by up to ~0.8 m per m of distance (about 39 degrees) before it lifts the camera; steeper walls still do. Without this, steep bump-map relief lifted the camera 5-10 m above the ground under it */const _qe=_q-_r*.8*clamp(1-a/.05,0,1);if(isFinite(_qe)&&_qe>hcm)hcm=_qe}}/* hard floor: never below ~55% of the normal clearance above the highest ground found, whatever the smoothing is doing */_hardF=hcm-a+Math.max(.002,.3*a)}catch(_e){}}const Lx=hc*wgt,sw=1,Ls0=Math.max(0,hcm-a+Math.max(.002,.3*a));{let _dl=st.lon-(st._Llo==null?st.lon:st._Llo);_dl-=6.283185307*Math.round(_dl/6.283185307);const _jd=Math.hypot(_dl*R*Math.max(.05,Math.cos(st.lat)),(st.lat-(st._Lla==null?st.lat:st._Lla))*R);st._Lla=st.lat;st._Llo=st.lon;/* v97: the camera-height offset (Ls) and clearance floor (Lf) are eased over time, but when the bump strength, terrain slider or bump map changes the ground under the camera changes INSTANTLY (CPU and GPU both read the new value). The eased offset then lagged behind, so with bump going down the ground sank away under a camera that still believed it was at the old height (floating), and going up the ground rose into it. Now any change to the terrain relief snaps both smoothers straight to the new ground height. */let _bsg='';try{_bsg=(U.bmS?+U.bmS.value:0).toFixed(5)+'|'+(GU.bmp?+GU.bmp.value:0).toFixed(5)+'|'+((bt&&bt.bt&&bt.bt.uuid)||'')+'|'+(hm?(hm.__sid||(hm.__sid=Math.random().toString(36).slice(2))):'')}catch(_e){}const _bch=(st._bsg!==undefined&&st._bsg!==_bsg);st._bsg=_bsg;st._bchF=_bch;if(st.Ls==null||st.Lb!==S.body||_jd>Math.max(25,6*a)||_bch){st.Ls=st.Ls1=Lx;st.Lb=S.body;st.Lf=st.Lf1=Ls0}}/* v90: two-stage easing (no sudden velocity changes) so the world glides instead of snapping */if(st.Ls1==null||!isFinite(st.Ls1))st.Ls1=st.Ls;{const k=1-Math.exp(-dt*(3+7*clamp(1-a/.05,0,1)));st.Ls1+=(Lx-st.Ls1)*k;st.Ls+=(st.Ls1-st.Ls)*k}/* v89: the clearance floor used to be the raw per-frame ground height under the camera (CPU) plus a second raw GPU copy in the tile shader, so the world snapped up with every bump and then released slowly = terrain jumping up and down. Now one smoothed floor: quick to rise (stays inside the 30% clearance), slow to fall. */if(st.Lf==null||!isFinite(st.Lf))st.Lf=Ls0;if(st.Lf1==null||!isFinite(st.Lf1))st.Lf1=st.Lf;{const _fl=3+7*clamp(1-a/.05,0,1),k1=1-Math.exp(-dt*(Ls0>st.Lf1?16:_fl));st.Lf1+=(Ls0-st.Lf1)*k1;const k2=1-Math.exp(-dt*(st.Lf1>st.Lf?16:_fl));st.Lf+=(st.Lf1-st.Lf)*k2}/* soft max: no corner when the follow offset and the clearance floor swap places */{let _k=(MN.k230||0)+(((MN.cam&&MN.cam.mode!=='back')?1:0)-(MN.k230||0))*(1-Math.exp(-dt*4));MN.k230=_k<1e-4?0:_k>.9999?1:_k}/* v230: eased */const _A=st.Ls,_B=st.Lf,_w=Math.max(.001,.1*a+(Math.min(.1*a,5)-.1*a)*MN.k230)/* v230: while the camera follows a moon / star / planet the smooth-max must not push the planet 2.5% of the altitude away (it put far bodies off-centre) */,_d=Math.abs(_A-_B),Lm=Math.max(_A,_B)+(_d<_w?(_w-_d)*(_w-_d)/(4*_w):0),Le=Math.max(Lm,_hardF);if(Le>Lm){/* keep the smoothed floor in step so it can't pull back under the hard floor next frame */st.Lf1=Math.max(st.Lf1,_hardF);st.Lf=Math.max(st.Lf,_hardF)}/* v98 hover ceiling: the eased offset (Ls/Lf) falls slowly, so walking DOWN a slope left the camera floating well above the ground it reported (HUD: lift 6.8 m above the ground at 2 m altitude). Close to the ground the offset may now be at most ~30% of the altitude (min 0.6 m) above the collision floor (highest ground in the hitbox ring), and the smoothers are pulled down with it so nothing rebounds. Fades out between 20 and 40 m altitude. */let Le2=Le;if(hm&&a<.04){const _cw=clamp(1-(a-.02)/.02,0,1),_ce=hcm+Math.max(.3*a,.0006);if(_cw>0&&Le2>_ce){Le2-=_cw*(Le2-_ce);const _pull=v=>v>Le2?v-_cw*(v-_ce):v;st.Ls=_pull(st.Ls);st.Ls1=_pull(st.Ls1);st.Lf=_pull(st.Lf);st.Lf1=_pull(st.Lf1)}}/* v99 (from reading v77): in the older versions the camera offset below 20 m was EXACTLY the ground under the camera (sw=0 -> Le=Lx, no smoothing) and only the high-altitude view was eased. v96-v98 smoothed it at every altitude, which is why the camera lagged behind the bump terrain. Now below 20 m the offset is the instant collision floor (highest ground in the hitbox ring): it rises immediately, falls with a very fast 40/s follow (and snaps on a bump change), then blends back to the eased offset between 20 and 100 m. */{const _sl=clamp((a-.02)/.08,0,1);if(hm&&_sl<1&&_hardF>-1e8){const _tq=Math.max(0,_hardF);if(st.Lq==null||!isFinite(st.Lq)||st.Lb2!==S.body){st.Lq=_tq;st.Lb2=S.body}else if(_tq>st.Lq||st._bchF)st.Lq=_tq;else st.Lq+=(_tq-st.Lq)*(1-Math.exp(-dt*40));Le2=st.Lq*(1-_sl)+Le2*_sl}else st.Lq=null}st.Leff=Le2;st.Geff=Le2;st.h0=Le2;st.dbg=[hc,hcm,Le2,_hardF,st.Ls,st.Lf,_gpr?1:0,_hcCpu];GU.h0L.value=Le2;GU.h0w.value=sw}P.position.set(0,-R-st.h0-.01-AST.drop,0);P.scale.setScalar(R);SG('mods',()=>modTick(dt));try{lmTick(a,R)}catch(e){if(!window.__lmerr){window.__lmerr=1;console.warn("bootprint",e)}}try{mnTick(dt,a,R)}catch(e){if(!window.__mnerr){window.__mnerr=1;console.warn('moons',e)}}try{rgTick(a,R)}catch(e){if(!window.__rgerr){window.__rgerr=1;console.warn('red giant',e)}}try{sbTick(a,R)}catch(e){if(!window.__sberr){window.__sberr=1;console.warn('sun',e)}}try{updateClouds(a,R)}catch(e){}SG('fall-shells',()=>FALL.shells());
  // Crossfade the orbit sphere out as the full-detail terrain tiles fade in. Without this, both render the same uploaded map at once near the surface.
  const surfaceMix=clamp((a-8)/67,0,1);const surfaceSmooth=surfaceMix*surfaceMix*(3-2*surfaceMix);P.material.opacity=surfaceSmooth;U.cen.value.copy(P.position);
  if(S.ar&&!tdd&&!CIN.playing&&!OKP){const rt0=window.TIME_V229?TIME_V229.step(dt*(FALL.on?FALL.te:1)):document.readyState==='loading'?0/* v230: page still loading */:dt*.02*Math.pow(10,(S.sps-.5)*2)*(FALL.on?FALL.te:1);/* v229: simulated time */S.sd=(S.sd+rt0)%6.283185307;const sf=S.spin*clamp((a-R*.05)/(R*.35),0,1);if(sf>0&&!MN.cam)mv(-rt0*R*Math.cos(st.lat)*sf,0)}if(!tdd){const _td=$('td');if(_td)_td.value=S.sd}/* v230: guarded */const ang=S.sd,sdec=S.tilt*.017453293*Math.sin(6.283185307*(S.doy-80)/365),scd=Math.cos(sdec),so2=(window.SOL2&&SOL2.lightPf)?SOL2.lightPf():new V(Math.cos(ang)*scd,Math.sin(sdec),Math.sin(ang)*scd);/* v230: light comes from the brightest star body (solar-p2) */U.sun.value.set(so2.dot(X),so2.dot(n),so2.dot(Z));U.tm.value=t*.001;try{owgTick(t)}catch(e){if(!window.__owgE){window.__owgE=1;console.warn('waves',e)}}GU.hd.value.set(ch,sh);GU.off.value.set(st.off[0],st.off[1]);{const Rb=B[S.body][0];if(st._pb!==S.body||st._pl===undefined){st._pb=S.body;st._pl=st.lat;st._po=st.lon}let dl=st.lon-st._po;dl-=6.283185307*Math.round(dl/6.283185307);const dE=dl*Rb*Math.cos((st.lat+st._pl)/2),dN=(st.lat-st._pl)*Rb;if(dE||dN){st.ae+=dE;st.an+=dN;st.off[0]=(st.off[0]+dE)%.04;st.off[1]=(st.off[1]+dN)%.04}st._pl=st.lat;st._po=st.lon}GU.off.value.set(st.off[0],st.off[1]);{/* Keep seasonal tile scale tied to the body, never the camera latitude. */const R0=B[S.body][0],Nw0=6.283185307*R0/1024,km=Math.max(0,Math.min(3,Math.floor(Math.log2(Math.max(Nw0,1)/4)))),m2=1<<km,Nw=Math.max(m2,Math.round(Nw0/m2)*m2),Sx=1024*Nw/6.283185307;window.__Sx=Sx;GU.nkx.value=Sx/R0;/* v100: per-band world-locked offsets (band k = 2^k fewer tile columns), see gTile() */GU.bkm.value=km;{const mk=P=>{const o=[];for(let k=0;k<4;k++){const sx=Sx/(1<<k);o.push(((st.lon*sx%P)+P)%P)}return o};GU.moffK.value.set(...mk(.256));GU.moffSK.value.set(...mk(8.192))}U.moff.value.set(((st.lon*Sx%.256)+.256)%.256,((st.lat*R0%.256)+.256)%.256);/* season tiles: world-locked offset, wrap period 8.192 km so every octave repeats whole */U.moffS.value.set(((st.lon*Sx%8.192)+8.192)%8.192,((st.lat*R0%8.192)+8.192)%8.192)}U.owhd.value.set(ch,sh);U.owoff.value.set(((st.ae%4.096)+4.096)%4.096,((st.an%4.096)+4.096)%4.096);U.gwO.value.copy(U.owoff.value);U.owoffL.value.set(((st.ae%256)+256)%256,((st.an%256)+256)%256);{const nk=U.Nk.value;GU.b4.value.set(((st.lon/6.283185307+.5)*nk)%8,((st.lat/Math.PI+.5)*nk*.5)%1);GU.cphi.value=Math.max(.02,Math.cos(st.lat));GU.sphi.value=Math.sin(st.lat);GU.uv0.value.set(st.lon/6.283185307+.5,st.lat/Math.PI+.5);GU.og.value.set(st.lon*R/GU.lam0.value,st.lat*R/GU.lam0.value);{const Sx=window.__Sx||R;GU.nb.value.set(((st.lon*Sx%1024)+1024)%1024,((st.lat*R%1024)+1024)%1024);GU.hbk.value=GU.bkm.value;GU.nbk.value.set(...[0,1,2,3].map(k=>{const sx=Sx/(1<<k);return((st.lon*sx%1024)+1024)%1024}))}{const kmin=(a<95&&S.tlock!=null&&!S.tlock)?Math.min(5,Math.max(0,Math.floor(Math.log(Math.max(a,1e-4)/600/.004)/Math.log(3)))):0;lv.forEach((m,i)=>{const s=m.userData.s;m.material.uniforms.snp.value.set(-(((st.ae%s)+s)%s),-(((st.an%s)+s)%s));{const s3=s*3;m.material.uniforms.snpC.value.set(-(((st.ae%s3)+s3)%s3),-(((st.an%s3)+s3)%s3))}m.visible=a<160&&i>=kmin/* v218: rings stay while wgt>0 (was cut at 95 km while wgt kept them to 100+) */});window.__tkmin=kmin}}
@@ -9467,7 +9467,7 @@ function upd(){
  const P_=U.q21P.value;P_.set(0,sunR,cfg.str,cfg.mie);U.q21SQ.value.x=Math.tan(sunR);
  // 1) analytic sun-disc occluders: moons, asteroids, giant models. Exact umbra / penumbra / antumbra from the sun's real angular size
  const O=U.q21O.value;let n=0;const push=(p,rad)=>{if(n<12&&rad>0&&isFinite(rad)&&isFinite(p.x)){O[n++].set(p.x,p.y,p.z,rad)}};
- try{if(typeof MN!=='undefined')for(const m of MN.items){if(m.isSun||!m.g||m.g.visible===false)continue;push(m.g.position,m.g.scale.x)}}catch(e){}
+ try{if(typeof MN!=='undefined')for(const m of MN.items.slice().sort((x,y)=>(x.nb?1:0)-(y.nb?1:0))){if(m.isSun||!m.g||m.g.visible===false||(window.SOL2&&SOL2.isStar(m)))continue;push(m.g.position,m.g.scale.x)}}catch(e){}/* v230: an added star is a light source, not an occluder; Moons-menu moons first */
  try{if(typeof AST!=='undefined'&&AST.rocks)for(const rk of AST.rocks){const q=rk&&rk.mesh;if(!q||!q.visible||rk.alive===false)continue;push(q.position,Math.max(q.scale.x,q.scale.y,q.scale.z))}}catch(e){}
  // 2) models: bounding spheres, cluster for the shadow map, bounce colours
  let k=0;const items=MOD.items||[];
@@ -12066,12 +12066,12 @@ const localTime=()=>hhmm(12+(st.lon+S.sd)/TAU*24);
 // v229: simulated date + time from one counter (the day of year), so both move together at the time speed whatever the
 // camera does. With a 24 h day (day-night cycle not capped) it is lined up with the sun: 12:00 = sun over longitude 0.
 let clkOff=0;
-const simT=()=>{const doy=+S.doy||0;
+const simT=()=>{const doy=(window.SOL2&&SOL2.cal)?(+SOL2.cal()||0)/* v230: calendar */:(+S.doy||0);
  if(Math.abs(TM.dayH()-24)<1e-6&&!TM.capped()){let d=(.5+S.sd/TAU)-(doy+clkOff);d-=Math.round(d);if(Math.abs(d)>1e-5){clkOff+=d;if(clkOff>.5)clkOff-=1;else if(clkOff<-.5)clkOff+=1}}
  return doy+clkOff};
 const clock=t=>hhmm((t-Math.floor(t))*24);
 const dayNo=t=>Math.floor(((t%365)+365)%365+1);
-const seasonText=(T)=>{const tilt=+S.tilt||0;if(tilt<.5)return'No seasons (axial tilt '+tilt.toFixed(1)+'°)';const d=((T%365)+365)%365,nm=d>=80&&d<172?'Spring':d>=172&&d<266?'Summer':d>=266&&d<355?'Autumn':'Winter',opp={Spring:'autumn',Summer:'winter',Autumn:'spring',Winter:'summer'}[nm];return nm+' in the north, '+opp+' in the south · tilt '+tilt.toFixed(1)+'°'};
+const seasonText=(T)=>{const tilt=+S.tilt||0;if(tilt<.5)return'No seasons (axial tilt '+tilt.toFixed(1)+'°)';if(window.SOL2)T=+S.doy||0;/* v230: the season follows the orbit */const d=((T%365)+365)%365,nm=d>=80&&d<172?'Spring':d>=172&&d<266?'Summer':d>=266&&d<355?'Autumn':'Winter',opp={Spring:'autumn',Summer:'winter',Autumn:'spring',Winter:'summer'}[nm];return nm+' in the north, '+opp+' in the south · tilt '+tilt.toFixed(1)+'°'};
 const physText=()=>{const b=S.body;let R=B[b]?B[b][0]:0,g,M,kn=false;try{R=PHYS.R(b)||R;kn=PHYS.known(b);if(kn){g=PHYS.g(b);M=PHYS.mass(b)}}catch(e){}
  return'Radius '+fmtKm(R)+(g!=null&&isFinite(g)?' · gravity '+g.toFixed(2)+' m/s²':'')+(kn&&M!=null&&isFinite(M)?' · mass '+(M>=.1?M.toFixed(2):M.toPrecision(3))+' Earths':'')};
 const running=()=>!!S.ar&&TM.rate()>0;
@@ -12418,13 +12418,15 @@ const len3=a=>Math.hypot(a[0],a[1],a[2]);
 function kRGB(T){T=clampN(T,1000,40000)/100;let r,g,b;if(T<=66){r=255;g=99.4708025861*Math.log(T)-161.1195681661;b=T<=19?0:138.5177312231*Math.log(T-10)-305.0447927307}
  else{r=329.698727446*Math.pow(T-60,-.1332047592);g=288.1221695283*Math.pow(T-60,-.0755148492);b=255}return[r,g,b].map(x=>clampN(x,0,255)/255)}
 const lumOf=(R,T)=>Math.pow(R/RSUN,2)*Math.pow(T/TSUN,4);
+// v230: disc colour model shared by the Sun and added stars: cool (0..1, towards red) and hot (0..1, towards blue-white); both 0 at 5772 K
+const coolK=T=>clampN((TSUN-T)/(TSUN-2400),0,1),hotK=T=>clampN((T-TSUN)/(20000-TSUN),0,1);
 const hexOf=c=>'#'+c.map(x=>Math.round(clampN(x,0,1)*255).toString(16).padStart(2,'0')).join('');
 
 // ---------- the registry
 // body = {id, type:'star'|'planet'|'moon'|'asteroid', name, preset, mass (kg), radius (km), temp (K, stars), lum (Suns, stars),
 //         pos:[x,y,z] km, vel:[x,y,z] km/s (inertial, ecliptic = x-z plane, +y = ecliptic north), parent (id it was launched around),
 //         tidal (0/1), mn (id of its proxy in MN.items), col, settings (per-body globe settings, filled by item D), alive}
-const SYS={sys:null,bk:null,bodies:[],focusId:'home',refId:'sun',seq:{star:0,planet:1,moon:0,asteroid:0},dirty:0,lag:0,t:0};
+const SYS={sys:null,bk:null,bodies:[],focusId:'home',refId:'sun',seq:{star:0,planet:1,moon:0,asteroid:0},dirty:0,lag:0,t:0,cal:0};   // v230: cal = the card's calendar (days, moves with the time speed)
 // v230 item D: globe keys of added bodies that have been the full globe: {'x_<id>':{sys,id,b:[R,rayleigh,atmH,mode,colour],g,me,gm}}
 const XB=(()=>{try{const o=JSON.parse(localStorage.getItem('ls3d_sol2x')||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}})();
 const xbSave=()=>{try{localStorage.setItem('ls3d_sol2x',JSON.stringify(XB))}catch(e){}};
@@ -12454,13 +12456,24 @@ function load(){
  SYS.bodies=o.bodies.filter(okBody).map(b=>Object.assign(b,{alive:true}));
  if(!SYS.bodies.some(b=>b.id==='home')){o=defaults();SYS.bodies=o.bodies}
  // the focused body (the full-detail globe) is whatever S.body is: the system's own planet, or an added body's globe key
- const want=S.body===SYS.sys?'home':(XB[S.body]&&XB[S.body].id),fb=SYS.bodies.find(b=>b.id===want&&b.type!=='star')||SYS.bodies.find(b=>b.id==='home');
+ const want=S.body===SYS.sys?'home':(XB[S.body]&&XB[S.body].id);
+ // v230: the globe is an added body that is missing from the registry (lost data): rebuild it from its globe entry near the home planet,
+ // so the home planet's record is never overwritten with the globe's mass and radius
+ if(want&&want!=='home'&&!SYS.bodies.some(b=>b.id===want&&b.type!=='star')){const h=SYS.bodies.find(b=>b.id==='home'),x=XB[S.body]||{},R=Math.max(1,+(x.b&&x.b[0])||1000),d=Math.max(R*60,h.radius*60),M=+x.gm>0?x.gm/G:.01*MEARTH,v=Math.sqrt(G*(h.mass+M)/d);
+  SYS.bodies.push({id:want,type:'planet',name:String((S.names&&S.names[S.body])||'Body').slice(0,32),preset:'rocky',mass:M,radius:R,pos:[h.pos[0]+d,h.pos[1],h.pos[2]],vel:[h.vel[0],h.vel[1],h.vel[2]-v],parent:'home',tidal:0,alive:true,settings:null})}
+ const fb=SYS.bodies.find(b=>b.id===want&&b.type!=='star')||SYS.bodies.find(b=>b.id==='home');
  SYS.bodies.forEach(b=>{b.main=b===fb});SYS.focusId=fb.id;
  SYS.refId=o.refId||'sun';SYS.seq=Object.assign({star:0,planet:1,moon:0,asteroid:0},o.seq||{});SYS.dirty=0;
- refreshHome();pickRef(true);syncSun()}
-function saveNow(){if(!SYS.sys)return;try{localStorage.setItem('ls3d_sol2_'+SYS.sys,JSON.stringify({v:1,focusId:SYS.focusId,refId:SYS.refId,seq:SYS.seq,
- bodies:SYS.bodies.filter(b=>b.alive).map(b=>{const o={};for(const k of['id','type','name','preset','mass','radius','temp','lum','pos','vel','parent','tidal','mn','col','settings','main','spinH','atm','atmCol','cam','tilt','lumK','glow','upl'])if(b[k]!==undefined)o[k]=b[k];return o})}))}catch(e){}SYS.dirty=0}
-setInterval(()=>{if(SYS.dirty)saveNow()},3000);
+ refreshHome();pickRef(true);syncSun();
+ // v230: the day of year follows the orbit from the first frame (also while time is paused); the card's calendar is its own counter
+ const d=doyNow();if(d!=null){S.doy=d;try{seaUni()}catch(e){}}
+ SYS.cal=isFinite(+o.cal)?+o.cal:(+S.doy||0)}
+// v230: a body's settings snapshot is serialised once (cached by object), so the regular save only re-writes positions and velocities
+const SJ=new WeakMap();const sjOf=o=>{let j=SJ.get(o);if(j==null){j=JSON.stringify(o);SJ.set(o,j)}return j};
+function saveNow(){if(!SYS.sys)return;try{localStorage.setItem('ls3d_sol2_'+SYS.sys,'{"v":1,"focusId":'+JSON.stringify(SYS.focusId)+',"refId":'+JSON.stringify(SYS.refId)+',"seq":'+JSON.stringify(SYS.seq)+',"cal":'+(isFinite(SYS.cal)?SYS.cal:0)+',"bodies":['+
+ SYS.bodies.filter(b=>b.alive).map(b=>{const o={};for(const k of['id','type','name','preset','mass','radius','temp','lum','pos','vel','parent','tidal','mn','col','main','spinH','atm','atmCol','cam','tilt','lumK','glow','upl'])if(b[k]!==undefined)o[k]=b[k];
+  const j=JSON.stringify(o);return b.settings&&typeof b.settings==='object'?j.slice(0,-1)+',"settings":'+sjOf(b.settings)+'}':j}).join(',')+']}')}catch(e){}SYS.dirty=0}
+setInterval(()=>{if(SYS.dirty)saveNow()},5000);
 addEventListener('pagehide',()=>saveNow());document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 function refreshHome(){if(typeof SW!=='undefined'&&SW.busy)return;const h=SYS.bodies.find(b=>b.main);if(!h)return;h.mass=homeMass();h.radius=homeR()}
 try{PHYS.on(b=>{if(b===S.body)refreshHome()})}catch(e){}
@@ -12482,10 +12495,11 @@ function fromPf(p){const x=p.x*CT+p.z*STH,z=-p.x*STH+p.z*CT,y=p.y;return[x,y*CE+
 function flux(s,p){const d=len3(sub3(s.pos,p.pos))/AU;return(s.lum||0)/Math.max(d*d,1e-12)}
 function brightest(p,excl){let best=null,bf=-1;for(const s of stars()){if(s===p||s===excl)continue;const f=flux(s,p);if(f>bf){bf=f;best=s}}return best}
 // the star that lights the focused body (with hysteresis, so two similar stars do not flip every frame); keeps the planet's turn continuous on a switch
-function pickRef(silent){const F=focusB();if(!F)return null;const cur=get(SYS.refId),best=brightest(F,F);
- if(!best){SYS.refId=null;return null}
+// v230: th = the spin angle before the change (given by removeBody, whose old light star is already gone); with no star TH = S.sd
+function pickRef(silent,th){const F=focusB();if(!F)return null;const cur=get(SYS.refId),best=brightest(F,F);
+ if(!best){if(!silent&&th!=null)S.sd=((th%TAU)+TAU)%TAU;SYS.refId=null;return null}
  if(cur&&cur!==F&&isStar(cur)&&flux(cur,F)*1.5>=flux(best,F))return cur;
- if(cur!==best){if(cur&&cur!==F&&!silent){xf();const th=TH;S.sd=(((th+phiOf(sub3(best.pos,F.pos)))%TAU)+TAU)%TAU}SYS.refId=best.id}
+ if(cur!==best){if(!silent){let t=th;if(t==null){xf();t=TH}S.sd=(((t+phiOf(sub3(best.pos,F.pos)))%TAU)+TAU)%TAU}SYS.refId=best.id}
  return best}
 function doyNow(){const F=focusB(),ref=get(SYS.refId);if(!F||!ref||ref===F)return null;const d=sub3(ref.pos,F.pos),lam=Math.atan2(-d[2],d[0]);return((80+lam/TAU*365)%365+365)%365}
 // direction to the light in the planet-fixed frame (used for U.sun). No star left: the light points away from the camera = night everywhere you look.
@@ -12496,8 +12510,12 @@ function lightPf(){xf();const F=focusB();let ref=get(SYS.refId);if(!ref||!isStar
 
 // ---------- n-body integration (leapfrog kick-drift-kick, step from the shortest orbital / approach time scale, re-checked every 16 steps)
 let AX=new Float64Array(0);
+// v230: bodies that never merge (the globe / home planet with a star, the globe with the home planet or a bigger body) pass through each
+// other; their pair uses a softening of ~0.6 of the summed radii, so the pass is smooth instead of a near-singular kick
+const hm=x=>x.id==='home'||!!x.main;
+function passes(a,b){if(hm(a)&&hm(b))return true;if(hm(b)){const t=a;a=b;b=t}if(!hm(a))return false;return isStar(b)||(!!a.main&&(b.mass>a.mass||b.radius>a.radius))}
 function accel(L){const N=L.length;if(AX.length<N*3)AX=new Float64Array(N*3);AX.fill(0,0,N*3);
- for(let i=0;i<N;i++){const a=L[i],pa=a.pos;for(let j=i+1;j<N;j++){const b=L[j],pb=b.pos,dx=pb[0]-pa[0],dy=pb[1]-pa[1],dz=pb[2]-pa[2],e=1e-3*(a.radius+b.radius),d2=dx*dx+dy*dy+dz*dz+e*e,inv=G/(d2*Math.sqrt(d2)),ka=inv*b.mass,kb=inv*a.mass;
+ for(let i=0;i<N;i++){const a=L[i],pa=a.pos,ha=hm(a);for(let j=i+1;j<N;j++){const b=L[j],pb=b.pos,dx=pb[0]-pa[0],dy=pb[1]-pa[1],dz=pb[2]-pa[2],e=((ha||hm(b))&&passes(a,b)?.6:1e-3)*(a.radius+b.radius),d2=dx*dx+dy*dy+dz*dz+e*e,inv=G/(d2*Math.sqrt(d2)),ka=inv*b.mass,kb=inv*a.mass;
   AX[i*3]+=dx*ka;AX[i*3+1]+=dy*ka;AX[i*3+2]+=dz*ka;AX[j*3]-=dx*kb;AX[j*3+1]-=dy*kb;AX[j*3+2]-=dz*kb}}}
 function stepH(L){let t=Infinity;const N=L.length;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const a=L[i],b=L[j],d=sub3(b.pos,a.pos),r=len3(d),mu=G*(a.mass+b.mass),tau=Math.sqrt(r*r*r/mu),dv=len3(sub3(b.vel,a.vel)),tv=r/Math.max(dv,1e-9);t=Math.min(t,tau,tv)}return ETA*t}
 function advance(T){
@@ -12515,8 +12533,8 @@ function advance(T){
 // contact: two bodies merge (momentum kept); a planet / moon / asteroid that reaches the main planet hands over to the moon-impact engine
 function contacts(L){let ch=false;const F=focusB();
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(!a.alive||!b.alive||a.crash||b.crash)continue;const d=len3(sub3(a.pos,b.pos));
-  if(a===F||b===F){const o=a===F?b:a;if(isStar(o))continue;if(d<F.radius+o.radius+2500){crashMain(o);ch=true}continue}
-  if((a.id==='home'&&isStar(b))||(b.id==='home'&&isStar(a)))continue;   // v230 item D: like the globe, the system's own planet passes through a star
+  if(passes(a,b))continue;   // v230: the globe / home planet never crash or merge into a star, the home planet or a bigger body: they pass through
+  if(a===F||b===F){const o=a===F?b:a;if(d<F.radius+o.radius+2500){crashMain(o);ch=true}continue}
   if(d<a.radius+b.radius){merge(a,b);ch=true}}
  return ch}
 function merge(a,b){
@@ -12533,12 +12551,15 @@ function crashMain(o){
 // v230 item D: a deleted body takes its globe data with it (textures, per-body settings stores, globe entry)
 function cleanGlobe(b){try{dbop('delete',texKey(b.id)).catch(()=>{})}catch(e){}const k='x_'+b.id;if(!XB[k])return;delete XB[k];xbSave();
  try{for(const p of['',`b:`,`s:`,`sb:`,`n:`,`c:`])dbop('delete',p+k).catch(()=>{})}catch(e){}
+ // v230: also every other IndexedDB key that names the globe key (spec layers, slots, moons, models, originals, ...) and its gravity entry
+ try{const re=new RegExp('(^|[:_/])'+k+'($|[:_/])');Promise.resolve(typeof idbKeysLong==='function'?idbKeysLong():typeof dbKeys==='function'?dbKeys():null).then(ks=>{if(Array.isArray(ks))for(const x of ks)if(x!==texKey(b.id)&&re.test(x))dbop('delete',x).catch(()=>{})}).catch(()=>{})}catch(e){}
+ try{if(PHYS.changed(k))PHYS.reset(k)}catch(e){}
  try{Object.keys(localStorage).forEach(x=>{if(x.indexOf('ls3d')===0&&x.slice(-k.length-1)==='_'+k)localStorage.removeItem(x)})}catch(e){}}
-function removeBody(id,o){o=o||{};const b=SYS.bodies.find(x=>x.id===id);if(!b||b.main||b.id==='home')return false;b.alive=false;cleanGlobe(b);
+function removeBody(id,o){o=o||{};const b=SYS.bodies.find(x=>x.id===id);if(!b||b.main||b.id==='home')return false;let th=null;if(SYS.refId===b.id){xf();th=TH}b.alive=false;cleanGlobe(b);
  SYS.bodies=SYS.bodies.filter(x=>x!==b);
  if(b.mn&&!o.keepMn){const m=MN.items.find(x=>x.id===b.mn);if(m){try{NOWRAP=1;mnRemove(m.id)}catch(e){err('remove',e)}finally{NOWRAP=0}}}
- if(b.id==='sun'){try{if(MN.cam&&MN.cam.id==='sun')mnEnd(true)}catch(e){}}
- if(SYS.refId===b.id){SYS.refId=null;pickRef(false)}
+ if(b.id==='sun'){try{if(MN.cam&&MN.cam.id==='sun')mnEnd(true)}catch(e){}try{if(typeof RG!=='undefined'&&RG.on)rgReset()}catch(e){}}   // v230: the red-giant event ends with its Sun
+ if(SYS.refId===b.id){SYS.refId=null;pickRef(false,th)}
  SYS.dirty=1;saveNow();return true}
 
 // ---------- every frame: place proxies (MN items with .nb) at their registry positions, relative to the focused globe
@@ -12574,15 +12595,16 @@ function toRails(m){   // a proxy without a body (restored after a crash, or los
 // after the moon system placed everything: each proxy is lit by its own brightest star; stars get their glow, disc and light
 const SV=new Map();let starGeo=null;
 const STAR_VS=`uniform vec3 rel;varying vec3 vN,vL,vW;void main(){vL=normalize(position);vN=normalize(mat3(modelMatrix)*normal);vec3 w=rel+mat3(modelMatrix)*position;vW=w;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*w,1.);}`;
-const STAR_FS=`uniform float tm,Rp;uniform vec3 sc,pc;varying vec3 vN,vL,vW;
+const STAR_FS=`uniform float tm,Rp,cT,cH;uniform vec3 sc,pc;varying vec3 vN,vL,vW;
 float hh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float nz(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1.,0.,0.)),f.x),mix(hh(i+vec3(0.,1.,0.)),hh(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(hh(i+vec3(0.,0.,1.)),hh(i+vec3(1.,0.,1.)),f.x),mix(hh(i+vec3(0.,1.,1.)),hh(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
 void main(){vec3 rd=normalize(vW);float bq=dot(rd,pc),cq=dot(pc,pc)-Rp*Rp,dq=bq*bq-cq;if(dq>0.&&cq>0.){float tq=bq-sqrt(dq);if(tq>0.&&tq<length(vW)*.9999)discard;}
- float mu=clamp(dot(normalize(vN),normalize(-vW)),0.,1.);float g=nz(vL*38.+tm*.05)*.5+nz(vL*85.-tm*.07)*.3+nz(vL*16.+tm*.02)*.2;
- float ld=.35+.65*pow(mu,.55);vec3 c=mix(sc*vec3(1.,.8,.7),mix(sc,vec3(1.),.35),pow(mu,.7))*(.8+.45*g)*ld;gl_FragColor=vec4(c*1.45,1.);}`;
+ float mu=clamp(dot(normalize(vN),normalize(-vW)),0.,1.);float gk=mix(1.,.12,cT);float g=nz(vL*38.*gk+tm*.05)*.5+nz(vL*85.*gk-tm*.07)*.3+nz(vL*16.*gk+tm*.02)*.2;
+ float ld=.35+.65*pow(mu,.55);vec3 cA=mix(mix(vec3(1.,.42,.1),vec3(.75,.1,.015),cT),vec3(.45,.6,1.),cH),cB=mix(mix(vec3(1.,.96,.82),vec3(1.,.48,.16),cT),vec3(.8,.88,1.),cH);
+ vec3 c=mix(cA,cB,pow(mu,.7))*(.8+.45*g)*ld;gl_FragColor=vec4(c*mix(mix(1.5,1.2,cT),1.,cH),1.);}`;   /* v230: same colour model as the Sun's disc */
 function starVis(m,b){let v=SV.get(m.id);if(v&&v.m===m)return v;if(v)freeStar(m.id);
  if(!starGeo)starGeo=new THREE.SphereGeometry(1,64,48);
- const mat=new THREE.ShaderMaterial({uniforms:{rel:{value:new V3()},tm:{value:0},sc:{value:new THREE.Color(1,1,1)},pc:{value:new V3()},Rp:{value:6371}},vertexShader:STAR_VS,fragmentShader:STAR_FS,depthWrite:false});
+ const mat=new THREE.ShaderMaterial({uniforms:{rel:{value:new V3()},tm:{value:0},sc:{value:new THREE.Color(1,1,1)},pc:{value:new V3()},Rp:{value:6371},cT:{value:0},cH:{value:0}},vertexShader:STAR_VS,fragmentShader:STAR_FS,depthWrite:false});
  const mesh=new THREE.Mesh(starGeo,mat);mesh.frustumCulled=false;mesh.renderOrder=19;m.g.add(mesh);
  const glow=new THREE.Mesh(new THREE.PlaneGeometry(2,2),sunM.material.clone());glow.frustumCulled=false;glow.renderOrder=20;sc.add(glow);
  const light=new THREE.PointLight(0xffffff,0,0,0);sc.add(light);
@@ -12596,7 +12618,7 @@ function proxiesTick(a,R){
  for(const m of MN.items){if(!m.nb||m.cr)continue;const b=get(m.nb);if(!b)continue;
   if(isStar(b)){const v=starVis(m,b),u=v.mesh.material.uniforms,mu=m.mat.uniforms,col=kRGB(b.temp||TSUN);
    m.surf.visible=false;for(const s of m.shells)s.visible=false;m.glow.visible=false;
-   u.rel.value.copy(mu.rel.value);u.pc.value.copy(mu.pc.value);u.Rp.value=mu.Rp.value;u.tm.value=now*.001;u.sc.value.setRGB(col[0],col[1],col[2]);
+   u.rel.value.copy(mu.rel.value);u.pc.value.copy(mu.pc.value);u.Rp.value=mu.Rp.value;u.tm.value=now*.001;u.sc.value.setRGB(col[0],col[1],col[2]);u.cT.value=coolK(b.temp||TSUN);u.cH.value=hotK(b.temp||TSUN);
    const toS=m.g.position.clone().sub(camP),dc=Math.max(toS.length(),1e-6);toS.multiplyScalar(1/dc);
    if(m.g.scale.x<dc*.0025)m.g.scale.setScalar(dc*.0025);   // never smaller than a visible disc
    const vis=m.g.visible;v.mesh.visible=vis;
@@ -12632,8 +12654,10 @@ sbTick=function(a,R){
  else{SB.g.visible=false;SB.gs=1e-6;SB.fl=0;try{SB.dir.copy(lightPf().applyQuaternion(P.quaternion))}catch(e){}}
  try{proxiesTick(a,R)}catch(e){err('proxies',e)}};
 // simulated time: one time speed moves the orbits too; the day of year follows the orbit angle
+// v230: the card's date and clock come from SYS.cal (days at the time speed), the seasons from the orbit (S.doy), so a planet whose year is
+// not 365 days still shows a date that moves with the time speed
 {const TM=window.TIME_V229;if(TM&&TM.step){const _step=TM.step;TM.step=function(dtr){const spin=_step.apply(TM,arguments);
- try{if(dtr>0&&!SW.busy){const T=TM.rate()*dtr;if(T>0){advance(T);pickRef(false);const d=doyNow();if(d!=null){S.doy=d;try{seaUni()}catch(e){}}}}}catch(e){err('advance',e)}return spin}}}
+ try{if(dtr>0&&!SW.busy){const T=TM.rate()*dtr;if(T>0){SYS.cal+=T/86400;advance(T);pickRef(false);const d=doyNow();if(d!=null){S.doy=d;try{seaUni()}catch(e){}}}}}catch(e){err('advance',e)}return spin}}}
 
 // ---------- presets (= the body's surface look) and procedural textures
 const PRE={
@@ -12758,18 +12782,19 @@ function openAdd(type){
  if(AB.on){return}try{if(FALL.on||CIN.playing)return}catch(e){}
  try{$('pn').classList.remove('on')}catch(e){}closeFind();try{if(window.UI229){UI229.setOpen(false)}}catch(e){}
  if(document.body.classList.contains('uioff229')&&window.UI229)UI229.setUi(true);
- AB.on=true;AB.ar=S.ar;S.ar=0;AB.follow=true;AB.autoPhi=true;AB.vel=1;AB.dist=AU;AB.phi=0;AB.ecc=0;AB.inc=0;AB.mass=MEARTH;AB.rad=6371;AB.temp=TSUN;AB.par=focusB().id;AB.type='planet';AB.file=null;AB.blob=null;panel.hidden=false;panel.classList.remove('min');document.body.classList.add('addb230');
+ AB.on=true;AB.ar=S.ar;window.__arHold230=S.ar;S.ar=0;   /* v230: the app's save writes the held value, so Auto rotate is never saved as off */
+ AB.follow=true;AB.autoPhi=true;AB.vel=1;AB.dist=AU;AB.phi=0;AB.ecc=0;AB.inc=0;AB.mass=MEARTH;AB.rad=6371;AB.temp=TSUN;AB.par=focusB().id;AB.type='planet';AB.file=null;AB.blob=null;panel.hidden=false;panel.classList.remove('min');document.body.classList.add('addb230');
  ghost=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92,depthWrite:false}));ghost.frustumCulled=false;ghost.renderOrder=21;sc.add(ghost);
  gline=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x7fc0ff,transparent:true,opacity:.85,depthWrite:false}));gline.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(257*3),3));gline.frustumCulled=false;gline.renderOrder=21;sc.add(gline);
- setType(TYPES.includes(type)?type:'planet');requestAnimationFrame(ghostTick)}
-function closeAdd(launched){if(!AB.on)return;AB.on=false;panel.hidden=true;document.body.classList.remove('addb230');if(AB.ar!==undefined)S.ar=AB.ar;
+ setType(TYPES.includes(type)?type:'planet');const tok=++gTok;requestAnimationFrame(()=>ghostTick(tok))}   // v230: one placement loop per opening
+function closeAdd(launched){if(!AB.on)return;AB.on=false;panel.hidden=true;document.body.classList.remove('addb230');if(AB.ar!==undefined)S.ar=AB.ar;window.__arHold230=null;
  try{sc.remove(ghost);ghost.geometry.dispose();ghost.material.dispose();sc.remove(gline);gline.geometry.dispose();gline.material.dispose()}catch(e){}ghost=gline=null;if(gtex){gtex.dispose();gtex=null}
  if(!launched&&AB.flew){try{mnBack()}catch(e){}}AB.drag=null}
 // ghost + predicted orbit, drawn in world space (pulled inside the far plane along the line of sight, so they keep their screen position)
 const _g=new V3();
 function worldOf(inert,camP,lim,out){const F=focusB();toPf(sub3(inert,F.pos),out).applyQuaternion(P.quaternion).add(P.position);const d=out.distanceTo(camP);if(d>lim){out.sub(camP).multiplyScalar(lim/d).add(camP);return lim/d}return 1}
-let gN=0;
-function ghostTick(){if(!AB.on||!ghost)return;requestAnimationFrame(ghostTick);try{
+let gN=0,gTok=0;
+function ghostTick(tok){if(tok!==gTok||!AB.on||!ghost)return;requestAnimationFrame(()=>ghostTick(tok));try{
  const p=get(AB.par);if(!p)return;xf();const a=st.alt,R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85;
  if(AB.autoPhi&&(gN++%6===0))autoPhi(p,camP,lim);
  const o=offs(),pos=[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]];const k=worldOf(pos,camP,lim,ghost.position);const dc=ghost.position.distanceTo(camP);
@@ -12784,9 +12809,12 @@ function ghostTick(){if(!AB.on||!ghost)return;requestAnimationFrame(ghostTick);t
   worldOf([p.pos[0]+P1[0]*cx+Q1[0]*sy,p.pos[1]+P1[1]*cx+Q1[1]*sy,p.pos[2]+P1[2]*cx+Q1[2]*sy],camP,lim,w);A[n*3]=w.x;A[n*3+1]=w.y;A[n*3+2]=w.z;n++}
  gline.geometry.setDrawRange(0,n);gline.geometry.attributes.position.needsUpdate=true}catch(e){err('ghost',e)}}
 // until the user drags it, the body sits where it can be seen: the point of its orbit closest to the upper middle of the screen
-function autoPhi(p,camP,lim){const W=innerWidth,H=innerHeight,pr=panel.getBoundingClientRect(),tx=W/2,ty=Math.min(H*.4,(pr.top>0&&pr.top<H?pr.top:H)*.5),w=new V3();let best=null,bd=1e99;
+// v230: a default position keeps clear of the bodies already there (two launches without a drag no longer land on each other and merge)
+function crowded(pos,p){for(const q of SYS.bodies){if(!q.alive||q===p)continue;if(len3(sub3(q.pos,pos))<Math.max(6*(q.radius+AB.rad),.12*AB.dist))return true}return false}
+function autoPhi(p,camP,lim){const W=innerWidth,H=innerHeight,pr=panel.getBoundingClientRect(),tx=W/2,ty=Math.min(H*.4,(pr.top>0&&pr.top<H?pr.top:H)*.5),w=new V3();let best=null,bd=1e99,bc=null,bcd=1e99;
  for(let i=0;i<72;i++){const f=i/72*TAU,pos=[p.pos[0]+AB.dist*Math.cos(f),p.pos[1],p.pos[2]-AB.dist*Math.sin(f)];worldOf(pos,camP,lim,w);const q=w.clone().project(cam);if(q.z>1||q.z<-1)continue;
-  const x=(q.x*.5+.5)*W,y=(-q.y*.5+.5)*H,d=Math.hypot(x-tx,y-ty);if(d<bd){bd=d;best=f}}
+  const x=(q.x*.5+.5)*W,y=(-q.y*.5+.5)*H,d=Math.hypot(x-tx,y-ty);if(d<bcd){bcd=d;bc=f}if(crowded(pos,p))continue;if(d<bd){bd=d;best=f}}
+ if(best==null)best=bc;
  if(best!=null&&Math.abs(best-AB.phi)>1e-9){AB.phi=best;if(AB.follow)setVel(orbitV());info()}}
 // panel events
 panel.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -12841,7 +12869,8 @@ async function makeProxy(b,blob){
  if(b.type!=='star'){const bl=blob instanceof Blob?blob:await proxyBlob(b);if(bl&&MN.items.includes(m)){try{const t=await mnTex(bl);if(MN.items.includes(m)&&!m.tex){m.tex=t;m.mat.uniforms.map.value=t;m.mat.uniforms.hasMap.value=1}else t.dispose()}catch(e){}}}
  return m}
 async function launch(){if(!AB.on)return;const p=get(AB.par);if(!p)return;const go=Q('[data-a=go]');go.disabled=true;
- try{const t=AB.type,pre=PRE[t].find(x=>x.k===AB.pre)||PRE[t][0],o=offs(),vd=vdir(),nm=(Q('.nm').value||'').replace(/\s+/g,' ').trim().slice(0,24)||nextName(t);
+ try{if(AB.autoPhi){for(let k=0;k<36;k++){const o=offs();if(!crowded([p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]],p))break;AB.phi+=TAU/36}if(AB.follow)setVel(orbitV())}   // v230: not on top of another body
+  const t=AB.type,pre=PRE[t].find(x=>x.k===AB.pre)||PRE[t][0],o=offs(),vd=vdir(),nm=(Q('.nm').value||'').replace(/\s+/g,' ').trim().slice(0,24)||nextName(t);
   const b={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:t,name:nm,preset:AB.pre,mass:AB.mass,radius:AB.rad,temp:t==='star'?AB.temp:undefined,lum:t==='star'?lumOf(AB.rad,AB.temp):undefined,
    pos:[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]],vel:[p.vel[0]+vd[0]*AB.vel,p.vel[1]+vd[1]*AB.vel,p.vel[2]+vd[2]*AB.vel],parent:p.id,tidal:t==='star'?0:AB.lock,spinH:pre.spin||24,tilt:pre.tilt||0,atm:pre.atm||0,atmCol:pre.ac,alive:true,settings:null};
   const blob=AB.file||null;if(blob)b.upl=1;SYS.bodies.push(b);const mm=/(\d+)$/.exec(nm);if(mm&&nm.indexOf(TNAME[t])===0)SYS.seq[t]=Math.max(SYS.seq[t]||0,+mm[1]);
@@ -12882,7 +12911,8 @@ document.addEventListener('pointerdown',e=>{if(!fp.hidden&&!fp.contains(e.target
  fb.addEventListener('click',e=>{e.stopPropagation();if(fp.hidden)openFind();else closeFind()})}}
 // UI off / other modes close the panels
 new MutationObserver(()=>{const c=document.body.classList;if(c.contains('uioff229')||c.contains('cinp')||c.contains('wpc')){closeFind();if(AB.on)closeAdd(false)}}).observe(document.body,{attributes:true,attributeFilter:['class']});
-(function loop(){requestAnimationFrame(loop);try{if(!fp.hidden)renderFind(false)}catch(e){err('find list',e)}})();
+(function loop(){requestAnimationFrame(loop);try{if(!fp.hidden)renderFind(false)}catch(e){err('find list',e)}
+ try{const sg=$('sunGo'),s=get('sun');if(sg){if(sg.hidden===!!s)sg.hidden=!s;const t='☀ Fly to '+(s?bodyName(s):'Sun');if(s&&sg.textContent!==t)sg.textContent=t}}catch(e){}})();   // v230: no "Fly to Sun" without a Sun
 
 // ---------- card helpers for the info card (solar-ui-p1 calls these)
 function infoOf(f){
@@ -12939,6 +12969,11 @@ const SW={busy:0};
 const ld=document.createElement('div');ld.id='ld230';ld.hidden=true;ld.setAttribute('role','status');ld.innerHTML='<div><i></i><span></span></div>';document.body.appendChild(ld);
 function loading(name){if(!name){ld.hidden=true;return}ld.querySelector('span').textContent='Loading '+name+'…';ld.hidden=false}
 // write the new globe's settings and start the app again with them (every option applies exactly as at start-up; GPU memory is released)
+// v230: a page that is really unloading (switch, reload, close) is marked as a clean end AFTER the keep-alive guards' own listeners,
+// which otherwise leave 'hid' behind (pagehide, then visibilitychange) and count every globe switch as a low-memory kill
+{let unl=0;const endLife=()=>{try{localStorage.setItem('ls3d_g_state','end')}catch(e){}try{sessionStorage.setItem('ls3d_life','end')}catch(e){}};
+ addEventListener('pagehide',e=>{if(e&&e.persisted)return;unl=1;endLife()});addEventListener('pageshow',()=>{unl=0});
+ document.addEventListener('visibilitychange',()=>{if(unl&&document.hidden)endLife()})}
 function writeAndReload(nS,info){localStorage.setItem('ls3d',JSON.stringify(nS));try{sessionStorage.setItem('ls3d_sol2sw',JSON.stringify(Object.assign({t:Date.now()},info)))}catch(e){}
  window.__imp=1;setTimeout(()=>{try{location.reload()}catch(e){}},30)}
 async function focusBody(id,o){o=o||{};const nb=get(id),F=focusB();if(!nb||isStar(nb)||!F)return false;
@@ -13003,8 +13038,8 @@ document.addEventListener('pointerdown',e=>{if(!sp.hidden&&!sp.contains(e.target
 // the Sun's disc and glow follow its options; with the default options nothing is touched (the Sun looks exactly as before)
 let SUNMOD=0;
 function sunLook(s){try{if(typeof RG!=='undefined'&&RG&&RG.on)return;const T=s.temp||TSUN,gw=s.glow==null?1:s.glow,u=SB.g.material.uniforms,g=sunM.material.uniforms;
- if(Math.abs(T-TSUN)<1&&Math.abs(gw-1)<1e-3){if(SUNMOD){u.cT.value=0;g.uK.value.set(1,.93,.8);g.uG.value=S.ao;SUNMOD=0}return}
- SUNMOD=1;u.cT.value=T<TSUN?clampN((TSUN-T)/(TSUN-2400),0,1)*.8:0;const c=kRGB(T),c0=kRGB(TSUN);g.uK.value.set(clampN(c[0]/c0[0],0,1.3),clampN(.93*c[1]/c0[1],0,1.3),clampN(.8*c[2]/c0[2],0,1.6));g.uG.value=S.ao*gw}catch(e){}}
+ if(Math.abs(T-TSUN)<1&&Math.abs(gw-1)<1e-3){if(SUNMOD){u.cT.value=0;if(u.cH)u.cH.value=0;g.uK.value.set(1,.93,.8);g.uG.value=S.ao;SUNMOD=0}return}
+ SUNMOD=1;u.cT.value=coolK(T);if(u.cH)u.cH.value=hotK(T);   /* v230: same colour model as added stars */const c=kRGB(T),c0=kRGB(TSUN);g.uK.value.set(clampN(c[0]/c0[0],0,1.3),clampN(.93*c[1]/c0[1],0,1.3),clampN(.8*c[2]/c0[2],0,1.6));g.uG.value=S.ao*gw}catch(e){}}
 // Customize for any body (chip, card, Find): planets / moons / asteroids become the globe, stars open their own options
 function custom(f){if(!f)return false;if(f.k==='sun'){openStar('sun');return true}
  const m=f.m,b=m&&m.nb&&get(m.nb);if(!b)return false;if(isStar(b)){openStar(b.id);return true}focusBody(b.id,{cust:1});return true}
@@ -13024,7 +13059,8 @@ window.SOL2={version:230,
  makeProxy,dropProxy(id){const b=get(id);if(!b||!b.mn)return;const m=MN.items.find(x=>x.id===b.mn);b.mn=null;b.noProxy=1;if(m){NOWRAP=1;try{mnRemove(m.id)}finally{NOWRAP=0}}},
  lightStar:()=>get(SYS.refId),lightPf,toPf:v=>{xf();return toPf(v,new V3())},fromPf:p=>{xf();return fromPf(p)},
  relPf:id=>{const b=get(id),F=focusB();if(!b||!F)return null;xf();return toPf(sub3(b.pos,F.pos),new V3())},
- advance:s=>{const d=advance(s);pickRef(false);const y=doyNow();if(y!=null){S.doy=y;try{seaUni()}catch(e){}}return d},
+ advance:s=>{if(s>0)SYS.cal+=s/86400;const d=advance(s);pickRef(false);const y=doyNow();if(y!=null){S.doy=y;try{seaUni()}catch(e){}}return d},
+ cal:()=>SYS.cal,   // v230: the card's calendar (days)
  remove:(id,o)=>removeBody(id,o),del,rename,save:saveNow,reload:load,
  openAdd,closeAdd,openFind,closeFind,addState:()=>AB,launch,
  card:{info:infoOf,sub:subOf},sunAlive:()=>!!get('sun'),lag:()=>SYS.lag,
