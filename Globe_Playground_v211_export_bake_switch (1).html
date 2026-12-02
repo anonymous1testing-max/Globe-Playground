@@ -12127,7 +12127,7 @@ const chip=document.createElement('div');chip.id='chip229';chip.setAttribute('ro
 const layer=document.createElement('div');layer.id='lbl229';
 const card=document.createElement('div');card.id='card229';card.setAttribute('role','region');card.setAttribute('aria-label','Selected body');
 card.innerHTML='<button type="button" class="hd" aria-expanded="false" title="Tap for rename, time and rotation"><span class="dot"></span><span class="tx"><b class="nm"></b><small class="sub"></small></span><span class="chev" aria-hidden="true">▾</span></button>'+
- '<div class="bd"><div class="acts"><button type="button" class="b" data-a="alt">✥ Alter</button><button type="button" class="b" data-a="ren">✎ Rename</button><button type="button" class="b" data-a="ctr">⌖ Centre</button><button type="button" class="b dng" data-a="del">🗑 Delete</button></div>'+
+ '<div class="bd"><div class="acts"><button type="button" class="b" data-a="alt"><svg class="ic245" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="6.4" cy="12" r="3.3"/><path d="M3 5.3A7.5 7.5 0 1 1 3 18.7"/><path d="M14.2 3.8A10.7 10.7 0 0 1 14.2 20.2"/><circle cx="13.9" cy="12" r="1.7" fill="#2a303c"/><circle cx="18" cy="12" r="1.1" fill="currentColor" stroke="#2a303c" stroke-width="1"/><circle cx="21.3" cy="12" r=".95" fill="currentColor" stroke="none"/></svg> Alter</button><button type="button" class="b" data-a="ren">✎ Rename</button><button type="button" class="b" data-a="ctr">⌖ Centre</button><button type="button" class="b dng" data-a="del">🗑 Delete</button></div>'+
  '<div class="ren" hidden><input type="text" maxlength="32" aria-label="New name" autocomplete="off" enterkeyhint="done"><button type="button" class="b" data-a="ok">Save</button><button type="button" class="b" data-a="rx" aria-label="Cancel">✕</button></div>'+
  '<p class="note"></p>'+
  '<div class="kv kvT"><span>Time</span><button type="button" class="b s" data-a="t-" aria-label="Slower time">−</button><button type="button" class="val" data-a="tp" title="Pause / play"></button><button type="button" class="b s" data-a="t+" aria-label="Faster time">+</button></div>'+
@@ -12150,9 +12150,9 @@ pill.addEventListener('click',()=>setUi(body.classList.contains('uioff229')));
 let chipFor=null,chipT=0;
 function hideChip(){chip.classList.remove('on');chipFor=null;clearTimeout(chipT)}
 /* v244: added bodies and stars can be altered (mass, radius, position, speed and direction) */
-function alterId(f){try{const id=!f?null:f.k==='sun'?'sun':f.m&&f.m.nb;return id&&window.SOL2&&SOL2.canAlter&&SOL2.canAlter(id)?id:null}catch(e){return null}}
+function alterId(f){try{const id=!f?null:f.k==='sun'?'sun':f.k==='planet'?SOL2.focusId():f.m&&f.m.nb;return id&&window.SOL2&&SOL2.canAlter&&SOL2.canAlter(id)?id:null}catch(e){return null}}
 function showChip(f,x,y){/* v235: two buttons next to the body: Follow and Center. They stay (and move with the body) until you tap somewhere that is not a body */chipFor=f;const nm=nameOf(f);
-  chip.innerHTML='<button type="button" data-c="fol" aria-label="Follow '+nm.replace(/"/g,'')+'">Follow</button><button type="button" data-c="ctr" aria-label="Center '+nm.replace(/"/g,'')+'">Center</button>'+(alterId(f)?'<button type="button" data-c="alt" aria-label="Alter '+nm.replace(/"/g,'')+'">Alter</button>':'');chip.classList.add('on');chipXY=[x,y];placeChip(true)}
+  chip.innerHTML='<button type="button" data-c="fol" aria-label="Follow '+nm.replace(/"/g,'')+'">Follow</button><button type="button" data-c="ctr" aria-label="Center '+nm.replace(/"/g,'')+'">Center</button>'+(alterId(f)?'<button type="button" class="ic245b" data-c="alt" title="Alter '+nm.replace(/"/g,'')+'" aria-label="Alter '+nm.replace(/"/g,'')+'"><svg class="ic245" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="6.4" cy="12" r="3.3"/><path d="M3 5.3A7.5 7.5 0 1 1 3 18.7"/><path d="M14.2 3.8A10.7 10.7 0 0 1 14.2 20.2"/><circle cx="13.9" cy="12" r="1.7" fill="#2a303c"/><circle cx="18" cy="12" r="1.1" fill="currentColor" stroke="#2a303c" stroke-width="1"/><circle cx="21.3" cy="12" r=".95" fill="currentColor" stroke="none"/></svg></button>':'');chip.classList.add('on');chipXY=[x,y];placeChip(true)}
 let chipXY=[0,0];function chipKey(f){return!f?null:f.k==='planet'?'planet':f.k==='sun'?'sun':f.m?'m:'+f.m.id:null}
 function placeChip(force){if(!chip.classList.contains('on'))return;const w=chip.offsetWidth||170,h=chip.offsetHeight||40;let x=innerWidth/2,y=72;
   /* v238: Follow / Center sit at the top, just under the info card */{const cr=card.getBoundingClientRect();if(cr.height){x=(cr.left+cr.right)/2;y=cr.bottom+8}}
@@ -12290,6 +12290,8 @@ function busyMode(){const c=body.classList;if(c.contains('cinp')||c.contains('ad
 try{mnTap=function(){}}catch(e){}/* v235: a tap only selects a body and shows Follow / Center next to it; it never flies anywhere */   // v229: a label tap selects that body only (no fly-to of a moon that happens to be near the label)
 function labelAt(x,y){let best=null,bd=1e9;for(const[k,L]of pool){if(L.o!==1)continue;const rc=L.el.getBoundingClientRect();if(!rc.width||x<rc.left-6||x>rc.right+6||y<rc.top-6||y>rc.bottom+6)continue;
  const d=Math.hypot(x-(rc.left+rc.right)/2,y-(rc.top+rc.bottom)/2);if(d<bd){bd=d;best=k}}return best}
+/* v245: the globe planet is easy to tap from far away too (it can be smaller than a pixel): ~2° around it counts, like moons */
+function planetNear245(cx,cy){const ray=mnRay(cx,cy),to=P.position.clone().sub(cam.position),d=to.length();if(!(d>0))return false;const ang=Math.acos(clampN(ray.direction.dot(to.normalize()),-1,1));return ang<=Math.max(Math.asin(Math.min(1,B[S.body][0]/d)),.06)}
 function onTap(x,y){if(busyMode())return;
  const lk=labelAt(x,y);   // v229: a tap on a name label selects that body
  if(lk==='planet'){sel={k:'planet'};render(true);showChip({k:'planet'},x,y);return}
@@ -12298,7 +12300,7 @@ function onTap(x,y){if(busyMode())return;
  let m=null;try{m=mnPick(x,y)}catch(e){}
  if(m){if(m.cr&&m.cr.ph==='dead')return;sel={k:'moon',id:m.id};render(true);showChip({k:'moon',m},x,y);return}
  try{if(sbPick(x,y)){sel={k:'sun'};render(true);showChip({k:'sun',m:SB.m},x,y);return}}catch(e){}   // the Sun is its own body: no customize chip for it
- let hit=false;try{hit=mnHitPlanet(x,y)}catch(e){}
+ let hit=false;try{hit=mnHitPlanet(x,y)||planetNear245(x,y)}catch(e){}
  if(hit){sel={k:'planet'};render(true);showChip({k:'planet'},x,y)}else hideChip()}
 
 // ---------- name labels (one reused element per body; per frame only transform / opacity are written)
@@ -12964,7 +12966,7 @@ async function launch(){if(!AB.on)return;const p=get(AB.par);if(!p)return;if(AB.
  catch(e){err('launch',e);go.disabled=false}}
 
 // ---------- v244: "Alter" an existing body with the same panel (mass, radius, speed, Orbit helper, Adjust position / direction), then Apply
-function canAlter(id){const b=get(id);return!!(b&&b.alive&&b.id!=='home'&&!b.main)}
+function canAlter(id){const b=get(id);return!!(b&&b.alive)}   /* v245: Earth / the globe planet too */
 function openAlter(id){const b=get(id);if(!canAlter(id))return false;if(AB.on)closeAdd(false);try{if(FALL.on||CIN.playing)return false}catch(e){}
  try{if(MN.cam)mnEnd(true)}catch(e){}
  openAdd(b.type);if(!AB.on)return false;AB.edit=b.id;
@@ -12972,13 +12974,15 @@ function openAlter(id){const b=get(id);if(!canAlter(id))return false;if(AB.on)cl
  AB.mass=b.mass;AB.rad=b.radius;AB.temp=b.temp||TSUN;AB.pre=b.preset||AB.pre;AB.lock=b.tidal?1:0;
  const r=sub3(b.pos,p.pos),v=sub3(b.vel,p.vel),vv=len3(v);AB.dist=Math.hypot(r[0],r[2])||len3(r)||AB.dist;AB.phi=Math.atan2(-r[2],r[0]);AB.yoff=r[1];
  AB.vel=clampN(vv,VEL[0],VEL[1]);AB.aim=vv>0?v.map(x=>x/vv):null;AB.follow=false;AB.autoPhi=false;AB.retro=(r[2]*v[0]-r[0]*v[2])<0?1:0;
- try{const m=b.id==='sun'?null:MN.items.find(x=>x.id===b.mn);if(ghost){if(gtex){gtex.dispose();gtex=null}if(m&&m.tex){ghost.material.map=m.tex;ghost.material.color.set(0xffffff)}else if(b.type==='star'){ghost.material.map=null;ghost.material.color.setRGB(...kRGB(AB.temp))}ghost.material.needsUpdate=true}}catch(e){}
+ try{const m=b.id==='sun'?null:MN.items.find(x=>x.id===b.mn);if(ghost){if(gtex){gtex.dispose();gtex=null}if(b.main){try{const im=bt&&bt.img,c=document.createElement('canvas');c.width=512;c.height=256;if(im)c.getContext('2d').drawImage(im,0,0,512,256);gtex=new THREE.CanvasTexture(c);ghost.material.map=gtex;ghost.material.color.set(0xffffff)}catch(e){}}else if(m&&m.tex){ghost.material.map=m.tex;ghost.material.color.set(0xffffff)}else if(b.type==='star'){ghost.material.map=null;ghost.material.color.setRGB(...kRGB(AB.temp))}ghost.material.needsUpdate=true}}catch(e){}
  Q('.nm').value=bodyName(b);const tn=TNAME[b.type]||'Body';Q('.hd b').textContent='Alter '+bodyName(b);Q('[data-a=go]').textContent='✔ Apply';panel.setAttribute('aria-label','Alter '+tn.toLowerCase());panel.classList.add('alt244');
  syncSliders();frameParent();return true}
 function applyAlter(p){const b=get(AB.edit);if(!b||!b.alive){closeAdd(false);return}
- try{const o=offs(),vd=vdir();b.mass=AB.mass;b.radius=AB.rad;if(b.type==='star'){b.temp=AB.temp;b.lum=lumOf(AB.rad,AB.temp)}else b.tidal=AB.lock;
+ try{const o=offs(),vd=vdir();
+  if(b.main){/* v245: the globe planet's mass and radius live in the physics settings (Gravity tab) */const dm=Math.abs(AB.mass/b.mass-1)>1e-6,dr=Math.abs(AB.rad/b.radius-1)>1e-6;if(dm||dr){try{PHYS.set(S.body,dm?AB.mass/MEARTH:null,dr?AB.rad:null)}catch(e){err('alter globe',e)}}refreshHome()}
+  else{b.mass=AB.mass;b.radius=AB.rad}if(b.type==='star'){b.temp=AB.temp;b.lum=lumOf(AB.rad,AB.temp)}else b.tidal=AB.lock;
   b.pos=[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]];b.vel=[p.vel[0]+vd[0]*AB.vel,p.vel[1]+vd[1]*AB.vel,p.vel[2]+vd[2]*AB.vel];b.parent=p.id;
-  const nm=(Q('.nm').value||'').replace(/\s+/g,' ').trim().slice(0,24);if(nm)b.name=nm;
+  const nm=(Q('.nm').value||'').replace(/\s+/g,' ').trim().slice(0,24);if(nm&&nm!==bodyName(b)){if(b.id==='home'||b.id==='sun')rename(b.id,nm);else b.name=nm}
   const m=b.mn&&MN.items.find(x=>x.id===b.mn);if(m&&m.name!==bodyName(b)){m.name=bodyName(b);try{mnPersist()}catch(e){}}
   if(b.id==='sun'){try{syncSun()}catch(e){}}
   const k='x_'+b.id;if(XB[k]){XB[k]=xbEntry(b);xbSave()}   // the body's own globe gets its new size next time it is opened
@@ -13377,5 +13381,17 @@ body.addb230 #toast{top:auto!important;bottom:calc(max(14px,env(safe-area-inset-
    const hx=document.getElementById('cpkhex');if(hx){hx.value=hex;hx.dispatchEvent(new Event('change',{bubbles:true}))}else{S.ccolor=hex;try{sv()}catch(e){}}
    try{toast('☁ Cloud colour set from your image ('+hex+'). Change it under Cloud color.',3500)}catch(e){}}catch(e){console.warn('cloud tint v244',e)}})}
 }catch(e){console.warn('cloud height v244',e)}})();
+</script>
+<style id="alter-icon-v245">
+#chip229 button.ic245b{min-width:38px!important;width:38px;height:38px!important;padding:0!important;border-radius:50%!important;background:#2a303c!important;border:1px solid rgba(200,215,235,.28)!important;color:#fff!important;display:inline-flex;align-items:center;justify-content:center}
+#chip229 button.ic245b .ic245{width:24px;height:24px}
+#chip229 button.ic245b:active{background:#3a4252!important}
+#card229 [data-a="alt"] .ic245{width:16px;height:16px;vertical-align:-3px}
+#card229 [data-a="alt"] .ic245 circle[fill="#2a303c"]{fill:currentColor;fill-opacity:0}
+</style>
+<script id="alter-order-v245">
+/* v245: Velocity sits right under Mass and Radius, the Orbit helper below it */
+(function(){try{const bd=document.querySelector('#ab230 .bd');if(!bd)return;const vel=bd.querySelector('input[data-k="v"]'),vs=vel&&vel.closest('.sl');const tg=[...bd.querySelectorAll(':scope>button.tg240')].find(b=>/orbit helper/i.test(b.textContent));
+ if(vs&&tg&&vs.parentNode===bd){bd.insertBefore(vs,tg)}}catch(e){console.warn('alter order v245',e)}})();
 </script>
 </body></html>
