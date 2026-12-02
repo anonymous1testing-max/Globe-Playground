@@ -1748,11 +1748,11 @@ function load(n,keep){S.body=n;FLSP.cv=null;if(typeof restoreLayerInfo==="functi
 // ---- touch controls: 1 finger = move (inertia) / look near ground, 2 fingers = pinch zoom only, eased
 const pr=new Map();let pd=0,pa=0,gm=0,zA=0,tA=0,multi=0,dz=0,G=null;const cv=r.domElement,pang=()=>{const a=[...pr.values()];return Math.atan2(a[1][1]-a[0][1],a[1][0]-a[0][0])},pdist=()=>{const a=[...pr.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])};
 /* v232: trackball move - the camera rotates around the planet along a great circle and keeps its screen orientation, so it can pass over the poles without whipping around */
-function mvT232(dE,dN){const R=B[S.body][0],d=Math.hypot(dE,dN);if(!(d>0))return;const th=Math.min(d/R,1.2),la=st.lat,lo=st.lon,cl=Math.cos(la),sl=Math.sin(la),co=Math.cos(lo),so=Math.sin(lo);
+function mvT232(dE,dN){const R=B[S.body][0];{/* v233: stop at the poles (max 89.5°) instead of rolling over them */const LM=1.5621,nl=st.lat+dN/R;if(nl>LM)dN=Math.max(0,(LM-.001-st.lat)*R);else if(nl<-LM)dN=Math.min(0,(-LM+.001-st.lat)*R)}const d=Math.hypot(dE,dN);if(!(d>0))return;const th=Math.min(d/R,1.2),la=st.lat,lo=st.lon,cl=Math.cos(la),sl=Math.sin(la),co=Math.cos(lo),so=Math.sin(lo);
  const p=[cl*co,sl,-cl*so],N=[-sl*co,cl,sl*so],E=[-so,0,-co],ch=Math.cos(st.hd),sh=Math.sin(st.hd),Fw=[0,1,2].map(i=>ch*N[i]+sh*E[i]),T=[0,1,2].map(i=>(dN*N[i]+dE*E[i])/d),c=Math.cos(th),s=Math.sin(th);
  const q=[0,1,2].map(i=>p[i]*c+T[i]*s),ft=Fw[0]*T[0]+Fw[1]*T[1]+Fw[2]*T[2],F2=[0,1,2].map(i=>Fw[i]-ft*T[i]+ft*(T[i]*c-p[i]*s));
  const nla=Math.asin(Math.max(-1,Math.min(1,q[1]))),nlo=Math.atan2(-q[2],q[0]),c2=Math.cos(nla),s2=Math.sin(nla),o2=Math.cos(nlo),n2=Math.sin(nlo),N2=[-s2*o2,c2,s2*n2],E2=[-n2,0,-o2];
- if(Math.abs(nla)>1.5703){st.lat=Math.sign(nla)*1.5703;st.lon=nlo;return}
+ if(Math.abs(nla)>1.5621&&Math.abs(nla)>Math.abs(la))return;/* v233: never cross a pole */
  st.lat=nla;st.lon=nlo;st.hd=Math.atan2(F2[0]*E2[0]+F2[1]*E2[1]+F2[2]*E2[2],F2[0]*N2[0]+F2[1]*N2[1]+F2[2]*N2[2])}
 function mv(dE,dN){const R=B[S.body][0];st.lat=clamp(st.lat+dN/R,-1.5,1.5);st.lon+=dE/(R*Math.cos(st.lat));if(st.lon>Math.PI)st.lon-=6.2832;if(st.lon<-Math.PI)st.lon+=6.2832;}
 const zoomTo=z=>{tgt=0;st.zr=12;if(window.UWX&&UWX.zoom(z))return;st.zt=clamp(z,.0018,ZMAX232)};/* v232: zoom out to 10,000 light years */const ZMAX232=9.4607e16;
@@ -12802,7 +12802,7 @@ const _g=new V3();
 function worldOf(inert,camP,lim,out){const F=focusB();toPf(sub3(inert,F.pos),out).applyQuaternion(P.quaternion).add(P.position);const d=out.distanceTo(camP);if(d>lim){out.sub(camP).multiplyScalar(lim/d).add(camP);return lim/d}return 1}
 let gN=0,gTok=0;
 function ghostTick(tok){if(tok!==gTok||!AB.on||!ghost)return;requestAnimationFrame(()=>ghostTick(tok));try{
- const p=get(AB.par);if(!p)return;xf();const a=st.alt,R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85;
+ const p=get(AB.par);if(!p)return;xf();const a=Math.min(st.alt,3e9)/* v233 matches the capped camera */,R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85;
  if(AB.autoPhi&&(gN++%6===0))autoPhi(p,camP,lim);
  const o=offs(),pos=[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]];const k=worldOf(pos,camP,lim,ghost.position);const dc=ghost.position.distanceTo(camP);
  ghost.scale.setScalar(Math.max(AB.rad*k,dc*.006));ghost.quaternion.copy(P.quaternion);
@@ -12853,7 +12853,7 @@ addEventListener('pointerdown',e=>{if(!AB.on||e.target!==cvs||AB.drag)return;con
  try{const ev=new PointerEvent('pointercancel',{pointerId:e.pointerId,bubbles:false});ev.__p230=1;window.dispatchEvent(ev)}catch(er){}   // the moon camera forgets this finger, so it does not also orbit
 },true);
 addEventListener('pointermove',e=>{const d=AB.drag;if(!AB.on||!d||e.pointerId!==d.id)return;e.stopImmediatePropagation();e.preventDefault();
- const p=get(AB.par);if(!p)return;xf();const ray=mnRay(e.clientX,e.clientY),a=st.alt,camP=new V3(0,a,0),F=focusB();
+ const p=get(AB.par);if(!p)return;xf();const ray=mnRay(e.clientX,e.clientY),a=Math.min(st.alt,3e9),camP=new V3(0,a,0),F=focusB();
  const pc=toPf(sub3(p.pos,F.pos),new V3()).applyQuaternion(P.quaternion).add(P.position),nrm=toPf([0,1,0],new V3()).applyQuaternion(P.quaternion),den=ray.direction.dot(nrm);
  const [lo,hi]=dRange();let done=false;
  if(Math.abs(den)>.12){const t=pc.clone().sub(camP).dot(nrm)/den;if(t>0){const hit=camP.clone().addScaledVector(ray.direction,t).sub(P.position).applyQuaternion(P.quaternion.clone().invert()),inr=fromPf(hit),dd=sub3(inr,sub3(p.pos,F.pos)),dist=Math.hypot(dd[0],dd[2]);
@@ -12890,8 +12890,30 @@ async function launch(){if(!AB.on)return;const p=get(AB.par);if(!p)return;const 
 
 // ---------- Find list
 const fp=document.createElement('div');fp.id='find230';fp.className='p230';fp.hidden=true;fp.setAttribute('role','dialog');fp.setAttribute('aria-label','Find a body');
-fp.innerHTML='<div class="hd"><b>Find</b><button type="button" data-a="add">+ Add body</button><button type="button" class="x" data-a="x" aria-label="Close">✕</button></div><div class="ls"></div>';
+fp.innerHTML='<div class="hd"><b>Find</b><button type="button" data-a="add">+ Add body</button><button type="button" data-a="orb" id="orbBtn233">Orbits</button><button type="button" class="x" data-a="x" aria-label="Close">✕</button></div><div class="ls"></div>';
 document.body.appendChild(fp);
+// v233: orbit lines - each body's path around the body that pulls on it hardest (two-body conic, redrawn every frame)
+const OL={on:true,lines:new Map()};try{OL.on=localStorage.getItem('ls3d_orb233')!=='0'}catch(e){}
+function olBtn(){const b=document.getElementById('orbBtn233');if(b){b.textContent=OL.on?'Orbits: on':'Orbits: off';b.setAttribute('aria-pressed',OL.on?'true':'false')}}
+fp.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a="orb"]');if(!t)return;e.stopPropagation();OL.on=!OL.on;try{localStorage.setItem('ls3d_orb233',OL.on?'1':'0')}catch(_){}olBtn()},true);olBtn();
+function olParent(b){let best=null,ba=0;for(const q of SYS.bodies){if(!q.alive||q===b||!(q.mass>b.mass))continue;const d=len3(sub3(q.pos,b.pos));if(!(d>0))continue;const acc=q.mass/(d*d);if(acc>ba){ba=acc;best=q}}return best}
+function olColor(b){return b.type==='star'?0xffd890:b.type==='moon'?0x9fb4c8:b.type==='asteroid'?0x8a8f96:0x6fb4ff}
+function olTick(){requestAnimationFrame(olTick);try{
+ const bc=document.body.classList,show=OL.on&&!bc.contains('uioff229')&&!bc.contains('cinp')&&!(typeof FALL!=='undefined'&&FALL.on);const seen=new Set();
+ if(show&&SYS.bodies.length&&focusB()){xf();const a=Math.min(st.alt,3e9),R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85,w=new V3(),N=192;
+  for(const b of SYS.bodies){if(!b.alive)continue;const p=olParent(b);if(!p)continue;
+   const r=sub3(b.pos,p.pos),v=sub3(b.vel,p.vel),m_=G*(p.mass+b.mass),rr=len3(r);if(!(rr>0)||!(m_>0))continue;
+   const h=[r[1]*v[2]-r[2]*v[1],r[2]*v[0]-r[0]*v[2],r[0]*v[1]-r[1]*v[0]],hh=len3(h);if(!(hh>0))continue;
+   const vxh=[v[1]*h[2]-v[2]*h[1],v[2]*h[0]-v[0]*h[2],v[0]*h[1]-v[1]*h[0]],ev=[vxh[0]/m_-r[0]/rr,vxh[1]/m_-r[1]/rr,vxh[2]/m_-r[2]/rr],e=len3(ev),pp=hh*hh/m_;
+   const P1=e>1e-6?ev.map(x=>x/e):r.map(x=>x/rr),hn=h.map(x=>x/hh),Q1=[hn[1]*P1[2]-hn[2]*P1[1],hn[2]*P1[0]-hn[0]*P1[2],hn[0]*P1[1]-hn[1]*P1[0]];
+   let L=OL.lines.get(b.id);if(!L){L=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:olColor(b),transparent:true,opacity:.55,depthWrite:false}));L.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array((N+1)*3),3));L.frustumCulled=false;L.renderOrder=20;sc.add(L);OL.lines.set(b.id,L)}
+   const A=L.geometry.attributes.position.array,lmax=e<1?Math.PI:Math.acos(-1/e)-.04;let n=0;
+   for(let i=0;i<=N;i++){const nu=e<1?-Math.PI+TAU*i/N:-lmax+2*lmax*i/N,rad=pp/(1+e*Math.cos(nu));if(!(rad>0)||rad>1e13)continue;const cx=Math.cos(nu)*rad,sy=Math.sin(nu)*rad;
+    worldOf([p.pos[0]+P1[0]*cx+Q1[0]*sy,p.pos[1]+P1[1]*cx+Q1[1]*sy,p.pos[2]+P1[2]*cx+Q1[2]*sy],camP,lim,w);A[n*3]=w.x;A[n*3+1]=w.y;A[n*3+2]=w.z;n++}
+   L.geometry.setDrawRange(0,n);L.geometry.attributes.position.needsUpdate=true;L.visible=n>1;seen.add(b.id)}}
+ for(const [id,L] of OL.lines)if(!seen.has(id)){sc.remove(L);L.geometry.dispose();L.material.dispose();OL.lines.delete(id)}
+}catch(e){err('orbits',e)}}
+requestAnimationFrame(olTick);
 let fT=0,fRows=[];
 function allBodies(){const out=[],F=focusB(),R=homeR(),camP=new V3(0,st.alt,0);xf();
  const w=b=>toPf(sub3(b.pos,F.pos),new V3()).applyQuaternion(P.quaternion).add(P.position);
