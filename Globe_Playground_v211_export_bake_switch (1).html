@@ -4752,7 +4752,7 @@ function mnGo(m){
  if(!m||FALL.on)return;const here=mnHere();
  if(!MN.cam)MN.saved=Object.assign({},here,{pos:mnPosOf(here.lat,here.lon,here.alt),fwd:mnFwdOf(here.lat,here.lon,here.hd,here.pt)});
  const dK=mnDistKm(m);
- MN.cam={id:m.id,mode:'go',k:0,dur:.2,p0:mnPosOf(here.lat,here.lon,here.alt),f0:mnFwdOf(here.lat,here.lon,here.hd,here.pt),yaw:MN.cam?MN.cam.yaw:.9,pitch:.28,d:Math.max(m.rad*3.4,m.rad*1.03+.05)};
+ MN.cam={id:m.id,mode:'go',k:0,dur:.2,p0:mnPosOf(here.lat,here.lon,here.alt),f0:mnFwdOf(here.lat,here.lon,here.hd,here.pt),yaw:MN.cam?MN.cam.yaw:.9,pitch:.28,d:Math.min(3e9,Math.max((MN.cam&&MN.cam.mode!=='back'&&MN.cam.d)?MN.cam.d:st.alt+B[S.body][0],m.rad*1.6+.05))/* v238: flying to a body keeps the current zoom distance (Find, menu, Follow) */};
  MN.look=null;tgt=0;$('moonStat').textContent='At '+m.name+' · drag to orbit it, pinch to zoom, ↩ to return.'}
 function mnBack(){
  const c=MN.cam;if(!c||c.mode==='back')return;if(!MN.saved){mnEnd(false);return}
@@ -12126,8 +12126,8 @@ function hideChip(){chip.classList.remove('on');chipFor=null;clearTimeout(chipT)
 function showChip(f,x,y){/* v235: two buttons next to the body: Follow and Center. They stay (and move with the body) until you tap somewhere that is not a body */chipFor=f;const nm=nameOf(f);
   chip.innerHTML='<button type="button" data-c="fol" aria-label="Follow '+nm.replace(/"/g,'')+'">Follow</button><button type="button" data-c="ctr" aria-label="Center '+nm.replace(/"/g,'')+'">Center</button>';chip.classList.add('on');chipXY=[x,y];placeChip(true)}
 let chipXY=[0,0];function chipKey(f){return!f?null:f.k==='planet'?'planet':f.k==='sun'?'sun':f.m?'m:'+f.m.id:null}
-function placeChip(force){if(!chip.classList.contains('on'))return;const w=chip.offsetWidth||170,h=chip.offsetHeight||40;let x=chipXY[0],y=chipXY[1]+30;
-  const L=pool.get(chipKey(chipFor));if(L&&L.o===1){const rc=L.el.getBoundingClientRect();if(rc.width){x=(rc.left+rc.right)/2;y=rc.bottom+6}}
+function placeChip(force){if(!chip.classList.contains('on'))return;const w=chip.offsetWidth||170,h=chip.offsetHeight||40;let x=innerWidth/2,y=72;
+  /* v238: Follow / Center sit at the top, just under the info card */{const cr=card.getBoundingClientRect();if(cr.height){x=(cr.left+cr.right)/2;y=cr.bottom+8}}
   const X=clampN(x-w/2,8,Math.max(8,innerWidth-w-8)),Y=clampN(y,64,Math.max(64,innerHeight-h-40));chip.style.transform='translate('+Math.round(X)+'px,'+Math.round(Y)+'px)'}
 (function chipLoop(){requestAnimationFrame(chipLoop);try{placeChip()}catch(e){}})();
 function zoomNow(){try{const c=MN.cam;if(c&&c.mode!=='back')return c.d;return st.alt+B[S.body][0]}catch(e){return 3e4}}
@@ -12770,10 +12770,10 @@ function defPhi(){const p=get(AB.par),F=focusB();xf();
  const d=sub3(F.pos,p.pos);return Math.atan2(-d[2],d[0])+.9}
 // geometry of the placement: position on the parent's reference plane at angle phi, velocity along the orbit (tilted by the inclination)
 function offs(){return[AB.dist*Math.cos(AB.phi),0,-AB.dist*Math.sin(AB.phi)]}
-function vdir(){const t=[-Math.sin(AB.phi),0,-Math.cos(AB.phi)],ci=Math.cos(AB.inc),si=Math.sin(AB.inc),s=AB.retro?-1:1;return[s*ci*t[0],si,s*ci*t[2]]}
+function vdir(){if(AB.aim)return AB.aim.slice();/* v241: Adjust direction */const t=[-Math.sin(AB.phi),0,-Math.cos(AB.phi)],ci=Math.cos(AB.inc),si=Math.sin(AB.inc),s=AB.retro?-1:1;return[s*ci*t[0],si,s*ci*t[2]]}
 function orbitV(){return Math.sqrt(mu()*(1+AB.ecc)/AB.dist)}
 function setVel(v){AB.vel=clampN(v,VEL[0],VEL[1]);Q('[data-k=v]').value=ul(AB.vel,VEL[0],VEL[1])}
-function applyOrbit(){setVel(orbitV());AB.follow=true}
+function applyOrbit(){AB.aim=null;setVel(orbitV());AB.follow=true}
 function setPreset(k,keepMass){const p=PRE[AB.type].find(x=>x.k===k)||PRE[AB.type][0];AB.pre=p.k;AB.file=null;
  if(!keepMass){AB.mass=AB.type==='star'?p.m*MSUN:p.m*MEARTH;AB.rad=p.r;AB.temp=p.t||TSUN}
  if(AB.type!=='star'){if(gtex){gtex.dispose();gtex=null}gtex=new THREE.CanvasTexture(texCanvas(AB.pre));if(ghost){ghost.material.map=gtex;ghost.material.color.set(0xffffff);ghost.material.needsUpdate=true}}
@@ -12805,12 +12805,12 @@ function openAdd(type){
  if(AB.on){return}try{if(FALL.on||CIN.playing)return}catch(e){}
  try{$('pn').classList.remove('on')}catch(e){}closeFind();try{if(window.UI229){UI229.setOpen(false)}}catch(e){}
  if(document.body.classList.contains('uioff229')&&window.UI229)UI229.setUi(true);
- AB.on=true;AB.ar=S.ar;window.__arHold230=S.ar;S.ar=0;   /* v230: the app's save writes the held value, so Auto rotate is never saved as off */
+ AB.on=true;AB.aim=null;AB.mode241=null;AB.ar=S.ar;window.__arHold230=S.ar;S.ar=0;   /* v230: the app's save writes the held value, so Auto rotate is never saved as off */
  AB.follow=true;AB.autoPhi=true;AB.vel=1;AB.dist=AU;AB.phi=0;AB.ecc=0;AB.inc=0;AB.mass=MEARTH;AB.rad=6371;AB.temp=TSUN;AB.par=focusB().id;AB.type='planet';AB.file=null;AB.blob=null;panel.hidden=false;panel.classList.remove('min');document.body.classList.add('addb230');
  ghost=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92,depthWrite:false}));ghost.frustumCulled=false;ghost.renderOrder=21;sc.add(ghost);
  gline=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x7fc0ff,transparent:true,opacity:.85,depthWrite:false}));gline.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(257*3),3));gline.frustumCulled=false;gline.renderOrder=21;sc.add(gline);
  setType(TYPES.includes(type)?type:'planet');const tok=++gTok;requestAnimationFrame(()=>ghostTick(tok))}   // v230: one placement loop per opening
-function closeAdd(launched){if(!AB.on)return;AB.on=false;panel.hidden=true;document.body.classList.remove('addb230');if(AB.ar!==undefined)S.ar=AB.ar;window.__arHold230=null;
+function closeAdd(launched){if(!AB.on)return;AB.on=false;try{adjEnd241()}catch(e){}try{if(arrow241){sc.remove(arrow241);arrow241.dispose&&arrow241.dispose();arrow241=null}}catch(e){}panel.hidden=true;document.body.classList.remove('addb230');if(AB.ar!==undefined)S.ar=AB.ar;window.__arHold230=null;
  try{sc.remove(ghost);ghost.geometry.dispose();ghost.material.dispose();sc.remove(gline);gline.geometry.dispose();gline.material.dispose()}catch(e){}ghost=gline=null;if(gtex){gtex.dispose();gtex=null}
  if(!launched&&AB.flew){try{mnBack()}catch(e){}}AB.drag=null}
 // ghost + predicted orbit, drawn in world space (pulled inside the far plane along the line of sight, so they keep their screen position)
@@ -12834,11 +12834,42 @@ function ghostTick(tok){if(tok!==gTok||!AB.on||!ghost)return;requestAnimationFra
 // until the user drags it, the body sits where it can be seen: the point of its orbit closest to the upper middle of the screen
 // v230: a default position keeps clear of the bodies already there (two launches without a drag no longer land on each other and merge)
 function crowded(pos,p){for(const q of SYS.bodies){if(!q.alive||q===p)continue;if(len3(sub3(q.pos,pos))<Math.max(6*(q.radius+AB.rad),.12*AB.dist))return true}return false}
-function autoPhi(p,camP,lim){const W=innerWidth,H=innerHeight,pr=panel.getBoundingClientRect(),tx=W/2,ty=Math.min(H*.4,(pr.top>0&&pr.top<H?pr.top:H)*.5),w=new V3();let best=null,bd=1e99,bc=null,bcd=1e99;
+function autoPhi(p,camP,lim){const W=innerWidth,H=innerHeight,pr=panel.getBoundingClientRect(),top_=pr.height&&pr.top<H*.3,tx=top_?(pr.right<W*.75?(pr.right+W)/2:W/2):W/2,ty=top_?H*.5:Math.min(H*.4,(pr.top>0&&pr.top<H?pr.top:H)*.5)/* v240: with the panel in the top-left corner the body goes beside it */,w=new V3();let best=null,bd=1e99,bc=null,bcd=1e99;
  for(let i=0;i<72;i++){const f=i/72*TAU,pos=[p.pos[0]+AB.dist*Math.cos(f),p.pos[1],p.pos[2]-AB.dist*Math.sin(f)];worldOf(pos,camP,lim,w);const q=w.clone().project(cam);if(q.z>1||q.z<-1)continue;
   const x=(q.x*.5+.5)*W,y=(-q.y*.5+.5)*H,d=Math.hypot(x-tx,y-ty);if(d<bcd){bcd=d;bc=f}if(crowded(pos,p))continue;if(d<bd){bd=d;best=f}}
  if(best==null)best=bc;
  if(best!=null&&Math.abs(best-AB.phi)>1e-9){AB.phi=best;if(AB.follow)setVel(orbitV());info()}}
+
+// v241: "Adjust position" (tap or drag anywhere to place the body) and "Adjust direction" (drag an arrow to aim it; the arrow's length sets the speed)
+let arrow241=null;const ADJ241=document.createElement('div');ADJ241.className='adj241';ADJ241.innerHTML='<button type="button" data-x="pos">✥ Adjust position</button><button type="button" data-x="dir">➚ Adjust direction</button>';
+const BAR241=document.createElement('div');BAR241.className='bar241';BAR241.hidden=true;BAR241.innerHTML='<span></span><button type="button" data-x="done">Done</button>';
+{const ft=panel.querySelector('.ft');panel.insertBefore(ADJ241,ft);panel.insertBefore(BAR241,ft)}
+function adjStart241(m){AB.mode241=m;panel.classList.add('adjm241');BAR241.hidden=false;BAR241.querySelector('span').textContent=m==='pos'?'Tap or drag anywhere to place the body':'Drag from the body to aim it · longer = faster'}
+function adjEnd241(){AB.mode241=null;AB.aimDrag=null;panel.classList.remove('adjm241');BAR241.hidden=true;try{info()}catch(e){}}
+ADJ241.addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b||!AB.on)return;e.stopPropagation();adjStart241(b.dataset.x)});
+BAR241.addEventListener('click',e=>{const b=e.target.closest('button[data-x=done]');if(!b)return;e.stopPropagation();adjEnd241()});
+const forget241=id=>{try{const ev=new PointerEvent('pointercancel',{pointerId:id,bubbles:false});ev.__p230=1;window.dispatchEvent(ev)}catch(er){}};
+function aimAt241(x,y){const g=ghostScreen();if(!g||!ghost)return;const ad=AB.aimDrag;const L=Math.hypot(x-g.x,y-g.y);if(L<14)return;
+ xf();const a=Math.min(st.alt,3e9),camP=new V3(0,a,0),ray=mnRay(x,y),gp=ghost.position.clone();let n=toPf([0,1,0],new V3()).applyQuaternion(P.quaternion).normalize(),den=ray.direction.dot(n);
+ if(Math.abs(den)<.15){n=new V3(0,0,-1).applyQuaternion(cam.quaternion);den=ray.direction.dot(n)}
+ const t=gp.clone().sub(camP).dot(n)/den;if(!(t>0))return;const hit=camP.clone().addScaledVector(ray.direction,t),v=hit.sub(gp);if(v.lengthSq()<1e-12)return;
+ v.applyQuaternion(P.quaternion.clone().invert());const d=fromPf(v.normalize()),ln=Math.hypot(d[0],d[1],d[2])||1;AB.aim=[d[0]/ln,d[1]/ln,d[2]/ln];AB.follow=false;
+ if(ad&&ad.L0>0)setVel(clampN(ad.v0*L/ad.L0,VEL[0],VEL[1]));try{info()}catch(e){}}
+addEventListener('pointerdown',e=>{if(!AB.on||e.target!==cvs||!AB.mode241)return;
+ if(AB.mode241==='pos'){if(AB.drag)return;AB.autoPhi=false;AB.drag={id:e.pointerId,x:e.clientX,y:e.clientY,phi:AB.phi,dist:AB.dist};forget241(e.pointerId);e.stopImmediatePropagation();
+  try{window.dispatchEvent(new PointerEvent('pointermove',{pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,bubbles:true}))}catch(er){}return}/* applied at once, so a quick tap places the body */
+ if(AB.mode241==='dir'){const g=ghostScreen();AB.aimDrag={id:e.pointerId,v0:AB.vel,L0:g?Math.max(60,Math.hypot(e.clientX-g.x,e.clientY-g.y)):90};forget241(e.pointerId);e.stopImmediatePropagation();e.preventDefault();aimAt241(e.clientX,e.clientY)}},true);
+addEventListener('pointermove',e=>{const ad=AB.aimDrag;if(!AB.on||!ad||e.pointerId!==ad.id)return;e.stopImmediatePropagation();e.preventDefault();aimAt241(e.clientX,e.clientY)},true);
+const aimUp241=e=>{const ad=AB.aimDrag;if(ad&&e.pointerId===ad.id&&!e.__p230)AB.aimDrag=null};addEventListener('pointerup',aimUp241,true);addEventListener('pointercancel',aimUp241,true);
+// the aim arrow: shows where the body will go, always while placing
+(function arrowLoop(){requestAnimationFrame(arrowLoop);try{if(!AB.on||!ghost){if(arrow241)arrow241.visible=false;return}
+ if(!arrow241){const mt=new THREE.MeshBasicMaterial({color:0x7fd8ff,depthTest:false,transparent:true,opacity:.95}),sh=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,10),mt),hd=new THREE.Mesh(new THREE.ConeGeometry(1,1,14),mt);sh.renderOrder=hd.renderOrder=22;
+  arrow241=new THREE.Group();arrow241.add(sh,hd);arrow241.userData={sh,hd,mt};arrow241.frustumCulled=false;sh.frustumCulled=hd.frustumCulled=false;
+  arrow241.setDirection=function(w){this.quaternion.setFromUnitVectors(new V3(0,1,0),w)};
+  arrow241.setLength=function(len,hl,hw){const u=this.userData,sw=hw*.32;u.sh.scale.set(sw,len-hl,sw);u.sh.position.set(0,(len-hl)/2,0);u.hd.scale.set(hw,hl,hw);u.hd.position.set(0,len-hl/2,0)};
+  arrow241.setColor=function(c){this.userData.mt.color.set(c)};arrow241.dispose=function(){const u=this.userData;u.sh.geometry.dispose();u.hd.geometry.dispose();u.mt.dispose()};sc.add(arrow241)}
+ xf();const vd=vdir(),w=toPf(vd,new V3()).applyQuaternion(P.quaternion).normalize(),dc=ghost.position.distanceTo(cam.position),k=clampN(AB.vel/Math.max(orbitV(),1e-6),.35,2.5),len=dc*.11*k,base=Math.max(ghost.scale.x*1.05,0);
+ arrow241.position.copy(ghost.position).addScaledVector(w,base);arrow241.setDirection(w);arrow241.setLength(len,len*.28,len*.16);arrow241.setColor(AB.mode241==='dir'?0xffd36b:0x7fd8ff);arrow241.visible=true}catch(er){err('aim arrow',er)}})();
 // panel events
 panel.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  const g=b.parentElement&&b.parentElement.dataset.g;
@@ -13176,4 +13207,66 @@ function upd(){try{const card=document.getElementById('card229'),bd=card&&card.q
 setInterval(upd,300);upd();
 }catch(e){console.warn('red giant card v237',e)}})();
 </script>
+<style id="spacing-v238">
+/* v238: add-body sliders spaced apart with bigger touch targets, so you don't grab the wrong one */
+.p230 .sl{margin:18px 0!important;row-gap:4px}
+.p230 .sl input[type=range]{height:34px;touch-action:none}
+.p230 .sl input[type=range]::-webkit-slider-thumb{width:26px;height:26px}
+.p230 .sl input[type=range]::-moz-range-thumb{width:24px;height:24px}
+.p230 .row{margin:12px 0!important}
+.p230 .seg{margin:8px 0 12px}
+</style>
+<style id="addbody-compact-v240">
+/* v240: compact Add body panel in the top-left corner, out of the way of the body you are placing (same blue glass look) */
+#ab230{left:max(8px,env(safe-area-inset-left))!important;right:auto!important;top:calc(max(8px,env(safe-area-inset-top)) + 4px)!important;bottom:auto!important;transform:none!important;width:min(232px,60vw)!important;max-height:calc(100vh - 150px)!important;font-size:12px!important;border-radius:12px!important}
+#ab230 .hd{padding:6px 8px 6px 11px!important}
+#ab230 .hd b{font-size:13px}
+#ab230 .hd .mn,#ab230 .hd .x{width:26px!important;height:26px!important}
+#ab230 .bd{padding:4px 10px 6px!important}
+#ab230 .seg{margin:6px 0 8px!important}
+#ab230 .seg button{padding:5px 2px!important;font-size:11.5px!important}
+#ab230 .sl{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto;row-gap:0!important;column-gap:6px;margin:10px 0!important}
+#ab230 .sl>span{grid-column:1;grid-row:1;font-size:11.5px}
+#ab230 .sl>output{grid-column:2;grid-row:1;font-size:11.5px}
+#ab230 .sl>input{grid-column:1 / span 2;grid-row:2;height:26px!important}
+#ab230 .row{grid-template-columns:48px minmax(0,1fr)!important;margin:6px 0!important}
+#ab230 .row input,#ab230 .row select{font-size:12px;padding:4px 6px}
+#ab230 .note{font-size:11px;margin:2px 0 4px}
+#ab230 .ft{padding:6px 8px!important;gap:6px}
+#ab230 .ft button{padding:7px 8px!important;font-size:12.5px!important}
+#ab230 .vin,#ab230 .hint{display:none!important}
+#ab230 .sl{margin:7px 0!important}
+#ab230 .note.den{font-size:10.5px;opacity:.8}
+#ab230 .tg240{display:block;width:100%;margin:6px 0;padding:6px 8px;border-radius:9px;border:1px solid rgba(150,200,255,.4);background:rgba(36,87,168,.35);color:#e8f3ff;font:600 12px system-ui,sans-serif;text-align:left;cursor:pointer}
+#ab230 .tg240[aria-expanded=true]{background:rgba(60,120,220,.55)}
+#ab230 .cl240[hidden]{display:none!important}
+#ab230 .pre{gap:4px!important}
+#ab230 .pre button{font-size:11px!important;padding:3px 7px!important}
+</style>
+<script id="addbody-compact-v240">
+/* v240: fold Surface and Orbit helper into small toggles so the panel stays small */
+(function(){try{const panel=document.getElementById('ab230');if(!panel)return;const bd=panel.querySelector('.bd');if(!bd)return;
+ const lbl=t=>[...bd.querySelectorAll('.lbl')].find(x=>x.textContent.trim().toLowerCase()===t);
+ function fold(title,startEl,stopEl,afterEl){if(!startEl)return;const box=document.createElement('div');box.className='cl240';box.hidden=true;const tg=document.createElement('button');tg.type='button';tg.className='tg240';tg.setAttribute('aria-expanded','false');tg.textContent=title+' ▸';
+  let n=startEl;const move=[];while(n&&n!==stopEl){move.push(n);n=n.nextSibling}
+  (afterEl||startEl).parentNode.insertBefore(tg,stopEl||null);tg.after(box);move.forEach(x=>box.appendChild(x));
+  if(startEl.classList&&startEl.classList.contains('lbl'))startEl.style.display='none';
+  tg.addEventListener('click',e=>{e.stopPropagation();box.hidden=!box.hidden;tg.setAttribute('aria-expanded',box.hidden?'false':'true');tg.textContent=title+(box.hidden?' ▸':' ▾')})}
+ const nameRow=bd.querySelector('.row .nm');fold('Surface',lbl('surface'),nameRow?nameRow.closest('.row'):null);
+ const vel=bd.querySelector('input[data-k="v"]');fold('Orbit helper',lbl('orbit helper'),vel?vel.closest('.sl'):null);
+ const hint=bd.querySelector('.hint');if(hint)hint.textContent='Drag the body on the screen to place it.';
+}catch(e){console.warn('add body compact v240',e)}})();
+</script>
+<style id="adjust-v241">
+/* v241: Adjust position / Adjust direction buttons above Cancel / Launch, and the small Done bar while adjusting */
+#ab230 .adj241{display:flex;flex-direction:column;gap:6px;padding:6px 8px 0}
+#ab230 .adj241 button{width:100%;padding:7px 8px;border-radius:9px;border:1px solid rgba(150,200,255,.4);background:rgba(36,87,168,.35);color:#e8f3ff;font:600 12px system-ui,sans-serif;cursor:pointer}
+#ab230 .adj241 button:active{background:rgba(60,120,220,.7)}
+#ab230 .bar241{display:flex;align-items:center;gap:8px;padding:8px 10px}
+#ab230 .bar241[hidden]{display:none!important}
+#ab230 .bar241 span{flex:1;font-size:12px;line-height:1.3;color:#cfe6ff}
+#ab230 .bar241 button{padding:7px 14px;border-radius:9px;border:1px solid rgba(150,200,255,.5);background:rgba(60,120,220,.65);color:#fff;font:650 12.5px system-ui,sans-serif;cursor:pointer}
+#ab230.adjm241 .bd,#ab230.adjm241 .ft,#ab230.adjm241 .adj241{display:none!important}
+#ab230.min .adj241{display:none!important}
+</style>
 </body></html>
