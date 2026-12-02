@@ -12834,7 +12834,7 @@ function ghostTick(tok){if(tok!==gTok||!AB.on||!ghost)return;requestAnimationFra
 // until the user drags it, the body sits where it can be seen: the point of its orbit closest to the upper middle of the screen
 // v230: a default position keeps clear of the bodies already there (two launches without a drag no longer land on each other and merge)
 function crowded(pos,p){for(const q of SYS.bodies){if(!q.alive||q===p)continue;if(len3(sub3(q.pos,pos))<Math.max(6*(q.radius+AB.rad),.12*AB.dist))return true}return false}
-function autoPhi(p,camP,lim){const W=innerWidth,H=innerHeight,pr=panel.getBoundingClientRect(),tx=W/2,ty=Math.min(H*.4,(pr.top>0&&pr.top<H?pr.top:H)*.5),w=new V3();let best=null,bd=1e99,bc=null,bcd=1e99;
+function autoPhi(p,camP,lim){const W=innerWidth,H=innerHeight,pr=panel.getBoundingClientRect(),top_=pr.height&&pr.top<H*.3,tx=top_?(pr.right<W*.75?(pr.right+W)/2:W/2):W/2,ty=top_?H*.5:Math.min(H*.4,(pr.top>0&&pr.top<H?pr.top:H)*.5)/* v240: with the panel in the top-left corner the body goes beside it */,w=new V3();let best=null,bd=1e99,bc=null,bcd=1e99;
  for(let i=0;i<72;i++){const f=i/72*TAU,pos=[p.pos[0]+AB.dist*Math.cos(f),p.pos[1],p.pos[2]-AB.dist*Math.sin(f)];worldOf(pos,camP,lim,w);const q=w.clone().project(cam);if(q.z>1||q.z<-1)continue;
   const x=(q.x*.5+.5)*W,y=(-q.y*.5+.5)*H,d=Math.hypot(x-tx,y-ty);if(d<bcd){bcd=d;bc=f}if(crowded(pos,p))continue;if(d<bd){bd=d;best=f}}
  if(best==null)best=bc;
@@ -13185,14 +13185,45 @@ setInterval(upd,300);upd();
 .p230 .row{margin:12px 0!important}
 .p230 .seg{margin:8px 0 12px}
 </style>
-<style id="addbody-center-v239">
-/* v239: Add body panel in the middle of the screen, a bit smaller, tall and narrow; each slider's label and value sit above it */
-#ab230{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%);width:min(296px,84vw)!important;max-height:min(72vh,620px)!important;font-size:12.5px}
-#ab230 .sl{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto;row-gap:2px!important;column-gap:8px}
-#ab230 .sl>span{grid-column:1;grid-row:1}
-#ab230 .sl>output{grid-column:2;grid-row:1}
-#ab230 .sl>input{grid-column:1 / span 2;grid-row:2}
-#ab230 .row{grid-template-columns:60px minmax(0,1fr)!important}
-#ab230 .seg button{padding-left:4px;padding-right:4px}
+<style id="addbody-compact-v240">
+/* v240: compact Add body panel in the top-left corner, out of the way of the body you are placing (same blue glass look) */
+#ab230{left:max(8px,env(safe-area-inset-left))!important;right:auto!important;top:calc(max(8px,env(safe-area-inset-top)) + 4px)!important;bottom:auto!important;transform:none!important;width:min(232px,60vw)!important;max-height:calc(100vh - 150px)!important;font-size:12px!important;border-radius:12px!important}
+#ab230 .hd{padding:6px 8px 6px 11px!important}
+#ab230 .hd b{font-size:13px}
+#ab230 .hd .mn,#ab230 .hd .x{width:26px!important;height:26px!important}
+#ab230 .bd{padding:4px 10px 6px!important}
+#ab230 .seg{margin:6px 0 8px!important}
+#ab230 .seg button{padding:5px 2px!important;font-size:11.5px!important}
+#ab230 .sl{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto;row-gap:0!important;column-gap:6px;margin:10px 0!important}
+#ab230 .sl>span{grid-column:1;grid-row:1;font-size:11.5px}
+#ab230 .sl>output{grid-column:2;grid-row:1;font-size:11.5px}
+#ab230 .sl>input{grid-column:1 / span 2;grid-row:2;height:26px!important}
+#ab230 .row{grid-template-columns:48px minmax(0,1fr)!important;margin:6px 0!important}
+#ab230 .row input,#ab230 .row select{font-size:12px;padding:4px 6px}
+#ab230 .note{font-size:11px;margin:2px 0 4px}
+#ab230 .ft{padding:6px 8px!important;gap:6px}
+#ab230 .ft button{padding:7px 8px!important;font-size:12.5px!important}
+#ab230 .vin,#ab230 .hint{display:none!important}
+#ab230 .sl{margin:7px 0!important}
+#ab230 .note.den{font-size:10.5px;opacity:.8}
+#ab230 .tg240{display:block;width:100%;margin:6px 0;padding:6px 8px;border-radius:9px;border:1px solid rgba(150,200,255,.4);background:rgba(36,87,168,.35);color:#e8f3ff;font:600 12px system-ui,sans-serif;text-align:left;cursor:pointer}
+#ab230 .tg240[aria-expanded=true]{background:rgba(60,120,220,.55)}
+#ab230 .cl240[hidden]{display:none!important}
+#ab230 .pre{gap:4px!important}
+#ab230 .pre button{font-size:11px!important;padding:3px 7px!important}
 </style>
+<script id="addbody-compact-v240">
+/* v240: fold Surface and Orbit helper into small toggles so the panel stays small */
+(function(){try{const panel=document.getElementById('ab230');if(!panel)return;const bd=panel.querySelector('.bd');if(!bd)return;
+ const lbl=t=>[...bd.querySelectorAll('.lbl')].find(x=>x.textContent.trim().toLowerCase()===t);
+ function fold(title,startEl,stopEl,afterEl){if(!startEl)return;const box=document.createElement('div');box.className='cl240';box.hidden=true;const tg=document.createElement('button');tg.type='button';tg.className='tg240';tg.setAttribute('aria-expanded','false');tg.textContent=title+' ▸';
+  let n=startEl;const move=[];while(n&&n!==stopEl){move.push(n);n=n.nextSibling}
+  (afterEl||startEl).parentNode.insertBefore(tg,stopEl||null);tg.after(box);move.forEach(x=>box.appendChild(x));
+  if(startEl.classList&&startEl.classList.contains('lbl'))startEl.style.display='none';
+  tg.addEventListener('click',e=>{e.stopPropagation();box.hidden=!box.hidden;tg.setAttribute('aria-expanded',box.hidden?'false':'true');tg.textContent=title+(box.hidden?' ▸':' ▾')})}
+ const nameRow=bd.querySelector('.row .nm');fold('Surface',lbl('surface'),nameRow?nameRow.closest('.row'):null);
+ const vel=bd.querySelector('input[data-k="v"]');fold('Orbit helper',lbl('orbit helper'),vel?vel.closest('.sl'):null);
+ const hint=bd.querySelector('.hint');if(hint)hint.textContent='Drag the body on the screen to place it.';
+}catch(e){console.warn('add body compact v240',e)}})();
+</script>
 </body></html>
