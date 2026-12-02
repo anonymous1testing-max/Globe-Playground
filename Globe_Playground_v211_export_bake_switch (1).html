@@ -404,7 +404,7 @@ canvas{touch-action:none!important}
 <label class=r>3D cloud quality<select id=cvq><option value=0>Fast<option value=1>Balanced<option value=2>High<option value=3>Ultra</select></label><p class=hint>Sharper, smoother edges for the volumetric clouds (fall and normal view). High and Ultra use more battery. If the clouds lag badly for about 10 seconds in a row, they ease down one step for a while and come back to your setting by themselves once it runs smoothly; short hiccups are ignored.</p>
 <label class=r>God rays<input type=range id=fry min=0 max=2 step=.05></label><p class=hint>Sun shafts streaming through gaps in the clouds. Strongest when the sun is low and in front of you.</p>
 <label class=r>Cloud clearance (km)<input type=range id=cvd min=2 max=20 step=1></label><p class=hint>A tiny soft bubble around the camera so clouds never pop up right on the lens. It is kept small on purpose, so inside the clouds you are fully surrounded by them, just like in fall mode.</p>
-<label class="fade-switch"><input type=checkbox id=cloudfade><span>Fade clouds when zooming in (like Google Earth)</span></label><p class=hint>Off = clouds stay visible all the way down to surface view.</p><label class="fade-switch"><input type=checkbox id=cshadow><span>Clouds cast shadows on land and ocean</span></label><label class=r>Cloud shadow strength<input type=range id=cshadamt min=0 max=1 step=.01></label><label class=r>Cloud shadow distance<input type=range id=cshadlen min=1 max=40 step=1></label><p class="hint">Shadows are cast down onto the ground or sea, offset away from the sun by the cloud height. They stay crisp at midday, stretch long at sunrise and sunset, and fade smoothly into twilight. Distance exaggerates the offset so you can see shadows from orbit; lower it for a realistic, tighter shadow.</p><div class="cpk"><div class="cpk-head"><span>Cloud color (full daylight)</span><button type="button" id="cpkbtn" class="cpk-sw" aria-label="Open cloud color picker"></button></div><div class="cpk-body" id="cpkbody" hidden><div class="cpk-presets" id="cpkpre"></div><label class=r>Hue<input type=range id=cpkh min=0 max=360 step=1></label><label class=r>Saturation<input type=range id=cpks min=0 max=100 step=1></label><label class=r>Brightness<input type=range id=cpkv min=0 max=100 step=1></label><label class=r>Hex<input type=text id=cpkhex maxlength=7 autocapitalize=off autocomplete=off spellcheck=false></label></div></div><p class=hint>White keeps clouds bright. Pick gray or black to dim only the middle of the day side; the soft twilight edge stays exactly as it is.</p><label class=r>Cloud drift speed<input type=range id=cdr min=0 max=4 step=.05></label><div class="r s"><button type="button" id="cloudreset">Reset cloud position</button></div><p class=hint>Clouds slowly rotate around the planet, each layer at a slightly different speed. Follows Auto rotate and Time speed.</p><div id="cloudLayers" class="spec-layers"></div></details>
+<label class="fade-switch"><input type=checkbox id=cloudfade><span>Fade clouds when zooming in (like Google Earth)</span></label><p class=hint>Off = clouds stay visible all the way down to surface view.</p><label class="fade-switch"><input type=checkbox id=cshadow><span>Clouds cast shadows on land and ocean</span></label><label class=r>Cloud shadow strength<input type=range id=cshadamt min=0 max=1 step=.01></label><label class=r>Cloud shadow distance<input type=range id=cshadlen min=1 max=40 step=1></label><p class="hint">Shadows are cast down onto the ground or sea, offset away from the sun by the cloud height. They stay crisp at midday, stretch long at sunrise and sunset, and fade smoothly into twilight. Distance exaggerates the offset so you can see shadows from orbit; lower it for a realistic, tighter shadow.</p><div class="cpk"><div class="cpk-head"><span>Cloud color (full daylight)</span><button type="button" id="cpkbtn" class="cpk-sw" aria-label="Open cloud color picker"></button></div><div class="cpk-body" id="cpkbody" hidden><div class="cpk-presets" id="cpkpre"></div><label class=r>Hue<input type=range id=cpkh min=0 max=360 step=1></label><label class=r>Saturation<input type=range id=cpks min=0 max=100 step=1></label><label class=r>Brightness<input type=range id=cpkv min=0 max=100 step=1></label><label class=r>Hex<input type=text id=cpkhex maxlength=7 autocapitalize=off autocomplete=off spellcheck=false></label></div></div><p class=hint>White keeps clouds bright. Pick gray or black to dim only the middle of the day side; the soft twilight edge stays exactly as it is.</p><label class=r>Cloud drift speed<input type=range id=cdr min=0 max=4 step=.05></label><label class=r>Cloud height <output id=chkmV>auto</output><input type=range id=chkm min=0 max=150 step=.5></label><p class="hint">How high the uploaded cloud layers float above the ground (the middle layer). Far left is automatic (set by the atmosphere). Venus' cloud deck is about 45-70 km up.</p><div class="r s"><button type="button" id="cloudreset">Reset cloud position</button></div><p class=hint>Clouds slowly rotate around the planet, each layer at a slightly different speed. Follows Auto rotate and Time speed.</p><div id="cloudLayers" class="spec-layers"></div></details>
 <details id="specMenu"><summary>Specular mapper & slots</summary><p class=hint>Use up to ten additive specular layers over the planet texture. Each layer is independently named, uploaded, blended, saved, and restored. Name and tune each layer, then save the organized stack in a slot. Atmo edge is a separate twilight-only effect and never uses the map, map opacity, map color, or orbit blend. Save named map sets in slots; they survive refreshes.</p><div class="sme-launch"><button type="button" id="smeOpenBtn">🎨 Speculator Mapper Editor</button><button type="button" id="smeLibBtn">🗂️ Collected maps (<span id="smeCount">0</span>)</button></div><p class="hint">Build maps from a diffuse texture in the editor and tap 📥 Collect. They are saved with your globe and appear under every layer's Choose image, so there is nothing to download or re-upload.</p><div id="specLayers" class="spec-layers" aria-label="Specular map layers"></div><div class="r s"><button type="button" id="layeradd"></button></div><div class="spec-map-preview"><canvas id=specmappreview width=320 height=160></canvas><small class="map-upload-status" id=upsstatus>No specular map selected</small></div><div class="spec-card"><h4>Map response</h4><label class=r>Map intensity<input type=range id=spm min=0 max=2 step=.01></label><label class=r>Map opacity<input type=range id=spopacity min=0 max=1 step=.01></label><label class="r color-row">Specular color<input type=color id=spcolor value="#ffffff" aria-label="Specular color"></label><label class=r>Orbit-to-surface blend<input type=range id=spfade min=0 max=1 step=.01></label></div><div class="spec-card"><h4>Saved map slots</h4><label class="r s">Choose map slot<select id=slot><option value="">Choose a saved slot</option></select></label><label class="r s">Slot name<input id=slotname type=text maxlength=32 placeholder="e.g. Blue marble / ice pass"></label><div class="r bt slot-actions"><button id=slotsave>Save as new slot</button><button id=slotload>Load slot</button></div><div class="r bt slot-actions"><button id=slotdelete>Delete slot</button><button id=slotsnap>Update selected slot</button></div><p class=hint id=slotstatus>Pick a slot to load or update it, or name it and tap Save as new slot. Slots store the color map, height map, all ten specular layers (names and opacities) and Atmo edge settings for this planet.</p></div></details><details><summary>Export</summary><label class=r>Resolution<select id=xr><option value=4096>4k<option value=8192>8k<option value=12288>12k<option value=16384>16k<option value=20480>20k<option value=40960>40k</select></label><label class="fade-switch"><input type=checkbox id=xbk><span>Surface bake</span></label>
 <label class=r>Type<select id=xt><option value=0>Everything (texture, relief, layers, clouds)<option value=1>Colour only<option value=2>Height map<option value=3>Normal map<option value=4>Colour + relief only</select></label>
 <label class=r>Format<select id=xf><option value=0>PNG (lossless, any size)<option value=1>JPEG (smaller, up to 20k)</select></label>
@@ -1754,7 +1754,7 @@ let job=0;const nf=()=>new Promise(res=>requestAnimationFrame(()=>setTimeout(res
 async function dims(b){try{const u=new Uint8Array(await b.slice(0,1<<19).arrayBuffer()),dv=new DataView(u.buffer);if(u[0]===0x89&&u[1]===0x50)return{w:dv.getUint32(16),h:dv.getUint32(20)};if(u[0]===0xFF&&u[1]===0xD8){let i=2;while(i<u.length-9){if(u[i]!==0xFF){i++;continue}const m=u[i+1];if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC)return{h:dv.getUint16(i+5),w:dv.getUint16(i+7)};i+=2+dv.getUint16(i+2)}}if(u[8]===0x57&&u[9]===0x45&&u[12]===0x56&&u[15]===0x58)return{w:1+(u[24]|u[25]<<8|u[26]<<16),h:1+(u[27]|u[28]<<8|u[29]<<16)}}catch(e){}return null}
 async function ingest(blob,label,maxW,quiet){const my=++job,cp=$('cp'),P2=quiet?()=>{}:(p,a,b)=>{$('cb').style.width=p+'%';$('ct').textContent=a;$('cs').textContent=b||''};if(!quiet){cp.classList.add('on');$('cx').onclick=()=>{job++;cp.classList.remove('on')}}
  const run=async()=>{P2(6,'Reading '+label,(blob.size/1048576).toFixed(1)+' MB');await nf();if(job!==my)return null;const d=await dims(blob);let tw=Math.min(d?d.w:8192,MT,maxW||8192),bm=null;if(navigator.deviceMemory&&navigator.deviceMemory<=4)tw=Math.min(tw,4096);
-  for(;tw>=1024&&!bm;tw=tw>>1){const th=d?Math.round(tw*d.h/d.w):0;P2(20+(8192-tw)/150,'Computing '+(d?d.w+'×'+d.h+' → ':'')+tw+(th?'×'+th:''),'Keep this tab open — touches are paused');await nf();if(job!==my)return null;try{bm=th?await createImageBitmap(blob,{resizeWidth:tw,resizeHeight:th,resizeQuality:'high'}):await createImageBitmap(blob)}catch(e){bm=null}}
+  for(let first=1;!bm&&(tw>=1024||first);tw=tw>>1,first=0){/* v244: an image smaller than 1024 px is tried at its own size (it used to be rejected as "too large") */const th=d?Math.round(tw*d.h/d.w):0;P2(20+(8192-tw)/150,'Computing '+(d?d.w+'×'+d.h+' → ':'')+tw+(th?'×'+th:''),'Keep this tab open — touches are paused');await nf();if(job!==my)return null;try{bm=th?await createImageBitmap(blob,{resizeWidth:tw,resizeHeight:th,resizeQuality:'high'}):await createImageBitmap(blob)}catch(e){bm=null}}
   if(!bm){P2(100,'This image is too large for this device','Try a smaller or JPEG version');await new Promise(res=>setTimeout(res,2600));return null}
   if(job!==my){bm.close&&bm.close();return null}try{if(d&&bm.width<d.w)toast(label+': '+d.w+' → '+bm.width+' px (device/GPU limit)',4500)}catch(e){}P2(85,'Building texture levels','Uploading to GPU');await nf();if(job!==my){bm.close&&bm.close();return null}return bm};
  let bm=null;try{bm=await run()}catch(e){bm=null}if(!bm)cp.classList.remove('on');return bm}
@@ -1976,9 +1976,11 @@ function cloudDensityCanvas(CW,CH){const act=[];for(let i=0;i<CLOUD_N;i++)if(clo
 function updateShadows(){clearTimeout(shadTimer);shadTimer=setTimeout(()=>{try{if(!S.cshadow){U.hasShad.value=0;return}const SW=S.perf?1024:2048,d=cloudDensityCanvas(SW,SW/2);if(!d){U.hasShad.value=0;return}const b=document.createElement('canvas');b.width=SW;b.height=SW/2;const bx=b.getContext('2d');try{bx.filter=S.perf?'blur(.6px)':'blur(1.2px)'}catch(e){}bx.drawImage(d,0,0);if(shadTex)shadTex.dispose();shadTex=new T.CanvasTexture(b);shadTex.wrapS=T.RepeatWrapping;shadTex.wrapT=T.ClampToEdgeWrapping;shadTex.minFilter=T.LinearMipmapLinearFilter;shadTex.magFilter=T.LinearFilter;shadTex.generateMipmaps=true;shadTex.needsUpdate=true;U.cshad.value=shadTex;U.hasShad.value=1}catch(e){U.hasShad.value=0}},250)}
 let shK='';setInterval(()=>{if(!S.cshadow||document.hidden)return;let k=S.perf?'p,':'f,';for(let i=0;i<CLOUD_N;i++)k+=Math.round((cloudOff[i]-cloudOff[2])*(S.perf?512:2048))+',';if(cloudVid.some(Boolean)||k!==shK){shK=k;updateShadows()}},1200);
 const fadeF=a=>{const k=Math.max(.02,B[S.body][0]/6371),x=clamp((a-40*k)/(360*k),0,1);return x*x*(3-2*x)};
-function updateClouds(a,R){cpUpdate();const atm0=!!B[S.body][1];const nowc=performance.now(),dtc=Math.min(.1,(nowc-(cloudClock||nowc))/1000);cloudClock=nowc;if(S.ar)for(let i=0;i<CLOUD_N;i++)cloudOff[i]=(cloudOff[i]+dtc*S.cdr*.0004*CL_SP[i]*(window.TIME_V229?TIME_V229.cloudK():Math.pow(10,(S.sps-.5)*2)))%1;const lf=fadeF(a);P.material.uniforms.lyFade.value=lf;GU.lyFade.value=lf;U.shadOff.value=cloudOff[2];U.moff.value.set(((st.lon*(window.__Sx||B[S.body][0])%.256)+.256)%.256,((st.lat*B[S.body][0]%.256)+.256)%.256);U.moffS.value.set(((st.lon*(window.__Sx||B[S.body][0])%8.192)+8.192)%8.192,((st.lat*B[S.body][0]%8.192)+8.192)%8.192);{const fv=S.mfog==null?90:S.mfog;U.fogK.value=(atm0&&fv<400)?3.9/fv*Math.exp(-Math.max(a,0)/3.5):0;U.mDet.value=S.mgdet==null?1:S.mgdet;U.tvD.value=S.tvd==null?30:S.tvd;U.tStat.value=(S.tlock==null||S.tlock)?1:0}U.shadAmt.value=(S.cshadow&&atm0&&!window.__wpcNoCloud?S.cshadamt:0)*(S.cfade?lf:1)*(1-(S.perf?0:.92)*_cwv());try{const cw=_cwv(),CVq=(typeof FALL!=='undefined'&&FALL.cvGet)?FALL.cvGet():null,ctq=CVq&&FALL.ctTex?FALL.ctTex():null,ok=!!(S.perf&&CVq&&CVq.ok&&ctq&&cw>.02);U.pfCvP.value.set(ok?1:0,(()=>{let d=cloudOff[2]-(CVq&&CVq.b?CVq.b[2]:0);return d-Math.round(d)})(),ok?(S.cshadow&&atm0&&!window.__wpcNoCloud?S.cshadamt:0)*cw:0,0);if(ok)U.pfCv.value=ctq}catch(e){U.pfCvP.value.x=0}U.shadH.value=(B[S.body][2]*.13*CL_FR[2])/R*(1+(S.cshadlen-1)*(()=>{const x=clamp((a-300)/2700,0,1);return x*x*(3-2*x)})());U.sunL.value.copy(U.sun.value).applyQuaternion(qS.copy(P.quaternion).invert());const atm=!!B[S.body][1],top=B[S.body][2]*.13,f=S.cfade?lf:1,hc=a+st.h0+.01;
+/* v244: cloud height setting (km of the middle layer; 0 = automatic from the atmosphere) */
+function chTop244(){const k=+S.chkm;return k>0?k/CL_FR[2]:B[S.body][2]*.13}
+function updateClouds(a,R){cpUpdate();const atm0=!!B[S.body][1];const nowc=performance.now(),dtc=Math.min(.1,(nowc-(cloudClock||nowc))/1000);cloudClock=nowc;if(S.ar)for(let i=0;i<CLOUD_N;i++)cloudOff[i]=(cloudOff[i]+dtc*S.cdr*.0004*CL_SP[i]*(window.TIME_V229?TIME_V229.cloudK():Math.pow(10,(S.sps-.5)*2)))%1;const lf=fadeF(a);P.material.uniforms.lyFade.value=lf;GU.lyFade.value=lf;U.shadOff.value=cloudOff[2];U.moff.value.set(((st.lon*(window.__Sx||B[S.body][0])%.256)+.256)%.256,((st.lat*B[S.body][0]%.256)+.256)%.256);U.moffS.value.set(((st.lon*(window.__Sx||B[S.body][0])%8.192)+8.192)%8.192,((st.lat*B[S.body][0]%8.192)+8.192)%8.192);{const fv=S.mfog==null?90:S.mfog;U.fogK.value=(atm0&&fv<400)?3.9/fv*Math.exp(-Math.max(a,0)/3.5):0;U.mDet.value=S.mgdet==null?1:S.mgdet;U.tvD.value=S.tvd==null?30:S.tvd;U.tStat.value=(S.tlock==null||S.tlock)?1:0}U.shadAmt.value=(S.cshadow&&atm0&&!window.__wpcNoCloud?S.cshadamt:0)*(S.cfade?lf:1)*(1-(S.perf?0:.92)*_cwv());try{const cw=_cwv(),CVq=(typeof FALL!=='undefined'&&FALL.cvGet)?FALL.cvGet():null,ctq=CVq&&FALL.ctTex?FALL.ctTex():null,ok=!!(S.perf&&CVq&&CVq.ok&&ctq&&cw>.02);U.pfCvP.value.set(ok?1:0,(()=>{let d=cloudOff[2]-(CVq&&CVq.b?CVq.b[2]:0);return d-Math.round(d)})(),ok?(S.cshadow&&atm0&&!window.__wpcNoCloud?S.cshadamt:0)*cw:0,0);if(ok)U.pfCv.value=ctq}catch(e){U.pfCvP.value.x=0}U.shadH.value=(chTop244()*CL_FR[2])/R*(1+(S.cshadlen-1)*(()=>{const x=clamp((a-300)/2700,0,1);return x*x*(3-2*x)})());U.sunL.value.copy(U.sun.value).applyQuaternion(qS.copy(P.quaternion).invert());const atm=!!B[S.body][1],top=chTop244(),f=S.cfade?lf:1,hc=a+st.h0+.01;
  for(let i=0;i<CLOUD_N;i++){const m=cloudMeshes[i];m.visible=!!(atm&&cloudTex[i]&&S.cop[i]>.001&&f>.002&&!window.__wpcNoCloud);if(!m.visible)continue;{const im=cloudTex[i].image,iw=im&&(im.videoWidth||im.width)||4096,ih=im&&(im.videoHeight||im.height)||2048,mu=m.material.uniforms;mu.cts.value.set(iw,ih);mu.cq.value=[0,.3,.5,.62,.62][S.gfx|0]||0}const cv=cloudVid[i];if(cv){if(cv.v.paused&&!document.hidden)cv.v.play().catch(()=>{});if(cv.v.readyState>=2)cloudTex[i].needsUpdate=true}const h=top*CL_FR[i];m.position.copy(P.position);m.quaternion.copy(P.quaternion);m.scale.setScalar(R+h);const u=m.material.uniforms;u.cop.value=S.cop[i];u.cfade.value=f;u.coff.value=cloudOff[i];u.ctint.value.set(S.ccolor);const side=hc>h?T.FrontSide:T.BackSide;if(m.material.side!==side)m.material.side=side;m.renderOrder=hc>h?20+i:20+(CLOUD_N-i)}}
-function refreshCloudChips(){const top=B[S.body][2]*.13,atm=!!B[S.body][1],hint=$("cloudhint");if(hint)hint.textContent=atm?"Upload up to five cloud maps or looping videos (equirectangular; PNG with transparency, or white clouds on black; black stays invisible). They sit tightly stacked inside the troposphere.":"This world has no atmosphere, so clouds are not shown here.";
+function refreshCloudChips(){const top=chTop244(),atm=!!B[S.body][1],hint=$("cloudhint");if(hint)hint.textContent=atm?"Upload up to five cloud maps or looping videos (equirectangular; PNG with transparency, or white clouds on black; black stays invisible). They sit tightly stacked inside the troposphere.":"This world has no atmosphere, so clouds are not shown here.";
  for(let i=0;i<CLOUD_N;i++){const n=i+1,c=$("cl"+n+"status"),pk=$("cl"+n+"pick"),al=$("cl"+n+"alt");if(!c)continue;if(al)al.textContent="≈ "+(top*CL_FR[i]).toFixed(1)+" km up";const f=cloudFiles[i];drawThumb("cl"+n+"thumb",cloudTex[i]?cloudTex[i].image:null);if(cloudTex[i]){c.classList.add("ok");pk.classList.add("ok");pk.textContent="Change image";c.textContent="✓ Uploaded · "+((f&&f.name)||"cloud image")+(cloudVid[i]?" (video)":"")}else{c.classList.remove("ok");pk.classList.remove("ok");pk.textContent="Choose image";c.textContent="No image chosen"}}}
 function setCloud(i,bm,file){const mw=Math.min(bm.width,CMAXW),mh=Math.max(1,Math.round(mw*bm.height/bm.width)),c=document.createElement("canvas");c.width=mw;c.height=mh;c.getContext("2d").drawImage(bm,0,0,mw,mh);let alpha=0;try{const q=document.createElement("canvas");q.width=64;q.height=32;const qx=q.getContext("2d");qx.drawImage(bm,0,0,64,32);const d=qx.getImageData(0,0,64,32).data;let k=0;for(let j=3;j<d.length;j+=4)if(d[j]<250)k++;alpha=k>20?1:0}catch(e){}
  freeCloud(i);const t=new T.CanvasTexture(c);t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(S.gfx>=3?16:S.gfx>=2?8:4,mx);t.needsUpdate=true;cloudTex[i]=t;cloudFiles[i]=file;const u=cloudMeshes[i].material.uniforms;u.cmap.value=t;u.calpha.value=alpha;try{bm.close&&bm.close()}catch(e){}refreshCloudChips();updateShadows()}
@@ -4734,6 +4736,10 @@ function mnTick(dt,a,R){
   if(m.line.visible){m.line.position.copy(P.position);m.line.quaternion.copy(P.quaternion).multiply(_mnQ.setFromAxisAngle(_mnE1.set(1,0,0),-inc));const lk=Math.min(1,far*.85/Math.max(dK,1));m.line.scale.setScalar(dK*lk)}
  }}
 // ---- moon camera: fly all the way to a moon, orbit it with drag, pinch to zoom, then return
+/* v244: while following a body, zoom works on the height above its surface (like the globe camera): the same pinch or wheel moves the camera the same way whatever the body's size */
+function mnMinAlt(m){return Math.max(.05,(m&&m.rad||0)*.004)}
+function mnZoomBy(f){const c=MN.cam;if(!c)return;const m=mnBody(c.id),r=m?m.rad:0,a=Math.max(c.d-r,m?mnMinAlt(m):.05);c.d=r+a*f}
+function mnDragK(){const c=MN.cam;if(!c)return 1;const m=mnBody(c.id);if(!m||!(m.rad>0))return 1;return clamp((c.d-m.rad)/(m.rad*2),.002,1)}
 function mnCam(dt){
  mnClock(dt);const c=MN.cam;
  if(!c){MN.near=0;if(MN.look)mnLookStep(dt);mnHud();return}
@@ -4743,8 +4749,8 @@ function mnCam(dt){
  if(c.mode==='back'){goalP=MN.saved.pos;goalF=MN.saved.fwd}
  else{
   const dK=mnDistKm(m),o=mnOrbit(m),pfM=o.pf.clone().multiplyScalar(dK);
-  if(hl.zi)c.d*=Math.exp(-dt*1.6);if(hl.zo)c.d*=Math.exp(dt*1.6);if(hl.tl)c.yaw-=dt*1.1*S.tsp;if(hl.tr)c.yaw+=dt*1.1*S.tsp;
-  c.d=clamp(c.d,m.rad*1.03+.05,Math.max(m.rad*80,dK*1.6,3e9))/* v235: zoom out up to ~20 AU while following any body */;
+  if(hl.zi)mnZoomBy(Math.exp(-dt*1.6));if(hl.zo)mnZoomBy(Math.exp(dt*1.6));if(hl.tl)c.yaw-=dt*1.1*S.tsp;if(hl.tr)c.yaw+=dt*1.1*S.tsp;
+  c.d=clamp(c.d,m.rad+mnMinAlt(m),Math.max(m.rad*80,dK*1.6,3e9))/* v244: the closest approach is a height above the surface (0.4% of the radius), not 3% of the radius, so big planets can be approached like small ones *//* v235: zoom out up to ~20 AU while following any body */;
   const az0=Math.atan2(-pfM.z,-pfM.x);let az=az0+c.yaw;try{if(window.SOL2&&SOL2.toPf){const rf=SOL2.toPf([1,0,0]),bi=Math.atan2(rf.z,rf.x);if(c.off236==null)c.off236=az0-bi;az=bi+c.off236+c.yaw}}catch(e){}/* v236: the camera holds still against the stars instead of swinging round with the planet's orbit */const el=clamp(c.pitch,-1.45,1.45),cd=new V(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az));
   goalP=pfM.clone().addScaledVector(cd,c.d);goalF=cd.clone().negate();c.pfM=pfM}
  c.k=Math.min(1,c.k+dt/c.dur);const e=c.k*c.k*(3-2*c.k);let pos,fwd;
@@ -7767,11 +7773,11 @@ window.moonImpact={go:m=>mnCrashGo(m||mnSel()),restore:m=>mnCrashRestore(m||mnSe
  const dist2=()=>{const a=[...ptr.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])};
  window.addEventListener('pointerdown',e=>{if(e.target!==cv)return;ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===2)pd0=dist2()},true);
  window.addEventListener('pointermove',e=>{if(!MN.cam||!ptr.has(e.pointerId))return;e.stopImmediatePropagation();const o=ptr.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);if(!act())return;const c=MN.cam;
-  if(ptr.size===1){c.yaw+=dx*.006;c.pitch=clamp(c.pitch+dy*.005,-1.45,1.45)}
-  else if(ptr.size===2){const d=dist2();if(pd0>0&&d>0)c.d*=Math.pow(pd0/d,c.d>1e6?2:1);pd0=d}},true);
+  if(ptr.size===1){const k=mnDragK();c.yaw+=dx*.006*k;c.pitch=clamp(c.pitch+dy*.005*k,-1.45,1.45)}/* v244: slower near the surface */
+  else if(ptr.size===2){const d=dist2();if(pd0>0&&d>0)mnZoomBy(Math.pow(pd0/d,c.d>1e6?2:1));pd0=d}},true);
  const up=e=>{ptr.delete(e.pointerId);pd0=ptr.size===2?dist2():0};
  window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);
- cv.addEventListener('wheel',e=>{if(!MN.cam)return;e.stopImmediatePropagation();e.preventDefault();if(act())MN.cam.d*=Math.exp(e.deltaY*.0015*(MN.cam.d>1e6?2:1))},{capture:true,passive:false});
+ cv.addEventListener('wheel',e=>{if(!MN.cam)return;e.stopImmediatePropagation();e.preventDefault();if(act())mnZoomBy(Math.exp(e.deltaY*.0015*(MN.cam.d>1e6?2:1)))},{capture:true,passive:false});
 })();
 
 
@@ -12121,7 +12127,7 @@ const chip=document.createElement('div');chip.id='chip229';chip.setAttribute('ro
 const layer=document.createElement('div');layer.id='lbl229';
 const card=document.createElement('div');card.id='card229';card.setAttribute('role','region');card.setAttribute('aria-label','Selected body');
 card.innerHTML='<button type="button" class="hd" aria-expanded="false" title="Tap for rename, time and rotation"><span class="dot"></span><span class="tx"><b class="nm"></b><small class="sub"></small></span><span class="chev" aria-hidden="true">▾</span></button>'+
- '<div class="bd"><div class="acts"><button type="button" class="b" data-a="ren">✎ Rename</button><button type="button" class="b" data-a="ctr">⌖ Centre</button><button type="button" class="b dng" data-a="del">🗑 Delete</button></div>'+
+ '<div class="bd"><div class="acts"><button type="button" class="b" data-a="alt">✥ Alter</button><button type="button" class="b" data-a="ren">✎ Rename</button><button type="button" class="b" data-a="ctr">⌖ Centre</button><button type="button" class="b dng" data-a="del">🗑 Delete</button></div>'+
  '<div class="ren" hidden><input type="text" maxlength="32" aria-label="New name" autocomplete="off" enterkeyhint="done"><button type="button" class="b" data-a="ok">Save</button><button type="button" class="b" data-a="rx" aria-label="Cancel">✕</button></div>'+
  '<p class="note"></p>'+
  '<div class="kv kvT"><span>Time</span><button type="button" class="b s" data-a="t-" aria-label="Slower time">−</button><button type="button" class="val" data-a="tp" title="Pause / play"></button><button type="button" class="b s" data-a="t+" aria-label="Faster time">+</button></div>'+
@@ -12143,8 +12149,10 @@ pill.addEventListener('click',()=>setUi(body.classList.contains('uioff229')));
 // ---------- the "Customize" chip
 let chipFor=null,chipT=0;
 function hideChip(){chip.classList.remove('on');chipFor=null;clearTimeout(chipT)}
+/* v244: added bodies and stars can be altered (mass, radius, position, speed and direction) */
+function alterId(f){try{const id=!f?null:f.k==='sun'?'sun':f.m&&f.m.nb;return id&&window.SOL2&&SOL2.canAlter&&SOL2.canAlter(id)?id:null}catch(e){return null}}
 function showChip(f,x,y){/* v235: two buttons next to the body: Follow and Center. They stay (and move with the body) until you tap somewhere that is not a body */chipFor=f;const nm=nameOf(f);
-  chip.innerHTML='<button type="button" data-c="fol" aria-label="Follow '+nm.replace(/"/g,'')+'">Follow</button><button type="button" data-c="ctr" aria-label="Center '+nm.replace(/"/g,'')+'">Center</button>';chip.classList.add('on');chipXY=[x,y];placeChip(true)}
+  chip.innerHTML='<button type="button" data-c="fol" aria-label="Follow '+nm.replace(/"/g,'')+'">Follow</button><button type="button" data-c="ctr" aria-label="Center '+nm.replace(/"/g,'')+'">Center</button>'+(alterId(f)?'<button type="button" data-c="alt" aria-label="Alter '+nm.replace(/"/g,'')+'">Alter</button>':'');chip.classList.add('on');chipXY=[x,y];placeChip(true)}
 let chipXY=[0,0];function chipKey(f){return!f?null:f.k==='planet'?'planet':f.k==='sun'?'sun':f.m?'m:'+f.m.id:null}
 function placeChip(force){if(!chip.classList.contains('on'))return;const w=chip.offsetWidth||170,h=chip.offsetHeight||40;let x=innerWidth/2,y=72;
   /* v238: Follow / Center sit at the top, just under the info card */{const cr=card.getBoundingClientRect();if(cr.height){x=(cr.left+cr.right)/2;y=cr.bottom+8}}
@@ -12161,7 +12169,7 @@ function centerBody(f){if(f.k==='planet'){followBody(f);return}const m=f.k==='su
   const c=MN.cam;if(c&&c.mode!=='back'){if(c.id===m.id)return;const h=planetHere();MN.cam=null;MN.near=0;MN.saved=null;st.lat=h.lat;st.lon=h.lon;st.alt=st.zt=h.alt;st.pv=[0,0];tgt=0;try{mnHud(true)}catch(e){}}
   let n=0;(function wait(){if(++n<3){requestAnimationFrame(wait);return}MN.look=null;try{mnLook(m)}catch(e){}})()}
 
-chip.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-c]');const f=chipFor;if(!b||!f)return;e.stopPropagation();try{if(b.dataset.c==='fol')followBody(f);else centerBody(f)}catch(err){console.warn('follow/center',err)}});
+chip.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-c]');const f=chipFor;if(!b||!f)return;e.stopPropagation();try{if(b.dataset.c==='alt'){const id=alterId(f);hideChip();setOpen(false);if(id)SOL2.openAlter(id)}else if(b.dataset.c==='fol')followBody(f);else centerBody(f)}catch(err){console.warn('follow/center',err)}});
 document.addEventListener('pointerdown',e=>{if(chip.classList.contains('on')&&!chip.contains(e.target)&&e.target!==r.domElement)hideChip()},true);
 
 // ---------- customize mode: the menu with only this world's settings
@@ -12235,11 +12243,12 @@ card.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(
  else if(a==='t-')timeStep(-1);else if(a==='t+')timeStep(1);else if(a==='tp')timeToggle();
  else if(a==='r-')rotStep(f,-1);else if(a==='r+')rotStep(f,1);
  else if(a==='cus'){setOpen(false);openCustomize(f);return}
+ else if(a==='alt'){const id=alterId(f);if(id){setOpen(false);hideChip();SOL2.openAlter(id)}return}
  render(true)});
 let lastCamId=null,rT=0;
 function render(force){
  const now=performance.now();if(!force&&now-rT<250)return;rT=now;
- const f=focus(),nm=nameOf(f);let sub='',col='#2457a8';
+ const f=focus(),nm=nameOf(f);let sub='',col='#2457a8';try{const ab=card.querySelector('[data-a="alt"]');if(ab)ab.hidden=!alterId(f)}catch(e){}
  const paused=!running(),T=simT(),when=dateOf(T)+' · '+clock(T)+(paused?' ⏸':'');
  if(f.k==='planet'){col=(B[S.body]&&B[S.body][4])||col;sub=(TYPE[S.body]||(window.SOL2&&SOL2.typeName&&SOL2.typeName())||'Planet')+' · '+when}
  else{const m=f.m,c=MN.cam,live=inCamOf(m);
@@ -12363,6 +12372,7 @@ window.UI229={time:{step:timeStep,toggle:timeToggle,running:()=>running(),rate:(
 }catch(e){console.warn('solar ui v229',e)}})();
 </script>
 <style id="solar-p2-css">
+#ab230.alt244 .seg[data-g="type"],#ab230.alt244 .seg[data-g="type"]+.lbl,#ab230.alt244 .pre{display:none!important}
 /* v230: Solar system phase 2 - add-body panel, Find list, "+ Add body" pill (same navy glass look as the info card) */
 .p230{position:fixed;z-index:12;box-sizing:border-box;background:rgba(10,24,44,.78);border:1px solid rgba(150,200,255,.35);border-radius:14px;color:#e8f3ff;font:13px/1.35 system-ui,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);touch-action:pan-y}
 .p230[hidden],.p230 [hidden]{display:none!important}
@@ -12789,7 +12799,7 @@ function defPhi(){const p=get(AB.par),F=focusB();xf();
  if(p===F){const cl=Math.cos(st.lat);return Math.atan2(-fromPf(new V3(cl*Math.cos(st.lon),Math.sin(st.lat),-cl*Math.sin(st.lon)))[2],fromPf(new V3(cl*Math.cos(st.lon),Math.sin(st.lat),-cl*Math.sin(st.lon)))[0])+.5}
  const d=sub3(F.pos,p.pos);return Math.atan2(-d[2],d[0])+.9}
 // geometry of the placement: position on the parent's reference plane at angle phi, velocity along the orbit (tilted by the inclination)
-function offs(){return[AB.dist*Math.cos(AB.phi),0,-AB.dist*Math.sin(AB.phi)]}
+function offs(){return[AB.dist*Math.cos(AB.phi),AB.yoff||0,-AB.dist*Math.sin(AB.phi)]}
 function vdir(){if(AB.aim)return AB.aim.slice();/* v241: Adjust direction */const t=[-Math.sin(AB.phi),0,-Math.cos(AB.phi)],ci=Math.cos(AB.inc),si=Math.sin(AB.inc),s=AB.retro?-1:1;return[s*ci*t[0],si,s*ci*t[2]]}
 function orbitV(){return Math.sqrt(mu()*(1+AB.ecc)/AB.dist)}
 function setVel(v){AB.vel=clampN(v,VEL[0],VEL[1]);Q('[data-k=v]').value=ul(AB.vel,VEL[0],VEL[1])}
@@ -12815,7 +12825,8 @@ function info(){const M=AB.type==='star'?MSUN:MEARTH,rho=AB.mass/(4/3*Math.PI*Ma
  const m_=mu(),a=AB.dist/(1-AB.ecc),T=TAU*Math.sqrt(a*a*a/m_),p=get(AB.par);
  Q('.per').textContent='Orbit around '+bodyName(p)+': period '+fmtT(T)+(AB.ecc>0?' · farthest '+fmtKm(a*(1+AB.ecc)):'');
  const av=1/(2/AB.dist-AB.vel*AB.vel/m_);Q('.vin').textContent='circular '+fmtSig(Math.sqrt(m_/AB.dist),3)+' km/s · escape '+fmtSig(Math.sqrt(2*m_/AB.dist),3)+' km/s · '+(av>0?'this speed: period '+fmtT(TAU*Math.sqrt(av*av*av/m_)):'this speed escapes');
- Q('[data-a=go]').disabled=!(AB.dist>0&&p)}
+ Q('[data-a=go]').disabled=!(AB.dist>0&&p);
+ try{if(AB.mode241&&!BAR241.hidden){const sp=BAR241.querySelector('span');sp.textContent=AB.mode241==='pos'?'Tap or drag to place it · '+fmtKm(AB.dist)+' from '+bodyName(p):'Drag from the body to aim it · '+fmtSig(AB.vel,3)+' km/s (longer = faster)'}}catch(e){}}
 function setType(t){AB.type=t;AB.autoPhi=true;AB.par=defPar(t);AB.retro=0;AB.lock=t==='moon'?1:0;AB.ecc=0;AB.inc=0;AB.file=null;
  Q('.nm').value=nextName(t);setPreset(PRE[t][0].k);AB.dist=defDist();AB.phi=defPhi();buildPar();applyOrbit();syncSliders();frameParent()}
 function frameParent(){const p=get(AB.par),F=focusB();if(!p)return;try{
@@ -12825,12 +12836,12 @@ function openAdd(type){
  if(AB.on){return}try{if(FALL.on||CIN.playing)return}catch(e){}
  try{$('pn').classList.remove('on')}catch(e){}closeFind();try{if(window.UI229){UI229.setOpen(false)}}catch(e){}
  if(document.body.classList.contains('uioff229')&&window.UI229)UI229.setUi(true);
- AB.on=true;AB.aim=null;AB.mode241=null;AB.ar=S.ar;window.__arHold230=S.ar;S.ar=0;   /* v230: the app's save writes the held value, so Auto rotate is never saved as off */
+ AB.on=true;AB.aim=null;AB.mode241=null;AB.edit=null;AB.yoff=0;AB.ar=S.ar;window.__arHold230=S.ar;S.ar=0;   /* v230: the app's save writes the held value, so Auto rotate is never saved as off */
  AB.follow=true;AB.autoPhi=true;AB.vel=1;AB.dist=AU;AB.phi=0;AB.ecc=0;AB.inc=0;AB.mass=MEARTH;AB.rad=6371;AB.temp=TSUN;AB.par=focusB().id;AB.type='planet';AB.file=null;AB.blob=null;panel.hidden=false;panel.classList.remove('min');document.body.classList.add('addb230');
  ghost=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92,depthWrite:false}));ghost.frustumCulled=false;ghost.renderOrder=21;sc.add(ghost);
  gline=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x7fc0ff,transparent:true,opacity:.85,depthWrite:false}));gline.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(257*3),3));gline.frustumCulled=false;gline.renderOrder=21;sc.add(gline);
  setType(TYPES.includes(type)?type:'planet');const tok=++gTok;requestAnimationFrame(()=>ghostTick(tok))}   // v230: one placement loop per opening
-function closeAdd(launched){if(!AB.on)return;AB.on=false;try{adjEnd241()}catch(e){}try{if(arrow241){sc.remove(arrow241);arrow241.dispose&&arrow241.dispose();arrow241=null}}catch(e){}panel.hidden=true;document.body.classList.remove('addb230');if(AB.ar!==undefined)S.ar=AB.ar;window.__arHold230=null;
+function closeAdd(launched){if(!AB.on)return;AB.on=false;if(AB.edit){AB.edit=null;panel.classList.remove('alt244');Q('.hd b').textContent='Add body';Q('[data-a=go]').textContent='🚀 Launch';panel.setAttribute('aria-label','Add body');if(gtex===null&&ghost)ghost.material.map=null}try{adjEnd241()}catch(e){}try{if(arrow241){sc.remove(arrow241);arrow241.dispose&&arrow241.dispose();arrow241=null}}catch(e){}panel.hidden=true;document.body.classList.remove('addb230');if(AB.ar!==undefined)S.ar=AB.ar;window.__arHold230=null;
  try{sc.remove(ghost);ghost.geometry.dispose();ghost.material.dispose();sc.remove(gline);gline.geometry.dispose();gline.material.dispose()}catch(e){}ghost=gline=null;if(gtex){gtex.dispose();gtex=null}
  if(!launched&&AB.flew){try{mnBack()}catch(e){}}AB.drag=null}
 // ghost + predicted orbit, drawn in world space (pulled inside the far plane along the line of sight, so they keep their screen position)
@@ -12864,7 +12875,7 @@ function autoPhi(p,camP,lim){const W=innerWidth,H=innerHeight,pr=panel.getBoundi
 let arrow241=null;const ADJ241=document.createElement('div');ADJ241.className='adj241';ADJ241.innerHTML='<button type="button" data-x="pos">✥ Adjust position</button><button type="button" data-x="dir">➚ Adjust direction</button>';
 const BAR241=document.createElement('div');BAR241.className='bar241';BAR241.hidden=true;BAR241.innerHTML='<span></span><button type="button" data-x="done">Done</button>';
 {const ft=panel.querySelector('.ft');panel.insertBefore(ADJ241,ft);panel.insertBefore(BAR241,ft)}
-function adjStart241(m){AB.mode241=m;panel.classList.add('adjm241');BAR241.hidden=false;BAR241.querySelector('span').textContent=m==='pos'?'Tap or drag anywhere to place the body':'Drag from the body to aim it · longer = faster'}
+function adjStart241(m){AB.mode241=m;panel.classList.add('adjm241');BAR241.hidden=false;BAR241.querySelector('span').textContent=m==='pos'?'Tap or drag anywhere to place the body':'Drag from the body to aim it · longer = faster';try{info()}catch(e){}}
 function adjEnd241(){AB.mode241=null;AB.aimDrag=null;panel.classList.remove('adjm241');BAR241.hidden=true;try{info()}catch(e){}}
 ADJ241.addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b||!AB.on)return;e.stopPropagation();adjStart241(b.dataset.x)});
 BAR241.addEventListener('click',e=>{const b=e.target.closest('button[data-x=done]');if(!b)return;e.stopPropagation();adjEnd241()});
@@ -12942,7 +12953,7 @@ async function makeProxy(b,blob){
  b.mn=m.id;await mnAdd(m);
  if(b.type!=='star'){const bl=blob instanceof Blob?blob:await proxyBlob(b);if(bl&&MN.items.includes(m)){try{const t=await mnTex(bl);if(MN.items.includes(m)&&!m.tex){m.tex=t;m.mat.uniforms.map.value=t;m.mat.uniforms.hasMap.value=1}else t.dispose()}catch(e){}}}
  return m}
-async function launch(){if(!AB.on)return;const p=get(AB.par);if(!p)return;const go=Q('[data-a=go]');go.disabled=true;
+async function launch(){if(!AB.on)return;const p=get(AB.par);if(!p)return;if(AB.edit){applyAlter(p);return}const go=Q('[data-a=go]');go.disabled=true;
  try{if(AB.autoPhi){for(let k=0;k<36;k++){const o=offs();if(!crowded([p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]],p))break;AB.phi+=TAU/36}if(AB.follow)setVel(orbitV())}   // v230: not on top of another body
   const t=AB.type,pre=PRE[t].find(x=>x.k===AB.pre)||PRE[t][0],o=offs(),vd=vdir(),nm=(Q('.nm').value||'').replace(/\s+/g,' ').trim().slice(0,24)||nextName(t);
   const b={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:t,name:nm,preset:AB.pre,mass:AB.mass,radius:AB.rad,temp:t==='star'?AB.temp:undefined,lum:t==='star'?lumOf(AB.rad,AB.temp):undefined,
@@ -12951,6 +12962,28 @@ async function launch(){if(!AB.on)return;const p=get(AB.par);if(!p)return;const 
   try{await makeProxy(b,blob)}catch(e){SYS.bodies=SYS.bodies.filter(x=>x!==b);b.alive=false;note((e&&e.message)||'Could not add the body.');go.disabled=false;return}
   SYS.dirty=1;saveNow();closeAdd(true);pickRef(false);note('🚀 '+nm+' launched around '+bodyName(p)+'.',3000)}
  catch(e){err('launch',e);go.disabled=false}}
+
+// ---------- v244: "Alter" an existing body with the same panel (mass, radius, speed, Orbit helper, Adjust position / direction), then Apply
+function canAlter(id){const b=get(id);return!!(b&&b.alive&&b.id!=='home'&&!b.main)}
+function openAlter(id){const b=get(id);if(!canAlter(id))return false;if(AB.on)closeAdd(false);try{if(FALL.on||CIN.playing)return false}catch(e){}
+ try{if(MN.cam)mnEnd(true)}catch(e){}
+ openAdd(b.type);if(!AB.on)return false;AB.edit=b.id;
+ let p=null;try{p=olParent(b)}catch(e){}if(!p||p===b)p=get(b.parent);if(!p||p===b||!p.alive)p=stars().find(x=>x!==b)||focusB();AB.par=p.id;buildPar();
+ AB.mass=b.mass;AB.rad=b.radius;AB.temp=b.temp||TSUN;AB.pre=b.preset||AB.pre;AB.lock=b.tidal?1:0;
+ const r=sub3(b.pos,p.pos),v=sub3(b.vel,p.vel),vv=len3(v);AB.dist=Math.hypot(r[0],r[2])||len3(r)||AB.dist;AB.phi=Math.atan2(-r[2],r[0]);AB.yoff=r[1];
+ AB.vel=clampN(vv,VEL[0],VEL[1]);AB.aim=vv>0?v.map(x=>x/vv):null;AB.follow=false;AB.autoPhi=false;AB.retro=(r[2]*v[0]-r[0]*v[2])<0?1:0;
+ try{const m=b.id==='sun'?null:MN.items.find(x=>x.id===b.mn);if(ghost){if(gtex){gtex.dispose();gtex=null}if(m&&m.tex){ghost.material.map=m.tex;ghost.material.color.set(0xffffff)}else if(b.type==='star'){ghost.material.map=null;ghost.material.color.setRGB(...kRGB(AB.temp))}ghost.material.needsUpdate=true}}catch(e){}
+ Q('.nm').value=bodyName(b);const tn=TNAME[b.type]||'Body';Q('.hd b').textContent='Alter '+bodyName(b);Q('[data-a=go]').textContent='✔ Apply';panel.setAttribute('aria-label','Alter '+tn.toLowerCase());panel.classList.add('alt244');
+ syncSliders();frameParent();return true}
+function applyAlter(p){const b=get(AB.edit);if(!b||!b.alive){closeAdd(false);return}
+ try{const o=offs(),vd=vdir();b.mass=AB.mass;b.radius=AB.rad;if(b.type==='star'){b.temp=AB.temp;b.lum=lumOf(AB.rad,AB.temp)}else b.tidal=AB.lock;
+  b.pos=[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]];b.vel=[p.vel[0]+vd[0]*AB.vel,p.vel[1]+vd[1]*AB.vel,p.vel[2]+vd[2]*AB.vel];b.parent=p.id;
+  const nm=(Q('.nm').value||'').replace(/\s+/g,' ').trim().slice(0,24);if(nm)b.name=nm;
+  const m=b.mn&&MN.items.find(x=>x.id===b.mn);if(m&&m.name!==bodyName(b)){m.name=bodyName(b);try{mnPersist()}catch(e){}}
+  if(b.id==='sun'){try{syncSun()}catch(e){}}
+  const k='x_'+b.id;if(XB[k]){XB[k]=xbEntry(b);xbSave()}   // the body's own globe gets its new size next time it is opened
+  SYS.dirty=1;saveNow();const n=bodyName(b);closeAdd(true);pickRef(false);note('✔ '+n+' altered.',2500)}
+ catch(e){err('alter',e)}}
 
 // ---------- "+ Add body" pill (the old round add-planet button, restyled; its old mode stays in the code for saved gravity planets)
 {const b=$('addPlanetBtn');if(b){b.classList.add('b230');b.textContent='+ Add body';b.setAttribute('aria-label','Add a star, planet, moon or asteroid');b.dataset.name='add body';b.onclick=()=>openAdd()}}
@@ -13144,7 +13177,7 @@ function custom(f){if(!f)return false;if(f.k==='sun'){openStar('sun');return tru
  const _mnUi=mnUi;mnUi=function(){const all=MN.items;if(!all.some(m=>m.nb))return _mnUi.apply(this,arguments);const f=all.filter(m=>!m.nb);if(all.some(m=>m.id===MN.sel&&m.nb))MN.sel=f[0]?f[0].id:null;MN.items=f;try{return _mnUi.apply(this,arguments)}finally{MN.items=all}}}
 
 // ---------- public registry API
-window.SOL2={version:230,
+window.SOL2={version:230,openAlter,canAlter,
  list:()=>SYS.bodies.filter(b=>b.alive),get,isStarItem:m=>!!(m&&m.nb&&isStar(get(m.nb))),isStar:m=>!!(m&&m.nb&&isStar(get(m.nb))),
  bodyOf:m=>m&&m.isSun?get('sun'):(m&&m.nb?get(m.nb):null),proxyOf:id=>{const b=get(id);if(!b)return null;if(b.id==='sun')return SB;return b.mn?MN.items.find(x=>x.id===b.mn)||null:null},
  name:id=>bodyName(get(id)),
@@ -13297,5 +13330,52 @@ setInterval(upd,300);upd();
   const tip=sys?'Saves every body in your system (stars, planets, moons) with their own settings and textures':'';if(dl.title!==tip)dl.title=tip}
  setInterval(upd,2000);setTimeout(upd,1500);
 }catch(e){console.warn('saved system v242',e)}})();
+</script>
+<style id="phone-v244">
+/* v244: Alter mode hides the Surface toggle (textures are changed in Customize) */
+#ab230.alt244 .bd>button.tg240:first-of-type,#ab230.alt244 .bd>button.tg240:first-of-type+.cl240{display:none!important}
+/* v244: the blue "Add body" button with the globe icon */
+#addPlanetBtn.b230{display:inline-flex!important;align-items:center;gap:7px;height:38px!important;padding:0 15px 0 11px!important;border-radius:19px!important;background:linear-gradient(180deg,#2f7bf0,#1f5fd0)!important;border:1px solid rgba(170,210,255,.7)!important;color:#fff!important;font:700 13.5px system-ui,sans-serif!important;box-shadow:0 4px 16px rgba(20,80,200,.45)!important}
+#addPlanetBtn.b230:active{filter:brightness(1.15)}
+.gl244{width:20px;height:20px;flex:none;display:block}
+#find230 [data-a="add"]{display:inline-flex;align-items:center;gap:5px}#find230 [data-a="add"] .gl244{width:15px;height:15px}
+/* v244: easier on a phone - bigger, better spaced touch targets */
+#ab230 .adj241{gap:10px!important;padding:10px 8px 2px!important}
+#ab230 .adj241 button{min-height:40px;font-size:13px!important}
+#ab230 .ft{gap:10px!important;padding:10px 8px 8px!important}
+#ab230 .ft button{min-height:40px;font-size:13px!important}
+#ab230 .tg240{min-height:36px;font-size:12.5px!important;margin:8px 0!important}
+#ab230 input[type=range]{height:28px;touch-action:none}
+#ab230 .bar241 button{min-height:38px;padding:0 16px}
+#chip229 button{height:38px!important;min-width:80px!important;font-size:14px!important}
+#chip229.on{gap:8px!important}
+#card229 .acts{gap:8px!important;flex-wrap:wrap}
+#card229 .acts .b{min-height:36px}
+/* v244: messages while adding / altering a body show at the bottom, not over the panel */
+body.addb230 #toast{top:auto!important;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 64px)!important}
+</style>
+<script id="phone-v244">
+/* v244: globe icon on the Add body buttons */
+(function(){try{const svg='<svg class="gl244" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.6" ry="10"/><path d="M12 2v20M2.6 8.5h18.8M2.6 15.5h18.8"/></svg>';
+ const b=document.getElementById('addPlanetBtn');if(b&&b.classList.contains('b230')){b.innerHTML=svg+'<span>Add body</span>'}
+ const f=document.querySelector('#find230 [data-a="add"]');if(f)f.innerHTML=svg+'<span>Add body</span>';
+}catch(e){console.warn('add body icon v244',e)}})();
+</script>
+<script id="cloud-height-v244">
+(function(){try{const el=document.getElementById('chkm'),out=document.getElementById('chkmV');if(!el)return;
+ const show=()=>{const k=+S.chkm||0;out.textContent=k>0?(k<10?k.toFixed(1):Math.round(k))+' km':'auto ('+(B[S.body][2]*.13*CL_FR[2]).toFixed(1)+' km)'};
+ let quiet=0;const sync=()=>{el.value=+S.chkm||0;show();quiet=1;try{el.dispatchEvent(new Event('input',{bubbles:true}))}finally{quiet=0}/* the slider's number box follows */};
+ el.addEventListener('input',()=>{if(quiet)return;S.chkm=+el.value||0;show();try{refreshCloudChips()}catch(e){}try{sv()}catch(e){}});setTimeout(sync,0);
+ document.addEventListener('change',e=>{if(e.target&&e.target.id==='body')setTimeout(sync,50)});
+ /* a coloured cloud map (Venus' yellow deck) tints the clouds with its own colour, unless a cloud colour was already picked */
+ for(let n=1;n<=5;n++){const inp=document.getElementById('cl'+n+'file');if(!inp)continue;
+  inp.addEventListener('change',async()=>{try{const f=inp.files&&inp.files[0];if(!f||!/^image\//.test(f.type))return;if(String(S.ccolor||'#ffffff').toLowerCase()!=='#ffffff')return;
+   const bm=await createImageBitmap(f,{resizeWidth:64,resizeHeight:32});const c=document.createElement('canvas');c.width=64;c.height=32;const g=c.getContext('2d');g.drawImage(bm,0,0);bm.close&&bm.close();
+   const d=g.getImageData(0,0,64,32).data;let r=0,gg=0,b=0,w=0;for(let i=0;i<d.length;i+=4){const a=d[i+3]/255,l=(d[i]+d[i+1]+d[i+2])/765*a;r+=d[i]*l;gg+=d[i+1]*l;b+=d[i+2]*l;w+=l}if(!(w>0))return;
+   r/=w;gg/=w;b/=w;const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b);if(!(mx>0)||(mx-mn)/mx<.18)return;   // grey / white clouds keep white
+   const k=255/mx,hex='#'+[r,gg,b].map(v=>Math.round(Math.min(255,v*k)).toString(16).padStart(2,'0')).join('');
+   const hx=document.getElementById('cpkhex');if(hx){hx.value=hex;hx.dispatchEvent(new Event('change',{bubbles:true}))}else{S.ccolor=hex;try{sv()}catch(e){}}
+   try{toast('☁ Cloud colour set from your image ('+hex+'). Change it under Cloud color.',3500)}catch(e){}}catch(e){console.warn('cloud tint v244',e)}})}
+}catch(e){console.warn('cloud height v244',e)}})();
 </script>
 </body></html>
