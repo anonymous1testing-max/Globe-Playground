@@ -13185,4 +13185,14 @@ setInterval(upd,300);upd();
 .p230 .row{margin:12px 0!important}
 .p230 .seg{margin:8px 0 12px}
 </style>
+<style id="addbody-center-v239">
+/* v239: Add body panel in the middle of the screen, a bit smaller, tall and narrow; each slider's label and value sit above it */
+#ab230{left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%);width:min(296px,84vw)!important;max-height:min(72vh,620px)!important;font-size:12.5px}
+#ab230 .sl{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto;row-gap:2px!important;column-gap:8px}
+#ab230 .sl>span{grid-column:1;grid-row:1}
+#ab230 .sl>output{grid-column:2;grid-row:1}
+#ab230 .sl>input{grid-column:1 / span 2;grid-row:2}
+#ab230 .row{grid-template-columns:60px minmax(0,1fr)!important}
+#ab230 .seg button{padding-left:4px;padding-right:4px}
+</style>
 </body></html>
