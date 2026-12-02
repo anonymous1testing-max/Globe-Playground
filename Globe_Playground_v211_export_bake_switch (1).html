@@ -4753,7 +4753,7 @@ function mnGo(m){
  if(!MN.cam)MN.saved=Object.assign({},here,{pos:mnPosOf(here.lat,here.lon,here.alt),fwd:mnFwdOf(here.lat,here.lon,here.hd,here.pt)});
  const dK=mnDistKm(m);
  MN.cam={id:m.id,mode:'go',k:0,dur:.2,p0:mnPosOf(here.lat,here.lon,here.alt),f0:mnFwdOf(here.lat,here.lon,here.hd,here.pt),yaw:MN.cam?MN.cam.yaw:.9,pitch:.28,d:Math.min(3e9,Math.max((MN.cam&&MN.cam.mode!=='back'&&MN.cam.d)?MN.cam.d:st.alt+B[S.body][0],m.rad*1.6+.05))/* v238: flying to a body keeps the current zoom distance (Find, menu, Follow) */};
- MN.look=null;tgt=0;$('moonStat').textContent='At '+m.name+' · drag to orbit it, pinch to zoom, ↩ to return.'}
+ try{/* v242: keep the direction you were looking from, so following a new body does not swing the camera */const f=new V(0,0,-1).applyQuaternion(cam.quaternion).applyQuaternion(P.quaternion.clone().invert()).negate().normalize(),pf=mnOrbit(m).pf,az0=Math.atan2(-pf.z,-pf.x);MN.cam.pitch=clamp(Math.asin(clamp(f.y,-1,1)),-1.45,1.45);MN.cam.yaw=Math.atan2(f.z,f.x)-az0}catch(e){}MN.look=null;tgt=0;$('moonStat').textContent='At '+m.name+' · drag to orbit it, pinch to zoom, ↩ to return.'}
 function mnBack(){
  const c=MN.cam;if(!c||c.mode==='back')return;if(!MN.saved){mnEnd(false);return}
  const here=mnHere();MN.cam={id:c.id,mode:'back',k:0,dur:.5,p0:mnPosOf(here.lat,here.lon,here.alt),f0:mnFwdOf(here.lat,here.lon,here.hd,here.pt),pfM:c.pfM}}
@@ -12452,7 +12452,7 @@ const hexOf=c=>'#'+c.map(x=>Math.round(clampN(x,0,1)*255).toString(16).padStart(
 const SYS={sys:null,bk:null,bodies:[],focusId:'home',refId:'sun',seq:{star:0,planet:1,moon:0,asteroid:0},dirty:0,lag:0,t:0,cal:0};   // v230: cal = the card's calendar (days, moves with the time speed)
 // v230 item D: globe keys of added bodies that have been the full globe: {'x_<id>':{sys,id,b:[R,rayleigh,atmH,mode,colour],g,me,gm}}
 const XB=(()=>{try{const o=JSON.parse(localStorage.getItem('ls3d_sol2x')||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}catch(e){return{}}})();
-const xbSave=()=>{try{localStorage.setItem('ls3d_sol2x',JSON.stringify(XB))}catch(e){}};
+const xbSave=()=>{if(window.__imp)return;try{localStorage.setItem('ls3d_sol2x',JSON.stringify(XB))}catch(e){}};
 const sysOf=k=>(XB[k]&&typeof XB[k].sys==='string'&&XB[k].sys)||k;
 const bkey=b=>!b?null:b.id==='home'?SYS.sys:'x_'+b.id;
 const DEFN={earth:'Earth',mars:'Mars',moon:'Moon',mercury:'Mercury',venus:'Venus',pluto:'Pluto',eris:'Eris'};
@@ -12493,7 +12493,7 @@ function load(){
  SYS.cal=isFinite(+o.cal)?+o.cal:(+S.doy||0)}
 // v230: a body's settings snapshot is serialised once (cached by object), so the regular save only re-writes positions and velocities
 const SJ=new WeakMap();const sjOf=o=>{let j=SJ.get(o);if(j==null){j=JSON.stringify(o);SJ.set(o,j)}return j};
-function saveNow(){if(!SYS.sys)return;try{localStorage.setItem('ls3d_sol2_'+SYS.sys,'{"v":1,"focusId":'+JSON.stringify(SYS.focusId)+',"refId":'+JSON.stringify(SYS.refId)+',"seq":'+JSON.stringify(SYS.seq)+',"cal":'+(isFinite(SYS.cal)?SYS.cal:0)+',"bodies":['+
+function saveNow(){if(!SYS.sys||window.__imp)return;/* v242: never write the system back while a reset / restore / globe switch is reloading the page */try{localStorage.setItem('ls3d_sol2_'+SYS.sys,'{"v":1,"focusId":'+JSON.stringify(SYS.focusId)+',"refId":'+JSON.stringify(SYS.refId)+',"seq":'+JSON.stringify(SYS.seq)+',"cal":'+(isFinite(SYS.cal)?SYS.cal:0)+',"bodies":['+
  SYS.bodies.filter(b=>b.alive).map(b=>{const o={};for(const k of['id','type','name','preset','mass','radius','temp','lum','pos','vel','parent','tidal','mn','col','main','spinH','atm','atmCol','cam','tilt','lumK','glow','upl'])if(b[k]!==undefined)o[k]=b[k];
   const j=JSON.stringify(o);return b.settings&&typeof b.settings==='object'?j.slice(0,-1)+',"settings":'+sjOf(b.settings)+'}':j}).join(',')+']}')}catch(e){}SYS.dirty=0}
 setInterval(()=>{if(SYS.dirty)saveNow()},5000);
@@ -13269,4 +13269,13 @@ setInterval(upd,300);upd();
 #ab230.adjm241 .bd,#ab230.adjm241 .ft,#ab230.adjm241 .adj241{display:none!important}
 #ab230.min .adj241{display:none!important}
 </style>
+<script id="saved-system-v242">
+/* v242: with added stars/planets/moons the saved file holds the whole system (every body, its settings and its textures), so the buttons say so */
+(function(){try{const dl=document.getElementById('globeDl'),up=document.getElementById('globeUp');if(!dl||!up)return;const hd=(()=>{const st=[...document.querySelectorAll('strong')].find(x=>x.textContent.trim()==='Your saved globe');return st})();
+ function upd(){let n=0;try{n=SOL2.list().filter(b=>b.id!=='home'&&b.id!=='sun').length}catch(e){}const sys=n>0,w=sys?'system':'globe';
+  const t1='Download your saved '+w,t2='Import saved '+w,t3='Your saved '+w;if(dl.textContent!==t1)dl.textContent=t1;if(up.textContent!==t2)up.textContent=t2;if(hd&&hd.textContent!==t3)hd.textContent=t3;
+  const tip=sys?'Saves every body in your system (stars, planets, moons) with their own settings and textures':'';if(dl.title!==tip)dl.title=tip}
+ setInterval(upd,2000);setTimeout(upd,1500);
+}catch(e){console.warn('saved system v242',e)}})();
+</script>
 </body></html>
