@@ -12770,10 +12770,10 @@ function defPhi(){const p=get(AB.par),F=focusB();xf();
  const d=sub3(F.pos,p.pos);return Math.atan2(-d[2],d[0])+.9}
 // geometry of the placement: position on the parent's reference plane at angle phi, velocity along the orbit (tilted by the inclination)
 function offs(){return[AB.dist*Math.cos(AB.phi),0,-AB.dist*Math.sin(AB.phi)]}
-function vdir(){const t=[-Math.sin(AB.phi),0,-Math.cos(AB.phi)],ci=Math.cos(AB.inc),si=Math.sin(AB.inc),s=AB.retro?-1:1;return[s*ci*t[0],si,s*ci*t[2]]}
+function vdir(){if(AB.aim)return AB.aim.slice();/* v241: Adjust direction */const t=[-Math.sin(AB.phi),0,-Math.cos(AB.phi)],ci=Math.cos(AB.inc),si=Math.sin(AB.inc),s=AB.retro?-1:1;return[s*ci*t[0],si,s*ci*t[2]]}
 function orbitV(){return Math.sqrt(mu()*(1+AB.ecc)/AB.dist)}
 function setVel(v){AB.vel=clampN(v,VEL[0],VEL[1]);Q('[data-k=v]').value=ul(AB.vel,VEL[0],VEL[1])}
-function applyOrbit(){setVel(orbitV());AB.follow=true}
+function applyOrbit(){AB.aim=null;setVel(orbitV());AB.follow=true}
 function setPreset(k,keepMass){const p=PRE[AB.type].find(x=>x.k===k)||PRE[AB.type][0];AB.pre=p.k;AB.file=null;
  if(!keepMass){AB.mass=AB.type==='star'?p.m*MSUN:p.m*MEARTH;AB.rad=p.r;AB.temp=p.t||TSUN}
  if(AB.type!=='star'){if(gtex){gtex.dispose();gtex=null}gtex=new THREE.CanvasTexture(texCanvas(AB.pre));if(ghost){ghost.material.map=gtex;ghost.material.color.set(0xffffff);ghost.material.needsUpdate=true}}
@@ -12805,12 +12805,12 @@ function openAdd(type){
  if(AB.on){return}try{if(FALL.on||CIN.playing)return}catch(e){}
  try{$('pn').classList.remove('on')}catch(e){}closeFind();try{if(window.UI229){UI229.setOpen(false)}}catch(e){}
  if(document.body.classList.contains('uioff229')&&window.UI229)UI229.setUi(true);
- AB.on=true;AB.ar=S.ar;window.__arHold230=S.ar;S.ar=0;   /* v230: the app's save writes the held value, so Auto rotate is never saved as off */
+ AB.on=true;AB.aim=null;AB.mode241=null;AB.ar=S.ar;window.__arHold230=S.ar;S.ar=0;   /* v230: the app's save writes the held value, so Auto rotate is never saved as off */
  AB.follow=true;AB.autoPhi=true;AB.vel=1;AB.dist=AU;AB.phi=0;AB.ecc=0;AB.inc=0;AB.mass=MEARTH;AB.rad=6371;AB.temp=TSUN;AB.par=focusB().id;AB.type='planet';AB.file=null;AB.blob=null;panel.hidden=false;panel.classList.remove('min');document.body.classList.add('addb230');
  ghost=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92,depthWrite:false}));ghost.frustumCulled=false;ghost.renderOrder=21;sc.add(ghost);
  gline=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x7fc0ff,transparent:true,opacity:.85,depthWrite:false}));gline.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(257*3),3));gline.frustumCulled=false;gline.renderOrder=21;sc.add(gline);
  setType(TYPES.includes(type)?type:'planet');const tok=++gTok;requestAnimationFrame(()=>ghostTick(tok))}   // v230: one placement loop per opening
-function closeAdd(launched){if(!AB.on)return;AB.on=false;panel.hidden=true;document.body.classList.remove('addb230');if(AB.ar!==undefined)S.ar=AB.ar;window.__arHold230=null;
+function closeAdd(launched){if(!AB.on)return;AB.on=false;try{adjEnd241()}catch(e){}try{if(arrow241){sc.remove(arrow241);arrow241.dispose&&arrow241.dispose();arrow241=null}}catch(e){}panel.hidden=true;document.body.classList.remove('addb230');if(AB.ar!==undefined)S.ar=AB.ar;window.__arHold230=null;
  try{sc.remove(ghost);ghost.geometry.dispose();ghost.material.dispose();sc.remove(gline);gline.geometry.dispose();gline.material.dispose()}catch(e){}ghost=gline=null;if(gtex){gtex.dispose();gtex=null}
  if(!launched&&AB.flew){try{mnBack()}catch(e){}}AB.drag=null}
 // ghost + predicted orbit, drawn in world space (pulled inside the far plane along the line of sight, so they keep their screen position)
@@ -12839,6 +12839,37 @@ function autoPhi(p,camP,lim){const W=innerWidth,H=innerHeight,pr=panel.getBoundi
   const x=(q.x*.5+.5)*W,y=(-q.y*.5+.5)*H,d=Math.hypot(x-tx,y-ty);if(d<bcd){bcd=d;bc=f}if(crowded(pos,p))continue;if(d<bd){bd=d;best=f}}
  if(best==null)best=bc;
  if(best!=null&&Math.abs(best-AB.phi)>1e-9){AB.phi=best;if(AB.follow)setVel(orbitV());info()}}
+
+// v241: "Adjust position" (tap or drag anywhere to place the body) and "Adjust direction" (drag an arrow to aim it; the arrow's length sets the speed)
+let arrow241=null;const ADJ241=document.createElement('div');ADJ241.className='adj241';ADJ241.innerHTML='<button type="button" data-x="pos">✥ Adjust position</button><button type="button" data-x="dir">➚ Adjust direction</button>';
+const BAR241=document.createElement('div');BAR241.className='bar241';BAR241.hidden=true;BAR241.innerHTML='<span></span><button type="button" data-x="done">Done</button>';
+{const ft=panel.querySelector('.ft');panel.insertBefore(ADJ241,ft);panel.insertBefore(BAR241,ft)}
+function adjStart241(m){AB.mode241=m;panel.classList.add('adjm241');BAR241.hidden=false;BAR241.querySelector('span').textContent=m==='pos'?'Tap or drag anywhere to place the body':'Drag from the body to aim it · longer = faster'}
+function adjEnd241(){AB.mode241=null;AB.aimDrag=null;panel.classList.remove('adjm241');BAR241.hidden=true;try{info()}catch(e){}}
+ADJ241.addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b||!AB.on)return;e.stopPropagation();adjStart241(b.dataset.x)});
+BAR241.addEventListener('click',e=>{const b=e.target.closest('button[data-x=done]');if(!b)return;e.stopPropagation();adjEnd241()});
+const forget241=id=>{try{const ev=new PointerEvent('pointercancel',{pointerId:id,bubbles:false});ev.__p230=1;window.dispatchEvent(ev)}catch(er){}};
+function aimAt241(x,y){const g=ghostScreen();if(!g||!ghost)return;const ad=AB.aimDrag;const L=Math.hypot(x-g.x,y-g.y);if(L<14)return;
+ xf();const a=Math.min(st.alt,3e9),camP=new V3(0,a,0),ray=mnRay(x,y),gp=ghost.position.clone();let n=toPf([0,1,0],new V3()).applyQuaternion(P.quaternion).normalize(),den=ray.direction.dot(n);
+ if(Math.abs(den)<.15){n=new V3(0,0,-1).applyQuaternion(cam.quaternion);den=ray.direction.dot(n)}
+ const t=gp.clone().sub(camP).dot(n)/den;if(!(t>0))return;const hit=camP.clone().addScaledVector(ray.direction,t),v=hit.sub(gp);if(v.lengthSq()<1e-12)return;
+ v.applyQuaternion(P.quaternion.clone().invert());const d=fromPf(v.normalize()),ln=Math.hypot(d[0],d[1],d[2])||1;AB.aim=[d[0]/ln,d[1]/ln,d[2]/ln];AB.follow=false;
+ if(ad&&ad.L0>0)setVel(clampN(ad.v0*L/ad.L0,VEL[0],VEL[1]));try{info()}catch(e){}}
+addEventListener('pointerdown',e=>{if(!AB.on||e.target!==cvs||!AB.mode241)return;
+ if(AB.mode241==='pos'){if(AB.drag)return;AB.autoPhi=false;AB.drag={id:e.pointerId,x:e.clientX,y:e.clientY,phi:AB.phi,dist:AB.dist};forget241(e.pointerId);e.stopImmediatePropagation();
+  try{window.dispatchEvent(new PointerEvent('pointermove',{pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,bubbles:true}))}catch(er){}return}/* applied at once, so a quick tap places the body */
+ if(AB.mode241==='dir'){const g=ghostScreen();AB.aimDrag={id:e.pointerId,v0:AB.vel,L0:g?Math.max(60,Math.hypot(e.clientX-g.x,e.clientY-g.y)):90};forget241(e.pointerId);e.stopImmediatePropagation();e.preventDefault();aimAt241(e.clientX,e.clientY)}},true);
+addEventListener('pointermove',e=>{const ad=AB.aimDrag;if(!AB.on||!ad||e.pointerId!==ad.id)return;e.stopImmediatePropagation();e.preventDefault();aimAt241(e.clientX,e.clientY)},true);
+const aimUp241=e=>{const ad=AB.aimDrag;if(ad&&e.pointerId===ad.id&&!e.__p230)AB.aimDrag=null};addEventListener('pointerup',aimUp241,true);addEventListener('pointercancel',aimUp241,true);
+// the aim arrow: shows where the body will go, always while placing
+(function arrowLoop(){requestAnimationFrame(arrowLoop);try{if(!AB.on||!ghost){if(arrow241)arrow241.visible=false;return}
+ if(!arrow241){const mt=new THREE.MeshBasicMaterial({color:0x7fd8ff,depthTest:false,transparent:true,opacity:.95}),sh=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,10),mt),hd=new THREE.Mesh(new THREE.ConeGeometry(1,1,14),mt);sh.renderOrder=hd.renderOrder=22;
+  arrow241=new THREE.Group();arrow241.add(sh,hd);arrow241.userData={sh,hd,mt};arrow241.frustumCulled=false;sh.frustumCulled=hd.frustumCulled=false;
+  arrow241.setDirection=function(w){this.quaternion.setFromUnitVectors(new V3(0,1,0),w)};
+  arrow241.setLength=function(len,hl,hw){const u=this.userData,sw=hw*.32;u.sh.scale.set(sw,len-hl,sw);u.sh.position.set(0,(len-hl)/2,0);u.hd.scale.set(hw,hl,hw);u.hd.position.set(0,len-hl/2,0)};
+  arrow241.setColor=function(c){this.userData.mt.color.set(c)};arrow241.dispose=function(){const u=this.userData;u.sh.geometry.dispose();u.hd.geometry.dispose();u.mt.dispose()};sc.add(arrow241)}
+ xf();const vd=vdir(),w=toPf(vd,new V3()).applyQuaternion(P.quaternion).normalize(),dc=ghost.position.distanceTo(cam.position),k=clampN(AB.vel/Math.max(orbitV(),1e-6),.35,2.5),len=dc*.11*k,base=Math.max(ghost.scale.x*1.05,0);
+ arrow241.position.copy(ghost.position).addScaledVector(w,base);arrow241.setDirection(w);arrow241.setLength(len,len*.28,len*.16);arrow241.setColor(AB.mode241==='dir'?0xffd36b:0x7fd8ff);arrow241.visible=true}catch(er){err('aim arrow',er)}})();
 // panel events
 panel.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  const g=b.parentElement&&b.parentElement.dataset.g;
@@ -13226,4 +13257,16 @@ setInterval(upd,300);upd();
  const hint=bd.querySelector('.hint');if(hint)hint.textContent='Drag the body on the screen to place it.';
 }catch(e){console.warn('add body compact v240',e)}})();
 </script>
+<style id="adjust-v241">
+/* v241: Adjust position / Adjust direction buttons above Cancel / Launch, and the small Done bar while adjusting */
+#ab230 .adj241{display:flex;flex-direction:column;gap:6px;padding:6px 8px 0}
+#ab230 .adj241 button{width:100%;padding:7px 8px;border-radius:9px;border:1px solid rgba(150,200,255,.4);background:rgba(36,87,168,.35);color:#e8f3ff;font:600 12px system-ui,sans-serif;cursor:pointer}
+#ab230 .adj241 button:active{background:rgba(60,120,220,.7)}
+#ab230 .bar241{display:flex;align-items:center;gap:8px;padding:8px 10px}
+#ab230 .bar241[hidden]{display:none!important}
+#ab230 .bar241 span{flex:1;font-size:12px;line-height:1.3;color:#cfe6ff}
+#ab230 .bar241 button{padding:7px 14px;border-radius:9px;border:1px solid rgba(150,200,255,.5);background:rgba(60,120,220,.65);color:#fff;font:650 12.5px system-ui,sans-serif;cursor:pointer}
+#ab230.adjm241 .bd,#ab230.adjm241 .ft,#ab230.adjm241 .adj241{display:none!important}
+#ab230.min .adj241{display:none!important}
+</style>
 </body></html>
