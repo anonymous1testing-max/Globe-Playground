@@ -13157,4 +13157,23 @@ function upd(){const t=T();if(!t)return;try{const rg=document.getElementById('rg
 setInterval(upd,250);upd();
 }catch(e){console.warn('time bar v236',e)}})();
 </script>
+<style id="rg-card-v237">
+/* v237: the Red Giant option lives in the Sun's info card, not floating over the screen */
+#rgGo{visibility:hidden!important;pointer-events:none!important}
+#rg237{display:block;width:100%;margin:8px 0 2px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,150,90,.55);background:rgba(120,40,10,.45);color:#ffe2cc;font:650 13.5px system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#rg237:active{background:rgba(170,60,15,.7)}
+#rg237[hidden]{display:none!important}
+</style>
+<script id="rg-card-v237">
+(function(){try{
+const btn=document.createElement('button');btn.type='button';btn.id='rg237';btn.hidden=true;
+btn.addEventListener('click',e=>{e.stopPropagation();const g=document.getElementById('rgGo');if(g)g.click()});
+function upd(){try{const card=document.getElementById('card229'),bd=card&&card.querySelector('.bd');if(!bd)return;
+ if(btn.parentNode!==bd){const cus=bd.querySelector('[data-a="cus"]');bd.insertBefore(btn,cus||null)}
+ const g=document.getElementById('rgGo'),f=window.UI229&&UI229.focus&&UI229.focus();
+ const show=!!(g&&f&&f.k==='sun'&&getComputedStyle(g).display!=='none');
+ if(btn.hidden===show)btn.hidden=!show;{const rb=document.getElementById('rgBar');let tp='';if(rb&&getComputedStyle(rb).display!=='none'){const r=rb.getBoundingClientRect();if(r.height&&r.top<innerHeight*.4)tp=Math.round(r.bottom+8)+'px'}if(card.style.top!==tp)card.style.top=tp}/* the Red Giant bar no longer covers the card */if(show){const t=(g.textContent||'').trim();if(btn.textContent!==t)btn.textContent=t}}catch(e){}}
+setInterval(upd,300);upd();
+}catch(e){console.warn('red giant card v237',e)}})();
+</script>
 </body></html>
