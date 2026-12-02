@@ -4752,7 +4752,7 @@ function mnGo(m){
  if(!m||FALL.on)return;const here=mnHere();
  if(!MN.cam)MN.saved=Object.assign({},here,{pos:mnPosOf(here.lat,here.lon,here.alt),fwd:mnFwdOf(here.lat,here.lon,here.hd,here.pt)});
  const dK=mnDistKm(m);
- MN.cam={id:m.id,mode:'go',k:0,dur:.2,p0:mnPosOf(here.lat,here.lon,here.alt),f0:mnFwdOf(here.lat,here.lon,here.hd,here.pt),yaw:MN.cam?MN.cam.yaw:.9,pitch:.28,d:Math.max(m.rad*3.4,m.rad*1.03+.05)};
+ MN.cam={id:m.id,mode:'go',k:0,dur:.2,p0:mnPosOf(here.lat,here.lon,here.alt),f0:mnFwdOf(here.lat,here.lon,here.hd,here.pt),yaw:MN.cam?MN.cam.yaw:.9,pitch:.28,d:Math.min(3e9,Math.max((MN.cam&&MN.cam.mode!=='back'&&MN.cam.d)?MN.cam.d:st.alt+B[S.body][0],m.rad*1.6+.05))/* v238: flying to a body keeps the current zoom distance (Find, menu, Follow) */};
  MN.look=null;tgt=0;$('moonStat').textContent='At '+m.name+' · drag to orbit it, pinch to zoom, ↩ to return.'}
 function mnBack(){
  const c=MN.cam;if(!c||c.mode==='back')return;if(!MN.saved){mnEnd(false);return}
@@ -12126,8 +12126,8 @@ function hideChip(){chip.classList.remove('on');chipFor=null;clearTimeout(chipT)
 function showChip(f,x,y){/* v235: two buttons next to the body: Follow and Center. They stay (and move with the body) until you tap somewhere that is not a body */chipFor=f;const nm=nameOf(f);
   chip.innerHTML='<button type="button" data-c="fol" aria-label="Follow '+nm.replace(/"/g,'')+'">Follow</button><button type="button" data-c="ctr" aria-label="Center '+nm.replace(/"/g,'')+'">Center</button>';chip.classList.add('on');chipXY=[x,y];placeChip(true)}
 let chipXY=[0,0];function chipKey(f){return!f?null:f.k==='planet'?'planet':f.k==='sun'?'sun':f.m?'m:'+f.m.id:null}
-function placeChip(force){if(!chip.classList.contains('on'))return;const w=chip.offsetWidth||170,h=chip.offsetHeight||40;let x=chipXY[0],y=chipXY[1]+30;
-  const L=pool.get(chipKey(chipFor));if(L&&L.o===1){const rc=L.el.getBoundingClientRect();if(rc.width){x=(rc.left+rc.right)/2;y=rc.bottom+6}}
+function placeChip(force){if(!chip.classList.contains('on'))return;const w=chip.offsetWidth||170,h=chip.offsetHeight||40;let x=innerWidth/2,y=72;
+  /* v238: Follow / Center sit at the top, just under the info card */{const cr=card.getBoundingClientRect();if(cr.height){x=(cr.left+cr.right)/2;y=cr.bottom+8}}
   const X=clampN(x-w/2,8,Math.max(8,innerWidth-w-8)),Y=clampN(y,64,Math.max(64,innerHeight-h-40));chip.style.transform='translate('+Math.round(X)+'px,'+Math.round(Y)+'px)'}
 (function chipLoop(){requestAnimationFrame(chipLoop);try{placeChip()}catch(e){}})();
 function zoomNow(){try{const c=MN.cam;if(c&&c.mode!=='back')return c.d;return st.alt+B[S.body][0]}catch(e){return 3e4}}
@@ -13176,4 +13176,13 @@ function upd(){try{const card=document.getElementById('card229'),bd=card&&card.q
 setInterval(upd,300);upd();
 }catch(e){console.warn('red giant card v237',e)}})();
 </script>
+<style id="spacing-v238">
+/* v238: add-body sliders spaced apart with bigger touch targets, so you don't grab the wrong one */
+.p230 .sl{margin:18px 0!important;row-gap:4px}
+.p230 .sl input[type=range]{height:34px;touch-action:none}
+.p230 .sl input[type=range]::-webkit-slider-thumb{width:26px;height:26px}
+.p230 .sl input[type=range]::-moz-range-thumb{width:24px;height:24px}
+.p230 .row{margin:12px 0!important}
+.p230 .seg{margin:8px 0 12px}
+</style>
 </body></html>
