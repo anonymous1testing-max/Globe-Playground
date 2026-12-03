@@ -12786,6 +12786,7 @@ panel.innerHTML='<div class="hd"><b>Add body</b><button type="button" class="mn"
  '<div class="row"><span>Name</span><input type="text" class="nm" maxlength="24" autocomplete="off" enterkeyhint="done"></div>'+
  '<div class="sl"><span>Mass</span><input type="range" min="0" max="1000" data-k="m"><output data-o="m"></output></div>'+
  '<div class="sl"><span>Radius</span><input type="range" min="0" max="1000" data-k="r"><output data-o="r"></output></div>'+
+ '<div class="sl tl248"><span>Axis tilt</span><input type="range" min="0" max="1800" data-q="tl" aria-label="Axis tilt"><output data-o="tl"></output></div>'+
  '<div class="sl st"><span>Temperature</span><input type="range" min="0" max="1000" data-k="t"><output data-o="t"></output></div>'+
  '<p class="note den"></p>'+
  '<div class="lbl">Orbit helper</div>'+
@@ -12824,7 +12825,7 @@ function vdir(){if(AB.aim)return AB.aim.slice();/* v241: Adjust direction */cons
 function orbitV(){return Math.sqrt(mu()*(1+AB.ecc)/AB.dist)}
 function setVel(v){AB.vel=clampN(v,VEL[0],VEL[1]);Q('[data-k=v]').value=ul(AB.vel,VEL[0],VEL[1])}
 function applyOrbit(){AB.aim=null;setVel(orbitV());AB.follow=true}
-function setPreset(k,keepMass){const p=PRE[AB.type].find(x=>x.k===k)||PRE[AB.type][0];AB.pre=p.k;AB.file=null;if(!AB.edit)AB.air=airPre(p);
+function setPreset(k,keepMass){const p=PRE[AB.type].find(x=>x.k===k)||PRE[AB.type][0];AB.pre=p.k;AB.file=null;if(!AB.edit){AB.air=airPre(p);AB.tilt=+p.tilt||0}
  if(!keepMass){AB.mass=AB.type==='star'?p.m*MSUN:p.m*MEARTH;AB.rad=p.r;AB.temp=p.t||TSUN}
  if(AB.type!=='star'){if(gtex){gtex.dispose();gtex=null}gtex=new THREE.CanvasTexture(texCanvas(AB.pre));if(ghost){ghost.material.map=gtex;ghost.material.color.set(0xffffff);ghost.material.needsUpdate=true}}
  else if(ghost){ghost.material.map=null;ghost.material.color.setRGB(...kRGB(AB.temp));ghost.material.needsUpdate=true}
@@ -12837,7 +12838,7 @@ function seg(g,v){QA('[data-g="'+g+'"] button').forEach(b=>b.classList.toggle('o
 function syncSliders(){const R=RANGE[AB.type],M=AB.type==='star'?MSUN:MEARTH;
  Q('[data-k=m]').value=ul(clampN(AB.mass/M,R.m[0],R.m[1]),R.m[0],R.m[1]);Q('[data-k=r]').value=ul(clampN(AB.rad,R.r[0],R.r[1]),R.r[0],R.r[1]);Q('[data-k=t]').value=ul(clampN(AB.temp,2000,40000),2000,40000);
  Q('[data-k=e]').value=Math.round(AB.ecc*1000);Q('[data-k=i]').value=Math.round(AB.inc*180/Math.PI*10);const [lo,hi]=dRange();Q('[data-k=d]').value=ul(clampN(AB.dist,lo,hi),lo,hi);Q('[data-k=v]').value=ul(clampN(AB.vel,VEL[0],VEL[1]),VEL[0],VEL[1]);
- Q('.sl.st').hidden=AB.type!=='star';Q('.seg.ns').hidden=AB.type==='star';seg('type',AB.type);seg('dir',AB.retro?1:0);seg('lock',AB.lock?1:0);info()}
+ Q('.sl.st').hidden=AB.type!=='star';Q('.tl248').hidden=AB.type==='star';Q('[data-q=tl]').value=Math.round((+AB.tilt||0)*10);Q('[data-o=tl]').textContent=(+AB.tilt||0).toFixed(1)+'°';Q('.seg.ns').hidden=AB.type==='star';seg('type',AB.type);seg('dir',AB.retro?1:0);seg('lock',AB.lock?1:0);info()}
 function info(){const M=AB.type==='star'?MSUN:MEARTH,rho=AB.mass/(4/3*Math.PI*Math.pow(AB.rad*1000,3));
  Q('[data-o=m]').textContent=fmtSig(AB.mass/M,3)+(AB.type==='star'?' Suns':' Earths');Q('[data-o=r]').textContent=fmtSig(AB.rad,3)+' km';Q('[data-o=t]').textContent=Math.round(AB.temp).toLocaleString('en-US')+' K';
  Q('.den').textContent='Density '+fmtSig(rho,3)+' kg/m³'+(AB.type==='star'?' · '+fmtSig(lumOf(AB.rad,AB.temp),3)+' × the Sun\'s light':'')+(AB.type!=='star'?' · surface gravity '+fmtSig(G*AB.mass/(AB.rad*AB.rad)*1000,3)+' m/s²':'');
@@ -12860,14 +12861,21 @@ function openAdd(type){
  AB.follow=true;AB.autoPhi=true;AB.vel=1;AB.dist=AU;AB.phi=0;AB.ecc=0;AB.inc=0;AB.mass=MEARTH;AB.rad=6371;AB.temp=TSUN;AB.par=focusB().id;AB.type='planet';AB.file=null;AB.blob=null;panel.hidden=false;panel.classList.remove('min');document.body.classList.add('addb230');
  ghost=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92,depthWrite:false}));ghost.frustumCulled=false;ghost.renderOrder=21;sc.add(ghost);
  gline=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x7fc0ff,transparent:true,opacity:.85,depthWrite:false}));gline.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(257*3),3));gline.frustumCulled=false;gline.renderOrder=21;sc.add(gline);
+ axL=[0x58a6ff,0xffffff].map(c=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,10,1,false).translate(0,.5,0),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9,depthWrite:false,depthTest:false}));l.frustumCulled=false;l.renderOrder=22;sc.add(l);return l});
  setType(TYPES.includes(type)?type:'planet');const tok=++gTok;requestAnimationFrame(()=>ghostTick(tok))}   // v230: one placement loop per opening
 function closeAdd(launched){if(!AB.on)return;AB.on=false;if(AB.edit){AB.edit=null;panel.classList.remove('alt244');Q('.hd b').textContent='Add body';Q('[data-a=go]').textContent='🚀 Launch';panel.setAttribute('aria-label','Add body');if(gtex===null&&ghost)ghost.material.map=null}try{adjEnd241()}catch(e){}try{if(arrow241){sc.remove(arrow241);arrow241.dispose&&arrow241.dispose();arrow241=null}}catch(e){}panel.hidden=true;document.body.classList.remove('addb230');if(AB.ar!==undefined)S.ar=AB.ar;window.__arHold230=null;
- try{sc.remove(ghost);ghost.geometry.dispose();ghost.material.dispose();sc.remove(gline);gline.geometry.dispose();gline.material.dispose()}catch(e){}ghost=gline=null;if(gtex){gtex.dispose();gtex=null}
+ try{sc.remove(ghost);ghost.geometry.dispose();ghost.material.dispose();sc.remove(gline);gline.geometry.dispose();gline.material.dispose()}catch(e){}ghost=gline=null;try{for(const l of axL){sc.remove(l);l.geometry.dispose();l.material.dispose()}}catch(e){}axL=[];if(gtex){gtex.dispose();gtex=null}
  if(!launched&&AB.flew){try{mnBack()}catch(e){}}else if(!launched&&AB.cam0){st.zt=AB.cam0;st.zr=2.6}AB.cam0=0;AB.drag=null}
 // ghost + predicted orbit, drawn in world space (pulled inside the far plane along the line of sight, so they keep their screen position)
 const _g=new V3();
 function worldOf(inert,camP,lim,out){const F=focusB();toPf(sub3(inert,F.pos),out).applyQuaternion(P.quaternion).add(P.position);const d=out.distanceTo(camP);if(d>lim){out.sub(camP).multiplyScalar(lim/d).add(camP);return lim/d}return 1}
-let gN=0,gTok=0;
+let gN=0,gTok=0,axL=[];const _ax=new V3(),_ay=new V3();
+/* v248: the body's spin axis through the ghost (blue = north, white = south), tilted by Axis tilt */
+function axisTick(){if(!axL.length||!ghost)return;const t=(+AB.tilt||0)*Math.PI/180,b=AB.edit&&get(AB.edit);
+ if(b&&b.main){_ax.set(0,1,0).applyAxisAngle(_ay.set(1,0,0),t-(+S.tilt||0)*Math.PI/180).applyQuaternion(P.quaternion)}
+ else{toPf([0,Math.cos(t),Math.sin(t)],_ax).applyQuaternion(P.quaternion)}_ax.normalize();
+ const L=ghost.scale.x*1.7,a=Math.min(st.alt,3e9),dc=ghost.position.distanceTo(_ay.set(0,a,0)),w=Math.max(L*.012,dc*.0016);
+ [1,-1].forEach((sg,i)=>{const m=axL[i];m.position.copy(ghost.position);m.quaternion.setFromUnitVectors(_ay.set(0,1,0),_ax.clone().multiplyScalar(sg));m.scale.set(w,L,w);m.visible=AB.type!=='star'})}
 function ghostTick(tok){if(tok!==gTok||!AB.on||!ghost)return;requestAnimationFrame(()=>ghostTick(tok));try{
  const p=get(AB.par);if(!p)return;xf();const a=Math.min(st.alt,3e9)/* v233 matches the capped camera */,R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85;
  if(AB.autoPhi&&(gN++%6===0))autoPhi(p,camP,lim);
@@ -12881,7 +12889,7 @@ function ghostTick(tok){if(tok!==gTok||!AB.on||!ghost)return;requestAnimationFra
  const A=gline.geometry.attributes.position.array,lmax=e<1?Math.PI:Math.acos(-1/e)-.04,N=256;let n=0;const w=new V3();
  for(let i=0;i<=N;i++){const nu=e<1?-Math.PI+TAU*i/N:-lmax+2*lmax*i/N,rad=pp/(1+e*Math.cos(nu));if(!(rad>0)||rad>1e12)continue;const cx=Math.cos(nu)*rad,sy=Math.sin(nu)*rad;
   worldOf([p.pos[0]+P1[0]*cx+Q1[0]*sy,p.pos[1]+P1[1]*cx+Q1[1]*sy,p.pos[2]+P1[2]*cx+Q1[2]*sy],camP,lim,w);A[n*3]=w.x;A[n*3+1]=w.y;A[n*3+2]=w.z;n++}
- gline.geometry.setDrawRange(0,n);gline.geometry.attributes.position.needsUpdate=true}catch(e){err('ghost',e)}}
+ gline.geometry.setDrawRange(0,n);gline.geometry.attributes.position.needsUpdate=true;axisTick()}catch(e){err('ghost',e)}}
 // until the user drags it, the body sits where it can be seen: the point of its orbit closest to the upper middle of the screen
 // v230: a default position keeps clear of the bodies already there (two launches without a drag no longer land on each other and merge)
 function crowded(pos,p){for(const q of SYS.bodies){if(!q.alive||q===p)continue;if(len3(sub3(q.pos,pos))<Math.max(6*(q.radius+AB.rad),.12*AB.dist))return true}return false}
@@ -12977,7 +12985,7 @@ async function launch(){if(!AB.on)return;const p=get(AB.par);if(!p)return;if(AB.
  try{if(AB.autoPhi){for(let k=0;k<36;k++){const o=offs();if(!crowded([p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]],p))break;AB.phi+=TAU/36}if(AB.follow)setVel(orbitV())}   // v230: not on top of another body
   const t=AB.type,pre=PRE[t].find(x=>x.k===AB.pre)||PRE[t][0],o=offs(),vd=vdir(),nm=(Q('.nm').value||'').replace(/\s+/g,' ').trim().slice(0,24)||nextName(t);
   const b={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:t,name:nm,preset:AB.pre,mass:AB.mass,radius:AB.rad,temp:t==='star'?AB.temp:undefined,lum:t==='star'?lumOf(AB.rad,AB.temp):undefined,
-   pos:[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]],vel:[p.vel[0]+vd[0]*AB.vel,p.vel[1]+vd[1]*AB.vel,p.vel[2]+vd[2]*AB.vel],parent:p.id,tidal:t==='star'?0:AB.lock,spinH:pre.spin||24,tilt:pre.tilt||0,atm:t==='star'?0:ATM246.glow(AB.air),atmCol:AB.air?AB.air.c:pre.ac,atmH:AB.air&&AB.air.on?+AB.air.h:0,air:t!=='star'&&AB.air?Object.assign({},AB.air):undefined,alive:true,settings:null};
+   pos:[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]],vel:[p.vel[0]+vd[0]*AB.vel,p.vel[1]+vd[1]*AB.vel,p.vel[2]+vd[2]*AB.vel],parent:p.id,tidal:t==='star'?0:AB.lock,spinH:pre.spin||24,tilt:t==='star'?0:+AB.tilt||0,atm:t==='star'?0:ATM246.glow(AB.air),atmCol:AB.air?AB.air.c:pre.ac,atmH:AB.air&&AB.air.on?+AB.air.h:0,air:t!=='star'&&AB.air?Object.assign({},AB.air):undefined,alive:true,settings:null};
   const blob=AB.file||null;if(blob)b.upl=1;SYS.bodies.push(b);const mm=/(\d+)$/.exec(nm);if(mm&&nm.indexOf(TNAME[t])===0)SYS.seq[t]=Math.max(SYS.seq[t]||0,+mm[1]);
   try{await makeProxy(b,blob)}catch(e){SYS.bodies=SYS.bodies.filter(x=>x!==b);b.alive=false;note((e&&e.message)||'Could not add the body.');go.disabled=false;return}
   SYS.dirty=1;saveNow();closeAdd(true);pickRef(false);note('🚀 '+nm+' launched around '+bodyName(p)+'.',3000)}
@@ -13026,11 +13034,12 @@ AQ('.cs246').addEventListener('click',e=>{const x=e.target.closest('[data-c]');i
 AQ('.cc246 input').addEventListener('input',e=>{if(AT.air){AT.air.c=e.target.value;airLive()}});
 AQ('[data-q=ap]').addEventListener('input',e=>{if(AT.air){AT.air.p=lg(+e.target.value,1e-4,1e3);airLive()}});
 AQ('[data-q=ah]').addEventListener('input',e=>{if(AT.air){AT.air.h=lg(+e.target.value,2,600);airLive()}});
+Q('[data-q=tl]').addEventListener('input',e=>{AB.tilt=(+e.target.value)/10;Q('[data-o=tl]').textContent=AB.tilt.toFixed(1)+'°'});
 function openAlter(id){const b=get(id);if(!canAlter(id))return false;if(AB.on)closeAdd(false);try{if(FALL.on||CIN.playing)return false}catch(e){}
  try{if(MN.cam)mnEnd(true)}catch(e){}
  openAdd(b.type);if(!AB.on)return false;AB.edit=b.id;
  let p=null;try{p=olParent(b)}catch(e){}if(!p||p===b)p=get(b.parent);if(!p||p===b||!p.alive)p=stars().find(x=>x!==b)||focusB();AB.par=p.id;buildPar();
- AB.mass=b.mass;AB.rad=b.radius;AB.temp=b.temp||TSUN;AB.pre=b.preset||AB.pre;AB.lock=b.tidal?1:0;
+ AB.mass=b.mass;AB.rad=b.radius;AB.temp=b.temp||TSUN;AB.pre=b.preset||AB.pre;AB.lock=b.tidal?1:0;AB.tilt=b.main?(+S.tilt||0):(+b.tilt||0);AB.tilt0=AB.tilt;
  const r=sub3(b.pos,p.pos),v=sub3(b.vel,p.vel),vv=len3(v);AB.dist=Math.hypot(r[0],r[2])||len3(r)||AB.dist;AB.phi=Math.atan2(-r[2],r[0]);AB.yoff=r[1];
  AB.vel=clampN(vv,VEL[0],VEL[1]);AB.aim=vv>0?v.map(x=>x/vv):null;AB.follow=false;AB.autoPhi=false;AB.retro=(r[2]*v[0]-r[0]*v[2])<0?1:0;
  try{const m=b.id==='sun'?null:MN.items.find(x=>x.id===b.mn);if(ghost){if(gtex){gtex.dispose();gtex=null}if(b.main){try{const im=bt&&bt.img,c=document.createElement('canvas');c.width=512;c.height=256;if(im)c.getContext('2d').drawImage(im,0,0,512,256);gtex=new THREE.CanvasTexture(c);ghost.material.map=gtex;ghost.material.color.set(0xffffff)}catch(e){}}else if(m&&m.tex){ghost.material.map=m.tex;ghost.material.color.set(0xffffff)}else if(b.type==='star'){ghost.material.map=null;ghost.material.color.setRGB(...kRGB(AB.temp))}ghost.material.needsUpdate=true}}catch(e){}
@@ -13039,7 +13048,7 @@ function openAlter(id){const b=get(id);if(!canAlter(id))return false;if(AB.on)cl
 function applyAlter(p){const b=get(AB.edit);if(!b||!b.alive){closeAdd(false);return}
  try{const o=offs(),vd=vdir();
   if(b.main){/* v245: the globe planet's mass and radius live in the physics settings (Gravity tab) */const dm=Math.abs(AB.mass/b.mass-1)>1e-6,dr=Math.abs(AB.rad/b.radius-1)>1e-6;if(dm||dr){try{PHYS.set(S.body,dm?AB.mass/MEARTH:null,dr?AB.rad:null)}catch(e){err('alter globe',e)}}refreshHome()}
-  else{b.mass=AB.mass;b.radius=AB.rad}if(b.type==='star'){b.temp=AB.temp;b.lum=lumOf(AB.rad,AB.temp)}else b.tidal=AB.lock;
+  else{b.mass=AB.mass;b.radius=AB.rad}if(b.type!=='star'&&Math.abs((+AB.tilt||0)-(+AB.tilt0||0))>1e-6){b.tilt=+AB.tilt||0;if(b.main){S.tilt=b.tilt;try{sv()}catch(e){}}}if(b.type==='star'){b.temp=AB.temp;b.lum=lumOf(AB.rad,AB.temp)}else b.tidal=AB.lock;
   b.pos=[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]];b.vel=[p.vel[0]+vd[0]*AB.vel,p.vel[1]+vd[1]*AB.vel,p.vel[2]+vd[2]*AB.vel];b.parent=p.id;
   const nm=(Q('.nm').value||'').replace(/\s+/g,' ').trim().slice(0,24);if(nm&&nm!==bodyName(b)){if(b.id==='home'||b.id==='sun')rename(b.id,nm);else b.name=nm}
   const m=b.mn&&MN.items.find(x=>x.id===b.mn);if(m&&m.name!==bodyName(b)){m.name=bodyName(b);try{mnPersist()}catch(e){}}
