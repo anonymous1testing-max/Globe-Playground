@@ -13055,7 +13055,12 @@ function sbRender(){const b=get(SB9.id);if(!b){closeSet();return}const air=b.mai
 function sbSave(b){if(b.main){try{sv()}catch(e){}if(b.settings&&typeof b.settings==='object'){b.settings.tilt=+S.tilt;b.settings.dayH=+S.dayH}}SYS.dirty=1;clearTimeout(SB9.t);SB9.t=setTimeout(()=>{try{saveNow()}catch(e){}},250)}
 sbx.addEventListener('click',e=>{if(e.target.closest('[data-a9]')||e.target.closest('.st9 label'))return;const r=e.target.closest('[data-k9]');if(!r)return;e.stopPropagation();const k=r.dataset.k9;
  if(k==='x'){closeSet();return}if(k==='atm'){const id=SB9.id;closeSet();openAtm(id);return}SB9.open=SB9.open===k?null:k;sbRender()});
-function setTilt9(b,d){d=clampN(+d||0,0,180);if(b.main){S.tilt=d;b.tilt=d}else b.tilt=d;sbSave(b);return d}
+function keepView9(fn){/* v251: the globe view is tied to the planet; changing its tilt would only swing the sky. Keep the camera still against the stars instead, so the planet itself leans */
+ if(MN.cam){fn();return}xf();const cl=Math.cos(st.lat),sl=Math.sin(st.lat),co=Math.cos(st.lon),so=Math.sin(st.lon),ch=Math.cos(st.hd),sh=Math.sin(st.hd);
+ const n=new V3(cl*co,sl,-cl*so),e=new V3(-so,0,-co),no=new V3(-sl*co,cl,sl*so),f=no.clone().multiplyScalar(ch).addScaledVector(e,sh),ns=fromPf(n),fs=fromPf(f);
+ fn();xf();const n2=toPf(ns,new V3()).normalize(),f2=toPf(fs,new V3());st.lat=Math.asin(clampN(n2.y,-1,1));st.lon=Math.atan2(-n2.z,n2.x);
+ const c2=Math.cos(st.lat),s2=Math.sin(st.lat),o2=Math.cos(st.lon),i2=Math.sin(st.lon);st.hd=Math.atan2(f2.dot(new V3(-i2,0,-o2)),f2.dot(new V3(-s2*o2,c2,s2*i2)))}
+function setTilt9(b,d){d=clampN(+d||0,0,180);if(b.main)keepView9(()=>{S.tilt=d;b.tilt=d});else b.tilt=d;sbSave(b);return d}
 function setRot9(b,h){h=clampN(+h||24,1,9600);if(b.main){S.dayH=h;b.spinH=h}else{b.spinH=h;b.tidal=0;const m=b.mn&&MN.items.find(x=>x.id===b.mn);if(m){m.spin=h;try{mnPersist()}catch(e){}}}sbSave(b);return h}
 function step9(k,sg){const b=get(SB9.id);if(!b)return;
  if(k==='tilt')setTilt9(b,Math.round((tiltOf(b)+sg)*10)/10);
@@ -13118,7 +13123,13 @@ document.body.appendChild(fp);
 const OL={on:true,lines:new Map()};try{OL.on=localStorage.getItem('ls3d_orb233')!=='0'}catch(e){}
 function olBtn(){const b=document.getElementById('orbBtn233');if(b){b.textContent=OL.on?'Orbits: on':'Orbits: off';b.setAttribute('aria-pressed',OL.on?'true':'false')}}
 fp.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a="orb"]');if(!t)return;e.stopPropagation();OL.on=!OL.on;try{localStorage.setItem('ls3d_orb233',OL.on?'1':'0')}catch(_){}olBtn()},true);olBtn();
-function olParent(b){let best=null,ba=0;for(const q of SYS.bodies){if(!q.alive||q===b||!(q.mass>b.mass))continue;const d=len3(sub3(q.pos,b.pos));if(!(d>0))continue;const acc=q.mass/(d*d);if(acc>ba){ba=acc;best=q}}return best}
+function olPull(b){let best=null,ba=0;for(const q of SYS.bodies){if(!q.alive||q===b||!(q.mass>b.mass))continue;const d=len3(sub3(q.pos,b.pos));if(!(d>0))continue;const acc=q.mass/(d*d);if(acc>ba){ba=acc;best=q}}return best}
+/* v251: an orbit is drawn around the body whose gravity "owns" it: the lightest heavier body whose Hill sphere it is deep inside (the Moon goes around Earth even though the Sun pulls harder);
+   with a little hysteresis so the line never flips back and forth between two parents */
+function olParent(b){let best=null,bh=Infinity;
+ for(const q of SYS.bodies){if(!q.alive||q===b||!(q.mass>b.mass)||isStar(q))continue;const d=len3(sub3(q.pos,b.pos));if(!(d>0))continue;const pq=olPull(q);if(!pq)continue;
+  const H=len3(sub3(q.pos,pq.pos))*Math.cbrt(q.mass/(3*pq.mass)),lim=(b._olp===q.id?.6:.5)*H;if(d<lim&&H<bh){bh=H;best=q}}
+ if(!best)best=olPull(b);if(best)b._olp=best.id;return best}
 function olColor(b){return b.type==='star'?0xffd890:b.type==='moon'?0x9fb4c8:b.type==='asteroid'?0x8a8f96:0x6fb4ff}
 function olTick(){requestAnimationFrame(olTick);try{
  const bc=document.body.classList,show=OL.on&&!bc.contains('uioff229')&&!bc.contains('cinp')&&!(typeof FALL!=='undefined'&&FALL.on);const seen=new Set();
@@ -13127,10 +13138,11 @@ function olTick(){requestAnimationFrame(olTick);try{
    const r=sub3(b.pos,p.pos),v=sub3(b.vel,p.vel),m_=G*(p.mass+b.mass),rr=len3(r);if(!(rr>0)||!(m_>0))continue;
    const h=[r[1]*v[2]-r[2]*v[1],r[2]*v[0]-r[0]*v[2],r[0]*v[1]-r[1]*v[0]],hh=len3(h);if(!(hh>0))continue;
    const vxh=[v[1]*h[2]-v[2]*h[1],v[2]*h[0]-v[0]*h[2],v[0]*h[1]-v[1]*h[0]],ev=[vxh[0]/m_-r[0]/rr,vxh[1]/m_-r[1]/rr,vxh[2]/m_-r[2]/rr],e=len3(ev),pp=hh*hh/m_;
-   const P1=e>1e-6?ev.map(x=>x/e):r.map(x=>x/rr),hn=h.map(x=>x/hh),Q1=[hn[1]*P1[2]-hn[2]*P1[1],hn[2]*P1[0]-hn[0]*P1[2],hn[0]*P1[1]-hn[1]*P1[0]];
+   const hn=h.map(x=>x/hh);let rx=Math.abs(hn[0])<.9?[1,0,0]:[0,0,1];const dd=rx[0]*hn[0]+rx[1]*hn[1]+rx[2]*hn[2];let P1=[rx[0]-hn[0]*dd,rx[1]-hn[1]*dd,rx[2]-hn[2]*dd];const pl=len3(P1);P1=P1.map(x=>x/pl);
+   const Q1=[hn[1]*P1[2]-hn[2]*P1[1],hn[2]*P1[0]-hn[0]*P1[2],hn[0]*P1[1]-hn[1]*P1[0]],om=e>1e-9?Math.atan2(ev[0]*Q1[0]+ev[1]*Q1[1]+ev[2]*Q1[2],ev[0]*P1[0]+ev[1]*P1[1]+ev[2]*P1[2]):0;   // v251: fixed start direction, periapsis angle om
    let L=OL.lines.get(b.id);if(!L){L=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:olColor(b),transparent:true,opacity:.55,depthWrite:false}));L.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array((N+1)*3),3));L.frustumCulled=false;L.renderOrder=20;sc.add(L);OL.lines.set(b.id,L)}
    const A=L.geometry.attributes.position.array,lmax=e<1?Math.PI:Math.acos(-1/e)-.04;let n=0;
-   for(let i=0;i<=N;i++){const nu=e<1?-Math.PI+TAU*i/N:-lmax+2*lmax*i/N,rad=pp/(1+e*Math.cos(nu));if(!(rad>0)||rad>1e13)continue;const cx=Math.cos(nu)*rad,sy=Math.sin(nu)*rad;
+   for(let i=0;i<=N;i++){const nu=e<1?-Math.PI+TAU*i/N:-lmax+2*lmax*i/N,th=e<1?nu:nu+om,rad=pp/(1+e*Math.cos(e<1?nu-om:nu));if(!(rad>0)||rad>1e13)continue;const cx=Math.cos(th)*rad,sy=Math.sin(th)*rad;
     worldOf([p.pos[0]+P1[0]*cx+Q1[0]*sy,p.pos[1]+P1[1]*cx+Q1[1]*sy,p.pos[2]+P1[2]*cx+Q1[2]*sy],camP,lim,w);A[n*3]=w.x;A[n*3+1]=w.y;A[n*3+2]=w.z;n++}
    L.geometry.setDrawRange(0,n);L.geometry.attributes.position.needsUpdate=true;L.visible=n>1;seen.add(b.id)}}
  for(const [id,L] of OL.lines)if(!seen.has(id)){sc.remove(L);L.geometry.dispose();L.material.dispose();OL.lines.delete(id)}
@@ -13299,7 +13311,7 @@ function custom(f){if(!f)return false;if(f.k==='sun'){openStar('sun');return tru
  const _mnUi=mnUi;mnUi=function(){const all=MN.items;if(!all.some(m=>m.nb))return _mnUi.apply(this,arguments);const f=all.filter(m=>!m.nb);if(all.some(m=>m.id===MN.sel&&m.nb))MN.sel=f[0]?f[0].id:null;MN.items=f;try{return _mnUi.apply(this,arguments)}finally{MN.items=all}}}
 
 // ---------- public registry API
-window.SOL2={version:230,openAlter,canAlter,openAtm,canAtm,closeAtm,openSet,canSet,closeSet,
+window.SOL2={version:230,openAlter,canAlter,openAtm,canAtm,closeAtm,openSet,canSet,closeSet,orbitParent:id=>{const b=get(id),p=b&&olParent(b);return p?p.id:null},
  list:()=>SYS.bodies.filter(b=>b.alive),get,isStarItem:m=>!!(m&&m.nb&&isStar(get(m.nb))),isStar:m=>!!(m&&m.nb&&isStar(get(m.nb))),
  bodyOf:m=>m&&m.isSun?get('sun'):(m&&m.nb?get(m.nb):null),proxyOf:id=>{const b=get(id);if(!b)return null;if(b.id==='sun')return SB;return b.mn?MN.items.find(x=>x.id===b.mn)||null:null},
  name:id=>bodyName(get(id)),
