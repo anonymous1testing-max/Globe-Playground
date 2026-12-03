@@ -12167,9 +12167,10 @@ pill.addEventListener('click',()=>setUi(body.classList.contains('uioff229')));
 let chipFor=null,chipT=0;
 function hideChip(){chip.classList.remove('on');chipFor=null;clearTimeout(chipT)}
 /* v244: added bodies and stars can be altered (mass, radius, position, speed and direction) */
+function atmId(f){try{const id=!f?null:f.k==='planet'?SOL2.focusId():f.k==='sun'?null:f.m&&f.m.nb;return id&&window.SOL2&&SOL2.canAtm&&SOL2.canAtm(id)?id:null}catch(e){return null}}
 function alterId(f){try{const id=!f?null:f.k==='sun'?'sun':f.k==='planet'?SOL2.focusId():f.m&&f.m.nb;return id&&window.SOL2&&SOL2.canAlter&&SOL2.canAlter(id)?id:null}catch(e){return null}}
 function showChip(f,x,y){/* v235: two buttons next to the body: Follow and Center. They stay (and move with the body) until you tap somewhere that is not a body */chipFor=f;const nm=nameOf(f);
-  chip.innerHTML='<button type="button" data-c="fol" aria-label="Follow '+nm.replace(/"/g,'')+'">Follow</button><button type="button" data-c="ctr" aria-label="Center '+nm.replace(/"/g,'')+'">Center</button>'+(alterId(f)?'<button type="button" class="ic245b" data-c="alt" title="Alter '+nm.replace(/"/g,'')+'" aria-label="Alter '+nm.replace(/"/g,'')+'"><svg class="ic245" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="6.4" cy="12" r="3.3"/><path d="M3 5.3A7.5 7.5 0 1 1 3 18.7"/><path d="M14.2 3.8A10.7 10.7 0 0 1 14.2 20.2"/><circle cx="13.9" cy="12" r="1.7" fill="#2a303c"/><circle cx="18" cy="12" r="1.1" fill="currentColor" stroke="#2a303c" stroke-width="1"/><circle cx="21.3" cy="12" r=".95" fill="currentColor" stroke="none"/></svg></button>':'');chip.classList.add('on');chipXY=[x,y];placeChip(true)}
+  chip.innerHTML='<button type="button" data-c="fol" aria-label="Follow '+nm.replace(/"/g,'')+'">Follow</button><button type="button" data-c="ctr" aria-label="Center '+nm.replace(/"/g,'')+'">Center</button>'+(alterId(f)?'<button type="button" class="ic245b" data-c="alt" title="Alter '+nm.replace(/"/g,'')+'" aria-label="Alter '+nm.replace(/"/g,'')+'"><svg class="ic245" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="6.4" cy="12" r="3.3"/><path d="M3 5.3A7.5 7.5 0 1 1 3 18.7"/><path d="M14.2 3.8A10.7 10.7 0 0 1 14.2 20.2"/><circle cx="13.9" cy="12" r="1.7" fill="#2a303c"/><circle cx="18" cy="12" r="1.1" fill="currentColor" stroke="#2a303c" stroke-width="1"/><circle cx="21.3" cy="12" r=".95" fill="currentColor" stroke="none"/></svg></button>':'')+(atmId(f)?'<button type="button" class="ic247" data-c="atm" title="Atmosphere of '+nm.replace(/"/g,'')+'" aria-label="Atmosphere of '+nm.replace(/"/g,'')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><ellipse cx="12" cy="12" rx="3.7" ry="8.6"/><path d="M3.4 12h17.2M4.8 7.6h14.4M4.8 16.4h14.4"/></svg></button>':'');chip.classList.add('on');chipXY=[x,y];placeChip(true)}
 let chipXY=[0,0];function chipKey(f){return!f?null:f.k==='planet'?'planet':f.k==='sun'?'sun':f.m?'m:'+f.m.id:null}
 function placeChip(force){if(!chip.classList.contains('on'))return;const w=chip.offsetWidth||170,h=chip.offsetHeight||40;let x=innerWidth/2,y=72;
   /* v238: Follow / Center sit at the top, just under the info card */{const cr=card.getBoundingClientRect();if(cr.height){x=(cr.left+cr.right)/2;y=cr.bottom+8}}
@@ -12186,7 +12187,7 @@ function centerBody(f){if(f.k==='planet'){followBody(f);return}const m=f.k==='su
   const c=MN.cam;if(c&&c.mode!=='back'){if(c.id===m.id)return;const h=planetHere();MN.cam=null;MN.near=0;MN.saved=null;st.lat=h.lat;st.lon=h.lon;st.alt=st.zt=h.alt;st.pv=[0,0];tgt=0;try{mnHud(true)}catch(e){}}
   let n=0;(function wait(){if(++n<3){requestAnimationFrame(wait);return}MN.look=null;try{mnLook(m)}catch(e){}})()}
 
-chip.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-c]');const f=chipFor;if(!b||!f)return;e.stopPropagation();try{if(b.dataset.c==='alt'){const id=alterId(f);hideChip();setOpen(false);if(id)SOL2.openAlter(id)}else if(b.dataset.c==='fol')followBody(f);else centerBody(f)}catch(err){console.warn('follow/center',err)}});
+chip.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-c]');const f=chipFor;if(!b||!f)return;e.stopPropagation();try{if(b.dataset.c==='alt'){const id=alterId(f);hideChip();setOpen(false);if(id)SOL2.openAlter(id)}else if(b.dataset.c==='atm'){const id=atmId(f);hideChip();setOpen(false);if(id)SOL2.openAtm(id)}else if(b.dataset.c==='fol')followBody(f);else centerBody(f)}catch(err){console.warn('follow/center',err)}});
 document.addEventListener('pointerdown',e=>{if(chip.classList.contains('on')&&!chip.contains(e.target)&&e.target!==r.domElement)hideChip()},true);
 
 // ---------- customize mode: the menu with only this world's settings
@@ -12785,13 +12786,9 @@ panel.innerHTML='<div class="hd"><b>Add body</b><button type="button" class="mn"
  '<div class="row"><span>Name</span><input type="text" class="nm" maxlength="24" autocomplete="off" enterkeyhint="done"></div>'+
  '<div class="sl"><span>Mass</span><input type="range" min="0" max="1000" data-k="m"><output data-o="m"></output></div>'+
  '<div class="sl"><span>Radius</span><input type="range" min="0" max="1000" data-k="r"><output data-o="r"></output></div>'+
+ '<div class="sl tl248"><span>Axis tilt</span><input type="range" min="0" max="1800" data-q="tl" aria-label="Axis tilt"><output data-o="tl"></output></div>'+
  '<div class="sl st"><span>Temperature</span><input type="range" min="0" max="1000" data-k="t"><output data-o="t"></output></div>'+
  '<p class="note den"></p>'+
- '<div class="air246"><button type="button" class="at246" aria-pressed="false" aria-label="Atmosphere on or off"><img alt="" src="data:image/jpeg;base64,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"><span><b>Atmosphere</b><small class="ats">Off</small></span><i class="sw246"></i></button>'+
- '<div class="ac246" hidden><div class="cs246" aria-label="Sky colour">'+['#8fbdff','#cfe8ff','#9fe8ff','#ffd6a8','#ffc070','#ffb0d8','#c8b0ff','#ffffff'].map(c=>'<button type="button" data-c="'+c+'" style="background:'+c+'" aria-label="Colour '+c+'"></button>').join('')+'<label class="cc246" title="Any colour"><input type="color" aria-label="Any colour"></label></div>'+
- '<div class="sl"><span>Pressure</span><input type="range" min="0" max="1000" data-q="ap"><output data-o="ap"></output></div>'+
- '<div class="sl"><span>Thickness</span><input type="range" min="0" max="1000" data-q="ah"><output data-o="ah"></output></div>'+
- '<p class="note">Surface pressure · Earth 1 bar, Mars 0.006, Venus 92. Thickness = height of the air layer.</p></div></div>'+
  '<div class="lbl">Orbit helper</div>'+
  '<div class="row"><span>Parent</span><select class="par" aria-label="Parent body"></select></div>'+
  '<div class="seg" data-g="dir"><button type="button" data-v="0">Prograde</button><button type="button" data-v="1">Retrograde</button></div>'+
@@ -12828,7 +12825,7 @@ function vdir(){if(AB.aim)return AB.aim.slice();/* v241: Adjust direction */cons
 function orbitV(){return Math.sqrt(mu()*(1+AB.ecc)/AB.dist)}
 function setVel(v){AB.vel=clampN(v,VEL[0],VEL[1]);Q('[data-k=v]').value=ul(AB.vel,VEL[0],VEL[1])}
 function applyOrbit(){AB.aim=null;setVel(orbitV());AB.follow=true}
-function setPreset(k,keepMass){const p=PRE[AB.type].find(x=>x.k===k)||PRE[AB.type][0];AB.pre=p.k;AB.file=null;if(!AB.edit)AB.air=airPre(p);
+function setPreset(k,keepMass){const p=PRE[AB.type].find(x=>x.k===k)||PRE[AB.type][0];AB.pre=p.k;AB.file=null;if(!AB.edit){AB.air=airPre(p);AB.tilt=+p.tilt||0}
  if(!keepMass){AB.mass=AB.type==='star'?p.m*MSUN:p.m*MEARTH;AB.rad=p.r;AB.temp=p.t||TSUN}
  if(AB.type!=='star'){if(gtex){gtex.dispose();gtex=null}gtex=new THREE.CanvasTexture(texCanvas(AB.pre));if(ghost){ghost.material.map=gtex;ghost.material.color.set(0xffffff);ghost.material.needsUpdate=true}}
  else if(ghost){ghost.material.map=null;ghost.material.color.setRGB(...kRGB(AB.temp));ghost.material.needsUpdate=true}
@@ -12841,7 +12838,7 @@ function seg(g,v){QA('[data-g="'+g+'"] button').forEach(b=>b.classList.toggle('o
 function syncSliders(){const R=RANGE[AB.type],M=AB.type==='star'?MSUN:MEARTH;
  Q('[data-k=m]').value=ul(clampN(AB.mass/M,R.m[0],R.m[1]),R.m[0],R.m[1]);Q('[data-k=r]').value=ul(clampN(AB.rad,R.r[0],R.r[1]),R.r[0],R.r[1]);Q('[data-k=t]').value=ul(clampN(AB.temp,2000,40000),2000,40000);
  Q('[data-k=e]').value=Math.round(AB.ecc*1000);Q('[data-k=i]').value=Math.round(AB.inc*180/Math.PI*10);const [lo,hi]=dRange();Q('[data-k=d]').value=ul(clampN(AB.dist,lo,hi),lo,hi);Q('[data-k=v]').value=ul(clampN(AB.vel,VEL[0],VEL[1]),VEL[0],VEL[1]);
- Q('.sl.st').hidden=AB.type!=='star';Q('.seg.ns').hidden=AB.type==='star';seg('type',AB.type);seg('dir',AB.retro?1:0);seg('lock',AB.lock?1:0);syncAir();info()}
+ Q('.sl.st').hidden=AB.type!=='star';Q('.tl248').hidden=AB.type==='star';Q('[data-q=tl]').value=Math.round((+AB.tilt||0)*10);Q('[data-o=tl]').textContent=(+AB.tilt||0).toFixed(1)+'°';Q('.seg.ns').hidden=AB.type==='star';seg('type',AB.type);seg('dir',AB.retro?1:0);seg('lock',AB.lock?1:0);info()}
 function info(){const M=AB.type==='star'?MSUN:MEARTH,rho=AB.mass/(4/3*Math.PI*Math.pow(AB.rad*1000,3));
  Q('[data-o=m]').textContent=fmtSig(AB.mass/M,3)+(AB.type==='star'?' Suns':' Earths');Q('[data-o=r]').textContent=fmtSig(AB.rad,3)+' km';Q('[data-o=t]').textContent=Math.round(AB.temp).toLocaleString('en-US')+' K';
  Q('.den').textContent='Density '+fmtSig(rho,3)+' kg/m³'+(AB.type==='star'?' · '+fmtSig(lumOf(AB.rad,AB.temp),3)+' × the Sun\'s light':'')+(AB.type!=='star'?' · surface gravity '+fmtSig(G*AB.mass/(AB.rad*AB.rad)*1000,3)+' m/s²':'');
@@ -12852,26 +12849,33 @@ function info(){const M=AB.type==='star'?MSUN:MEARTH,rho=AB.mass/(4/3*Math.PI*Ma
  Q('[data-a=go]').disabled=!(AB.dist>0&&p);
  try{if(AB.mode241&&!BAR241.hidden){const sp=BAR241.querySelector('span');sp.textContent=AB.mode241==='pos'?'Tap or drag to place it · '+fmtKm(AB.dist)+' from '+bodyName(p):'Drag from the body to aim it · '+fmtSig(AB.vel,3)+' km/s (longer = faster)'}}catch(e){}}
 function setType(t){AB.type=t;AB.autoPhi=true;AB.par=defPar(t);AB.retro=0;AB.lock=t==='moon'?1:0;AB.ecc=0;AB.inc=0;AB.file=null;
- Q('.nm').value=nextName(t);setPreset(PRE[t][0].k);AB.dist=defDist();AB.phi=defPhi();buildPar();applyOrbit();syncSliders();frameParent()}
-function frameParent(){const p=get(AB.par),F=focusB();if(!p)return;try{
- if(p===F){if(MN.cam)mnEnd(true);tgt=0;st.pv=[0,0];const R=homeR();st.zt=clampN(AB.dist*3,R*2.2,R*120);st.zr=2.6;MN.look=null;try{CIN.hold=0}catch(e){}AB.flew=false}
+ Q('.nm').value=nextName(t);setPreset(PRE[t][0].k);AB.dist=defDist();AB.phi=defPhi();buildPar();applyOrbit();syncSliders();AB.framed=false/* v247: opening the panel or picking a type never moves the camera; Adjust position does */}
+function frameParent(){AB.framed=true;const p=get(AB.par),F=focusB();if(!p)return;try{
+ if(p===F){if(MN.cam)mnEnd(true);if(!AB.cam0)AB.cam0=st.zt||st.alt;tgt=0;st.pv=[0,0];const R=homeR();st.zt=clampN(AB.dist*3,R*2.2,R*120);st.zr=2.6;MN.look=null;try{CIN.hold=0}catch(e){}AB.flew=false}
  else{const m=p.id==='sun'?SB.m:MN.items.find(x=>x.id===p.mn);if(!m)return;mnFlyTo(m);if(MN.cam){MN.cam.d=Math.max(p.radius*3.4,AB.dist*2.3);MN.cam.pitch=.75}AB.flew=true}}catch(e){err('frame',e)}}
 function openAdd(type){
- if(AB.on){return}try{if(FALL.on||CIN.playing)return}catch(e){}
+ if(AB.on){return}try{closeAtm()}catch(e){}try{if(FALL.on||CIN.playing)return}catch(e){}
  try{$('pn').classList.remove('on')}catch(e){}closeFind();try{if(window.UI229){UI229.setOpen(false)}}catch(e){}
  if(document.body.classList.contains('uioff229')&&window.UI229)UI229.setUi(true);
  AB.on=true;AB.aim=null;AB.mode241=null;AB.edit=null;AB.yoff=0;AB.ar=S.ar;window.__arHold230=S.ar;S.ar=0;   /* v230: the app's save writes the held value, so Auto rotate is never saved as off */
  AB.follow=true;AB.autoPhi=true;AB.vel=1;AB.dist=AU;AB.phi=0;AB.ecc=0;AB.inc=0;AB.mass=MEARTH;AB.rad=6371;AB.temp=TSUN;AB.par=focusB().id;AB.type='planet';AB.file=null;AB.blob=null;panel.hidden=false;panel.classList.remove('min');document.body.classList.add('addb230');
  ghost=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92,depthWrite:false}));ghost.frustumCulled=false;ghost.renderOrder=21;sc.add(ghost);
  gline=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x7fc0ff,transparent:true,opacity:.85,depthWrite:false}));gline.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(257*3),3));gline.frustumCulled=false;gline.renderOrder=21;sc.add(gline);
+ axL=[0x58a6ff,0xffffff].map(c=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,10,1,false).translate(0,.5,0),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9,depthWrite:false,depthTest:false}));l.frustumCulled=false;l.renderOrder=22;sc.add(l);return l});
  setType(TYPES.includes(type)?type:'planet');const tok=++gTok;requestAnimationFrame(()=>ghostTick(tok))}   // v230: one placement loop per opening
 function closeAdd(launched){if(!AB.on)return;AB.on=false;if(AB.edit){AB.edit=null;panel.classList.remove('alt244');Q('.hd b').textContent='Add body';Q('[data-a=go]').textContent='🚀 Launch';panel.setAttribute('aria-label','Add body');if(gtex===null&&ghost)ghost.material.map=null}try{adjEnd241()}catch(e){}try{if(arrow241){sc.remove(arrow241);arrow241.dispose&&arrow241.dispose();arrow241=null}}catch(e){}panel.hidden=true;document.body.classList.remove('addb230');if(AB.ar!==undefined)S.ar=AB.ar;window.__arHold230=null;
- try{sc.remove(ghost);ghost.geometry.dispose();ghost.material.dispose();sc.remove(gline);gline.geometry.dispose();gline.material.dispose()}catch(e){}ghost=gline=null;if(gtex){gtex.dispose();gtex=null}
- if(!launched&&AB.flew){try{mnBack()}catch(e){}}AB.drag=null}
+ try{sc.remove(ghost);ghost.geometry.dispose();ghost.material.dispose();sc.remove(gline);gline.geometry.dispose();gline.material.dispose()}catch(e){}ghost=gline=null;try{for(const l of axL){sc.remove(l);l.geometry.dispose();l.material.dispose()}}catch(e){}axL=[];if(gtex){gtex.dispose();gtex=null}
+ if(!launched&&AB.flew){try{mnBack()}catch(e){}}else if(!launched&&AB.cam0){st.zt=AB.cam0;st.zr=2.6}AB.cam0=0;AB.drag=null}
 // ghost + predicted orbit, drawn in world space (pulled inside the far plane along the line of sight, so they keep their screen position)
 const _g=new V3();
 function worldOf(inert,camP,lim,out){const F=focusB();toPf(sub3(inert,F.pos),out).applyQuaternion(P.quaternion).add(P.position);const d=out.distanceTo(camP);if(d>lim){out.sub(camP).multiplyScalar(lim/d).add(camP);return lim/d}return 1}
-let gN=0,gTok=0;
+let gN=0,gTok=0,axL=[];const _ax=new V3(),_ay=new V3();
+/* v248: the body's spin axis through the ghost (blue = north, white = south), tilted by Axis tilt */
+function axisTick(){if(!axL.length||!ghost)return;const t=(+AB.tilt||0)*Math.PI/180,b=AB.edit&&get(AB.edit);
+ if(b&&b.main){_ax.set(0,1,0).applyAxisAngle(_ay.set(1,0,0),t-(+S.tilt||0)*Math.PI/180).applyQuaternion(P.quaternion)}
+ else{toPf([0,Math.cos(t),Math.sin(t)],_ax).applyQuaternion(P.quaternion)}_ax.normalize();
+ const L=ghost.scale.x*1.7,a=Math.min(st.alt,3e9),dc=ghost.position.distanceTo(_ay.set(0,a,0)),w=Math.max(L*.012,dc*.0016);
+ [1,-1].forEach((sg,i)=>{const m=axL[i];m.position.copy(ghost.position);m.quaternion.setFromUnitVectors(_ay.set(0,1,0),_ax.clone().multiplyScalar(sg));m.scale.set(w,L,w);m.visible=AB.type!=='star'})}
 function ghostTick(tok){if(tok!==gTok||!AB.on||!ghost)return;requestAnimationFrame(()=>ghostTick(tok));try{
  const p=get(AB.par);if(!p)return;xf();const a=Math.min(st.alt,3e9)/* v233 matches the capped camera */,R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85;
  if(AB.autoPhi&&(gN++%6===0))autoPhi(p,camP,lim);
@@ -12885,7 +12889,7 @@ function ghostTick(tok){if(tok!==gTok||!AB.on||!ghost)return;requestAnimationFra
  const A=gline.geometry.attributes.position.array,lmax=e<1?Math.PI:Math.acos(-1/e)-.04,N=256;let n=0;const w=new V3();
  for(let i=0;i<=N;i++){const nu=e<1?-Math.PI+TAU*i/N:-lmax+2*lmax*i/N,rad=pp/(1+e*Math.cos(nu));if(!(rad>0)||rad>1e12)continue;const cx=Math.cos(nu)*rad,sy=Math.sin(nu)*rad;
   worldOf([p.pos[0]+P1[0]*cx+Q1[0]*sy,p.pos[1]+P1[1]*cx+Q1[1]*sy,p.pos[2]+P1[2]*cx+Q1[2]*sy],camP,lim,w);A[n*3]=w.x;A[n*3+1]=w.y;A[n*3+2]=w.z;n++}
- gline.geometry.setDrawRange(0,n);gline.geometry.attributes.position.needsUpdate=true}catch(e){err('ghost',e)}}
+ gline.geometry.setDrawRange(0,n);gline.geometry.attributes.position.needsUpdate=true;axisTick()}catch(e){err('ghost',e)}}
 // until the user drags it, the body sits where it can be seen: the point of its orbit closest to the upper middle of the screen
 // v230: a default position keeps clear of the bodies already there (two launches without a drag no longer land on each other and merge)
 function crowded(pos,p){for(const q of SYS.bodies){if(!q.alive||q===p)continue;if(len3(sub3(q.pos,pos))<Math.max(6*(q.radius+AB.rad),.12*AB.dist))return true}return false}
@@ -12899,7 +12903,7 @@ function autoPhi(p,camP,lim){const W=innerWidth,H=innerHeight,pr=panel.getBoundi
 let arrow241=null;const ADJ241=document.createElement('div');ADJ241.className='adj241';ADJ241.innerHTML='<button type="button" data-x="pos">✥ Adjust position</button><button type="button" data-x="dir">➚ Adjust direction</button>';
 const BAR241=document.createElement('div');BAR241.className='bar241';BAR241.hidden=true;BAR241.innerHTML='<span></span><button type="button" data-x="done">Done</button>';
 {const ft=panel.querySelector('.ft');panel.insertBefore(ADJ241,ft);panel.insertBefore(BAR241,ft)}
-function adjStart241(m){AB.mode241=m;panel.classList.add('adjm241');BAR241.hidden=false;BAR241.querySelector('span').textContent=m==='pos'?'Tap or drag anywhere to place the body':'Drag from the body to aim it · longer = faster';try{info()}catch(e){}}
+function adjStart241(m){if(m==='pos'&&!AB.framed)frameParent();AB.mode241=m;panel.classList.add('adjm241');BAR241.hidden=false;BAR241.querySelector('span').textContent=m==='pos'?'Tap or drag anywhere to place the body':'Drag from the body to aim it · longer = faster';try{info()}catch(e){}}
 function adjEnd241(){AB.mode241=null;AB.aimDrag=null;panel.classList.remove('adjm241');BAR241.hidden=true;try{info()}catch(e){}}
 ADJ241.addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b||!AB.on)return;e.stopPropagation();adjStart241(b.dataset.x)});
 BAR241.addEventListener('click',e=>{const b=e.target.closest('button[data-x=done]');if(!b)return;e.stopPropagation();adjEnd241()});
@@ -12981,7 +12985,7 @@ async function launch(){if(!AB.on)return;const p=get(AB.par);if(!p)return;if(AB.
  try{if(AB.autoPhi){for(let k=0;k<36;k++){const o=offs();if(!crowded([p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]],p))break;AB.phi+=TAU/36}if(AB.follow)setVel(orbitV())}   // v230: not on top of another body
   const t=AB.type,pre=PRE[t].find(x=>x.k===AB.pre)||PRE[t][0],o=offs(),vd=vdir(),nm=(Q('.nm').value||'').replace(/\s+/g,' ').trim().slice(0,24)||nextName(t);
   const b={id:'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:t,name:nm,preset:AB.pre,mass:AB.mass,radius:AB.rad,temp:t==='star'?AB.temp:undefined,lum:t==='star'?lumOf(AB.rad,AB.temp):undefined,
-   pos:[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]],vel:[p.vel[0]+vd[0]*AB.vel,p.vel[1]+vd[1]*AB.vel,p.vel[2]+vd[2]*AB.vel],parent:p.id,tidal:t==='star'?0:AB.lock,spinH:pre.spin||24,tilt:pre.tilt||0,atm:t==='star'?0:ATM246.glow(AB.air),atmCol:AB.air?AB.air.c:pre.ac,atmH:AB.air&&AB.air.on?+AB.air.h:0,air:t!=='star'&&AB.air?Object.assign({},AB.air):undefined,alive:true,settings:null};
+   pos:[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]],vel:[p.vel[0]+vd[0]*AB.vel,p.vel[1]+vd[1]*AB.vel,p.vel[2]+vd[2]*AB.vel],parent:p.id,tidal:t==='star'?0:AB.lock,spinH:pre.spin||24,tilt:t==='star'?0:+AB.tilt||0,atm:t==='star'?0:ATM246.glow(AB.air),atmCol:AB.air?AB.air.c:pre.ac,atmH:AB.air&&AB.air.on?+AB.air.h:0,air:t!=='star'&&AB.air?Object.assign({},AB.air):undefined,alive:true,settings:null};
   const blob=AB.file||null;if(blob)b.upl=1;SYS.bodies.push(b);const mm=/(\d+)$/.exec(nm);if(mm&&nm.indexOf(TNAME[t])===0)SYS.seq[t]=Math.max(SYS.seq[t]||0,+mm[1]);
   try{await makeProxy(b,blob)}catch(e){SYS.bodies=SYS.bodies.filter(x=>x!==b);b.alive=false;note((e&&e.message)||'Could not add the body.');go.disabled=false;return}
   SYS.dirty=1;saveNow();closeAdd(true);pickRef(false);note('🚀 '+nm+' launched around '+bodyName(p)+'.',3000)}
@@ -12993,33 +12997,58 @@ function canAlter(id){const b=get(id);return!!(b&&b.alive)}   /* v245: Earth / t
 function airPre(p){if(AB.type==='star')return null;const g=GB[p.k]||null,r=g&&g[0];return{on:(p.atm||0)>0,c:r?ATM246.colOf(r):(p.ac||'#8fbdff'),p:1,p0:1,s0:r?r[0]+r[1]+r[2]:52.4*Math.max(p.atm||.7,.05)/.7,h:(g&&g[1])||60}}
 function airOf(b){if(b.type==='star')return null;if(b.main){const o=ATM246.get(S.body);if(o)return o}if(b.air)return Object.assign({},b.air,{on:!!b.air.on});
  const g=GB[b.preset]||null,r=g&&g[0];return{on:(b.atm||0)>0,c:r?ATM246.colOf(r):(b.atmCol||'#8fbdff'),p:1,p0:1,s0:r?r[0]+r[1]+r[2]:52.4*Math.max(b.atm||.7,.05)/.7,h:b.atmH||(g&&g[1])||60}}
-function airApply(b){const A=AB.air;if(!A||b.type==='star')return;
+function airApply(b,A){if(!A||!b||b.type==='star')return;
  if(b.main){ATM246.set(S.body,A);try{setAtm()}catch(e){}try{refreshCloudChips()}catch(e){}}
  b.air=Object.assign({},A,{on:A.on?1:0});b.atm=ATM246.glow(A);b.atmCol=A.c;b.atmH=A.on?+A.h:0;
- const m=b.mn&&MN.items.find(x=>x.id===b.mn);if(m){m.atm=b.atm;m.atmCol=A.c;m.atmH=b.atmH;try{const u=m.glow.material.uniforms;u.gs.value=m.atm;u.gc.value.set(A.c)}catch(e){}}}
+ const m=b.mn&&MN.items.find(x=>x.id===b.mn);if(m){m.atm=b.atm;m.atmCol=A.c;m.atmH=b.atmH;try{const u=m.glow.material.uniforms;u.gs.value=m.atm;u.gc.value.set(A.c)}catch(e){}}
+ const k='x_'+b.id;if(!b.main&&XB[k]){XB[k]=xbEntry(b);xbSave()}}
 function fmtP(p){return(p>=10?Math.round(p):p>=1?+p.toFixed(2):fmtSig(p,2))+' bar'}
-function syncAir(){const box=Q('.air246');if(!box)return;const A=AB.air;box.hidden=!A;if(!A)return;const t=Q('.at246');t.setAttribute('aria-pressed',A.on?'true':'false');t.classList.toggle('on',!!A.on);Q('.ats').textContent=A.on?'On · '+fmtP(A.p):'Off';Q('.ac246').hidden=!A.on;
- Q('[data-q=ap]').value=ul(clampN(A.p,1e-4,1e3),1e-4,1e3);Q('[data-q=ah]').value=ul(clampN(A.h,2,600),2,600);Q('[data-o=ap]').textContent=fmtP(A.p);Q('[data-o=ah]').textContent=Math.round(A.h)+' km';
- const c=String(A.c).toLowerCase();QA('.cs246 [data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===c));Q('.cc246 input').value=/^#[0-9a-f]{6}$/.test(c)?c:'#8fbdff';Q('.cc246').style.background=c}
-Q('.at246').addEventListener('click',e=>{e.stopPropagation();if(!AB.air)return;AB.air.on=!AB.air.on;syncAir()});
-Q('.cs246').addEventListener('click',e=>{const x=e.target.closest('[data-c]');if(!x||!AB.air)return;e.stopPropagation();AB.air.c=x.dataset.c;syncAir()});
-Q('.cc246 input').addEventListener('input',e=>{if(AB.air){AB.air.c=e.target.value;syncAir()}});
-Q('[data-q=ap]').addEventListener('input',e=>{if(AB.air){AB.air.p=lg(+e.target.value,1e-4,1e3);syncAir()}});
-Q('[data-q=ah]').addEventListener('input',e=>{if(AB.air){AB.air.h=lg(+e.target.value,2,600);syncAir()}});
+// v247: the 🌐 Atmosphere panel of the tapped body: its own small panel, changes show live, never moves the camera
+const AT={id:null,air:null,air0:null,t:0};
+const atp=document.createElement('div');atp.id='atm247';atp.className='p230';atp.hidden=true;atp.setAttribute('role','dialog');atp.setAttribute('aria-label','Atmosphere');
+atp.innerHTML='<div class="hd"><b>Atmosphere</b><button type="button" class="x" data-z="x" aria-label="Close">✕</button></div><div class="bd">'+'<div class="air246"><button type="button" class="at246" aria-pressed="false" aria-label="Atmosphere on or off"><img alt="" src="data:image/jpeg;base64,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"><span><b>Atmosphere</b><small class="ats">Off</small></span><i class="sw246"></i></button>'+
+ '<div class="ac246" hidden><div class="cs246" aria-label="Sky colour">'+['#8fbdff','#cfe8ff','#9fe8ff','#ffd6a8','#ffc070','#ffb0d8','#c8b0ff','#ffffff'].map(c=>'<button type="button" data-c="'+c+'" style="background:'+c+'" aria-label="Colour '+c+'"></button>').join('')+'<label class="cc246" title="Any colour"><input type="color" aria-label="Any colour"></label></div>'+
+ '<div class="sl"><span>Pressure</span><input type="range" min="0" max="1000" data-q="ap"><output data-o="ap"></output></div>'+
+ '<div class="sl"><span>Thickness</span><input type="range" min="0" max="1000" data-q="ah"><output data-o="ah"></output></div>'+
+ '<p class="note">Surface pressure · Earth 1 bar, Mars 0.006, Venus 92. Thickness = height of the air layer.</p></div></div>'+'</div><div class="ft"><button type="button" data-z="undo">Undo</button><button type="button" class="go" data-z="x">✔ Done</button></div>';
+document.body.appendChild(atp);
+const AQ=s=>atp.querySelector(s),AQA=s=>atp.querySelectorAll(s);
+function canAtm(id){const b=get(id);return!!(b&&b.alive&&b.type!=='star')}
+function syncAir(){const A=AT.air;if(!A)return;const t=AQ('.at246');t.setAttribute('aria-pressed',A.on?'true':'false');t.classList.toggle('on',!!A.on);AQ('.ats').textContent=A.on?'On · '+fmtP(A.p):'Off · no air';AQ('.ac246').hidden=!A.on;
+ AQ('[data-q=ap]').value=ul(clampN(A.p,1e-4,1e3),1e-4,1e3);AQ('[data-q=ah]').value=ul(clampN(A.h,2,600),2,600);AQ('[data-o=ap]').textContent=fmtP(A.p);AQ('[data-o=ah]').textContent=Math.round(A.h)+' km';
+ const c=String(A.c).toLowerCase();AQA('.cs246 [data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===c));AQ('.cc246 input').value=/^#[0-9a-f]{6}$/.test(c)?c:'#8fbdff';AQ('.cc246').style.background=c}
+function airLive(){AT.dirty=true;syncAir();clearTimeout(AT.t);AT.t=setTimeout(()=>{const b=get(AT.id);if(b&&AT.air){try{airApply(b,AT.air);SYS.dirty=1;saveNow()}catch(e){err('atmosphere',e)}}},60)}
+function openAtm(id){const b=get(id);if(!canAtm(id))return false;if(AB.on)closeAdd(false);AT.id=id;AT.air=airOf(b);AT.air0=Object.assign({},AT.air);AT.dirty=false;
+ let st0=null;try{st0=(JSON.parse(localStorage.getItem('ls3d_atm246')||'{}')||{})[S.body]||null}catch(e){}
+ AT.snap={main:!!b.main,key:S.body,row:b.main&&B[S.body]?[B[S.body][1]?B[S.body][1].slice():0,B[S.body][2]]:null,st:st0,f:{air:b.air,atm:b.atm,atmCol:b.atmCol,atmH:b.atmH}};
+ AQ('.hd b').textContent='Atmosphere · '+bodyName(b);atp.hidden=false;document.body.classList.add('atm247');syncAir();return true}
+function atmUndo(){clearTimeout(AT.t);const b=get(AT.id),z=AT.snap;if(!b||!z)return;
+ if(z.main&&B[z.key]){B[z.key][1]=z.row[0];B[z.key][2]=z.row[1];try{const a=JSON.parse(localStorage.getItem('ls3d_atm246')||'{}')||{};if(z.st)a[z.key]=z.st;else delete a[z.key];localStorage.setItem('ls3d_atm246',JSON.stringify(a))}catch(e){}try{setAtm()}catch(e){}try{refreshCloudChips()}catch(e){}}
+ for(const k in z.f){if(z.f[k]===undefined)delete b[k];else b[k]=z.f[k]}
+ const m=b.mn&&MN.items.find(x=>x.id===b.mn);if(m){m.atm=b.atm||0;m.atmCol=b.atmCol||'#8fbfff';m.atmH=b.atmH||0;try{const u=m.glow.material.uniforms;u.gs.value=m.atm;u.gc.value.set(m.atmCol)}catch(e){}}
+ const k='x_'+b.id;if(!b.main&&XB[k]){XB[k]=xbEntry(b);xbSave()}SYS.dirty=1;saveNow();AT.air=Object.assign({},AT.air0);AT.dirty=false;syncAir()}
+function closeAtm(){if(atp.hidden)return;clearTimeout(AT.t);const b=get(AT.id);if(b&&AT.air&&AT.dirty){try{airApply(b,AT.air);SYS.dirty=1;saveNow()}catch(e){}}atp.hidden=true;document.body.classList.remove('atm247');AT.id=null}
+atp.addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(!z)return;e.stopPropagation();if(z.dataset.z==='undo')atmUndo();else closeAtm()});
+AQ('.at246').addEventListener('click',e=>{e.stopPropagation();if(!AT.air)return;AT.air.on=!AT.air.on;airLive()});
+AQ('.cs246').addEventListener('click',e=>{const x=e.target.closest('[data-c]');if(!x||!AT.air)return;e.stopPropagation();AT.air.c=x.dataset.c;airLive()});
+AQ('.cc246 input').addEventListener('input',e=>{if(AT.air){AT.air.c=e.target.value;airLive()}});
+AQ('[data-q=ap]').addEventListener('input',e=>{if(AT.air){AT.air.p=lg(+e.target.value,1e-4,1e3);airLive()}});
+AQ('[data-q=ah]').addEventListener('input',e=>{if(AT.air){AT.air.h=lg(+e.target.value,2,600);airLive()}});
+Q('[data-q=tl]').addEventListener('input',e=>{AB.tilt=(+e.target.value)/10;Q('[data-o=tl]').textContent=AB.tilt.toFixed(1)+'°'});
 function openAlter(id){const b=get(id);if(!canAlter(id))return false;if(AB.on)closeAdd(false);try{if(FALL.on||CIN.playing)return false}catch(e){}
  try{if(MN.cam)mnEnd(true)}catch(e){}
  openAdd(b.type);if(!AB.on)return false;AB.edit=b.id;
  let p=null;try{p=olParent(b)}catch(e){}if(!p||p===b)p=get(b.parent);if(!p||p===b||!p.alive)p=stars().find(x=>x!==b)||focusB();AB.par=p.id;buildPar();
- AB.mass=b.mass;AB.rad=b.radius;AB.temp=b.temp||TSUN;AB.pre=b.preset||AB.pre;AB.lock=b.tidal?1:0;AB.air=airOf(b);
+ AB.mass=b.mass;AB.rad=b.radius;AB.temp=b.temp||TSUN;AB.pre=b.preset||AB.pre;AB.lock=b.tidal?1:0;AB.tilt=b.main?(+S.tilt||0):(+b.tilt||0);AB.tilt0=AB.tilt;
  const r=sub3(b.pos,p.pos),v=sub3(b.vel,p.vel),vv=len3(v);AB.dist=Math.hypot(r[0],r[2])||len3(r)||AB.dist;AB.phi=Math.atan2(-r[2],r[0]);AB.yoff=r[1];
  AB.vel=clampN(vv,VEL[0],VEL[1]);AB.aim=vv>0?v.map(x=>x/vv):null;AB.follow=false;AB.autoPhi=false;AB.retro=(r[2]*v[0]-r[0]*v[2])<0?1:0;
  try{const m=b.id==='sun'?null:MN.items.find(x=>x.id===b.mn);if(ghost){if(gtex){gtex.dispose();gtex=null}if(b.main){try{const im=bt&&bt.img,c=document.createElement('canvas');c.width=512;c.height=256;if(im)c.getContext('2d').drawImage(im,0,0,512,256);gtex=new THREE.CanvasTexture(c);ghost.material.map=gtex;ghost.material.color.set(0xffffff)}catch(e){}}else if(m&&m.tex){ghost.material.map=m.tex;ghost.material.color.set(0xffffff)}else if(b.type==='star'){ghost.material.map=null;ghost.material.color.setRGB(...kRGB(AB.temp))}ghost.material.needsUpdate=true}}catch(e){}
  Q('.nm').value=bodyName(b);const tn=TNAME[b.type]||'Body';Q('.hd b').textContent='Alter '+bodyName(b);Q('[data-a=go]').textContent='✔ Apply';panel.setAttribute('aria-label','Alter '+tn.toLowerCase());panel.classList.add('alt244');
- syncSliders();frameParent();return true}
+ syncSliders();AB.framed=false;return true}
 function applyAlter(p){const b=get(AB.edit);if(!b||!b.alive){closeAdd(false);return}
  try{const o=offs(),vd=vdir();
   if(b.main){/* v245: the globe planet's mass and radius live in the physics settings (Gravity tab) */const dm=Math.abs(AB.mass/b.mass-1)>1e-6,dr=Math.abs(AB.rad/b.radius-1)>1e-6;if(dm||dr){try{PHYS.set(S.body,dm?AB.mass/MEARTH:null,dr?AB.rad:null)}catch(e){err('alter globe',e)}}refreshHome()}
-  else{b.mass=AB.mass;b.radius=AB.rad}try{airApply(b)}catch(e){err('alter air',e)}if(b.type==='star'){b.temp=AB.temp;b.lum=lumOf(AB.rad,AB.temp)}else b.tidal=AB.lock;
+  else{b.mass=AB.mass;b.radius=AB.rad}if(b.type!=='star'&&Math.abs((+AB.tilt||0)-(+AB.tilt0||0))>1e-6){b.tilt=+AB.tilt||0;if(b.main){S.tilt=b.tilt;try{sv()}catch(e){}}}if(b.type==='star'){b.temp=AB.temp;b.lum=lumOf(AB.rad,AB.temp)}else b.tidal=AB.lock;
   b.pos=[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]];b.vel=[p.vel[0]+vd[0]*AB.vel,p.vel[1]+vd[1]*AB.vel,p.vel[2]+vd[2]*AB.vel];b.parent=p.id;
   const nm=(Q('.nm').value||'').replace(/\s+/g,' ').trim().slice(0,24);if(nm&&nm!==bodyName(b)){if(b.id==='home'||b.id==='sun')rename(b.id,nm);else b.name=nm}
   const m=b.mn&&MN.items.find(x=>x.id===b.mn);if(m&&m.name!==bodyName(b)){m.name=bodyName(b);try{mnPersist()}catch(e){}}
@@ -13220,7 +13249,7 @@ function custom(f){if(!f)return false;if(f.k==='sun'){openStar('sun');return tru
  const _mnUi=mnUi;mnUi=function(){const all=MN.items;if(!all.some(m=>m.nb))return _mnUi.apply(this,arguments);const f=all.filter(m=>!m.nb);if(all.some(m=>m.id===MN.sel&&m.nb))MN.sel=f[0]?f[0].id:null;MN.items=f;try{return _mnUi.apply(this,arguments)}finally{MN.items=all}}}
 
 // ---------- public registry API
-window.SOL2={version:230,openAlter,canAlter,
+window.SOL2={version:230,openAlter,canAlter,openAtm,canAtm,closeAtm,
  list:()=>SYS.bodies.filter(b=>b.alive),get,isStarItem:m=>!!(m&&m.nb&&isStar(get(m.nb))),isStar:m=>!!(m&&m.nb&&isStar(get(m.nb))),
  bodyOf:m=>m&&m.isSun?get('sun'):(m&&m.nb?get(m.nb):null),proxyOf:id=>{const b=get(id);if(!b)return null;if(b.id==='sun')return SB;return b.mn?MN.items.find(x=>x.id===b.mn)||null:null},
  name:id=>bodyName(get(id)),
@@ -13429,12 +13458,20 @@ body.addb230 #toast{top:auto!important;bottom:calc(max(14px,env(safe-area-inset-
 #card229 [data-a="alt"] .ic245 circle[fill="#2a303c"]{fill:currentColor;fill-opacity:0}
 </style>
 <style id="round-buttons-v246">
+#atm247{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:calc(max(8px,env(safe-area-inset-bottom)) + 4px);max-height:min(52vh,520px);display:flex;flex-direction:column;z-index:31}
+@media (min-width:700px){#atm247{right:auto;width:340px}}
+#atm247 .bd{padding-top:4px}
+body.atm247 #addPlanetBtn,body.atm247 #ctlBtn231,body.atm247 #chip229{display:none!important}
+#chip229 button.ic247{min-width:38px!important;width:38px;height:38px!important;padding:0!important;border-radius:50%!important;background:#2a303c!important;border:1px solid rgba(200,215,235,.28)!important;color:#fff!important;display:inline-flex;align-items:center;justify-content:center}
+#chip229 button.ic247 svg{width:23px;height:23px}
+#chip229 button.ic247:active{background:#3a4252!important}
 /* v246: round dark icon buttons (white line icons) */
 #addPlanetBtn,#ctlBtn231,#wpcGo,#mb{width:46px!important;height:46px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;background-color:#2a303c!important;background-repeat:no-repeat!important;background-position:center!important;background-size:24px 24px!important;border:1px solid rgba(255,255,255,.06)!important;box-shadow:0 2px 10px rgba(0,0,0,.5)!important;font-size:0!important;color:transparent!important;overflow:visible!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #addPlanetBtn>*{display:none!important}
 #addPlanetBtn.b230{display:block!important;width:48px!important;height:48px!important;padding:0!important;border-radius:50%!important;background-color:#2f7bf0!important;border:1px solid rgba(170,210,255,.7)!important;font-size:0!important;color:transparent!important}
 #addPlanetBtn.b230:active{background-color:#1f5fd0!important}
-#addPlanetBtn,#addPlanetBtn.b230{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='13' r='8'/%3E%3Cellipse cx='11' cy='13' rx='3.4' ry='8'/%3E%3Cpath d='M3 13h16M4.4 9h13.2M4.4 17h13.2'/%3E%3Cpath d='M20 1.8v5.4M17.3 4.5h5.4' stroke-width='2'/%3E%3C/svg%3E")!important}
+#addPlanetBtn,#addPlanetBtn.b230{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='13.5' r='5.4'/%3E%3Cpath d='M5.2 16.2C2.4 18 1.4 19.6 2.4 20.3c1.6 1.1 6.6-.6 11.3-3.7s7.7-6.7 6.1-7.8c-.8-.5-2.4-.3-4.3.5'/%3E%3Cpath d='M19.6 1.6v5.2M17 4.2h5.2' stroke-width='2.1'/%3E%3C/svg%3E")!important}
+#addPlanetBtn.old246{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='13' r='8'/%3E%3Cellipse cx='11' cy='13' rx='3.4' ry='8'/%3E%3Cpath d='M3 13h16M4.4 9h13.2M4.4 17h13.2'/%3E%3Cpath d='M20 1.8v5.4M17.3 4.5h5.4' stroke-width='2'/%3E%3C/svg%3E")!important}
 #ctlBtn231{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v6M12 15v6M3 12h6M15 12h6M9.6 5.4L12 3l2.4 2.4M9.6 18.6L12 21l2.4-2.4M5.4 9.6L3 12l2.4 2.4M18.6 9.6L21 12l-2.4 2.4'/%3E%3C/svg%3E")!important}
 body.ctl231 #ctlBtn231{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")!important;background-color:#2f5fb8!important}
 #wpcGo{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='1.6'/%3E%3Cpath d='M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19'/%3E%3C/svg%3E")!important}
@@ -13442,24 +13479,24 @@ body.ctl231 #ctlBtn231{background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 #fbtn230{width:34px!important;height:34px!important;min-width:0!important;padding:0!important;border-radius:50%!important;background:#2a303c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5.5 5.5'/%3E%3C/svg%3E") center/18px 18px no-repeat!important;border:1px solid rgba(255,255,255,.08)!important;font-size:0!important;color:transparent!important;top:8px!important}
 #addPlanetBtn:active,#ctlBtn231:active,#wpcGo:active,#mb:active,#fbtn230:active{background-color:#3b4456!important;transform:scale(.94)}
 /* atmosphere card in Add / Alter body */
-#ab230 .air246{margin:8px 0 4px}
-#ab230 .air246[hidden],#ab230 .ac246[hidden]{display:none!important}
-#ab230 .at246{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border-radius:12px;border:1px solid rgba(150,200,255,.3);background:rgba(20,40,70,.55);color:#e8f3ff;cursor:pointer;text-align:left}
-#ab230 .at246 img{width:52px;height:52px;border-radius:9px;object-fit:cover;flex:none;filter:grayscale(.85) brightness(.55);transition:filter .2s}
-#ab230 .at246.on img{filter:none}
-#ab230 .at246.on{border-color:rgba(120,190,255,.85);background:rgba(36,87,168,.4)}
-#ab230 .at246 span{flex:1;display:flex;flex-direction:column;gap:2px;font:650 13.5px system-ui,sans-serif}
-#ab230 .at246 small{font:500 11.5px system-ui,sans-serif;color:#9fc4ee}
-#ab230 .sw246{width:40px;height:24px;border-radius:12px;background:rgba(255,255,255,.18);position:relative;flex:none;transition:background .2s}
-#ab230 .sw246::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
-#ab230 .at246.on .sw246{background:#2f7cf0}
-#ab230 .at246.on .sw246::after{left:19px}
-#ab230 .ac246{padding:8px 2px 0}
-#ab230 .cs246{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
-#ab230 .cs246 button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0}
-#ab230 .cs246 button.on{border-color:#fff;box-shadow:0 0 0 2px #2f7cf0}
-#ab230 .cc246{width:30px;height:30px;border-radius:50%;overflow:hidden;border:2px dashed rgba(255,255,255,.55);position:relative;box-sizing:border-box}
-#ab230 .cc246 input{position:absolute;inset:-8px;width:46px;height:46px;opacity:0;cursor:pointer}
+#atm247 .air246{margin:8px 0 4px}
+#atm247 .air246[hidden],#atm247 .ac246[hidden]{display:none!important}
+#atm247 .at246{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border-radius:12px;border:1px solid rgba(150,200,255,.3);background:rgba(20,40,70,.55);color:#e8f3ff;cursor:pointer;text-align:left}
+#atm247 .at246 img{width:52px;height:52px;border-radius:9px;object-fit:cover;flex:none;filter:grayscale(.85) brightness(.55);transition:filter .2s}
+#atm247 .at246.on img{filter:none}
+#atm247 .at246.on{border-color:rgba(120,190,255,.85);background:rgba(36,87,168,.4)}
+#atm247 .at246 span{flex:1;display:flex;flex-direction:column;gap:2px;font:650 13.5px system-ui,sans-serif}
+#atm247 .at246 small{font:500 11.5px system-ui,sans-serif;color:#9fc4ee}
+#atm247 .sw246{width:40px;height:24px;border-radius:12px;background:rgba(255,255,255,.18);position:relative;flex:none;transition:background .2s}
+#atm247 .sw246::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+#atm247 .at246.on .sw246{background:#2f7cf0}
+#atm247 .at246.on .sw246::after{left:19px}
+#atm247 .ac246{padding:8px 2px 0}
+#atm247 .cs246{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
+#atm247 .cs246 button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0}
+#atm247 .cs246 button.on{border-color:#fff;box-shadow:0 0 0 2px #2f7cf0}
+#atm247 .cc246{width:30px;height:30px;border-radius:50%;overflow:hidden;border:2px dashed rgba(255,255,255,.55);position:relative;box-sizing:border-box}
+#atm247 .cc246 input{position:absolute;inset:-8px;width:46px;height:46px;opacity:0;cursor:pointer}
 </style>
 <script id="alter-order-v245">
 /* v245: Velocity sits right under Mass and Radius, the Orbit helper below it */
