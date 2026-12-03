@@ -431,6 +431,7 @@ canvas{touch-action:none!important}
 <label class=r>Mie glow<input type=range id=q21_mie min=0 max=2 step=.05></label>
 <p class=hint id=q21stat></p></details>
 <details><summary>Sun flare &amp; red halo</summary><label class="fade-switch"><input type=checkbox id=flon><span>Sun lens flare</span></label><label class=r>Flare intensity<input type=range id=fl min=0 max=3 step=.01></label><label class=r>Red halo intensity<input type=range id=hI min=0 max=3 step=.01></label><label class=r>Halo redness (Rayleigh depth)<input type=range id=hd min=.15 max=1.4 step=.01></label><label class=r>Halo cloud breakup<input type=range id=hb min=0 max=1.5 step=.01></label><label class=r>Halo tint<input type=color id=hcol></label><p class=hint>Photographic flare: soft bloom, dense fine rays and faint lens ghosts. The flare shrinks and dims as the planet covers the sun, and vanishes at total eclipse. The red halo is the sunrise and sunset light bent around the planet, strongest when you sit in its shadow. Tint white = natural color. Cloud breakup: thick cloud decks dim and fragment the ring, mostly in its lowest layer (0 = smooth, uniform ring).</p></details>
+<details id="orbitsbox"><summary>Orbits &amp; trails</summary><label class="fade-switch"><input type=checkbox id=olOn254 checked><span>Orbit lines (each body's predicted path)</span></label><label class="fade-switch"><input type=checkbox id=trOn254 checked><span>Orbit trails (thin fading line of where each body has been)</span></label><p class=hint>Trails are drawn around the body each one orbits (a moon around its planet, a planet around its star).</p></details>
 <details><summary>Space background</summary><label class=r>Background opacity<input type=range id=skyop min=0 max=1 step=.01></label><label class="fade-switch"><input type=checkbox id=skyday><span>Hide stars in daylight when close to the surface</span></label><p class=hint>Off = the star background stays visible on the day side too, instead of fading to black.</p></details>
 <details class="data-settings"><summary>Settings &amp; data</summary><div class="globebox"><strong>Your saved globe</strong><p class="hint" id="globeStatus"></p><div class="r bt"><button type="button" id="globeDl">Download your saved globe</button><button type="button" id="globeUp">Import saved globe</button></div><label class="fade-switch"><input type=checkbox id="autores" checked><span>Auto smoothness 📱</span></label><p class="hint" id="autoresNote"></p><p class="hint">On phones and tablets only: if the phone keeps struggling, the picture resolution is lowered a little until it runs smoothly (and uses less graphics memory), and raised again when it has plenty of room. Your Graphics slider is never changed.</p><label class="fade-switch"><input type=checkbox id="autobk" checked><span>Auto backup 👮</span></label><p class="hint">When on, your saved globe downloads to your device automatically the moment it is about to be cleared (Reset Data), or as soon as the page notices the browser wiped it. On by default.</p><label class="fade-switch"><input type=checkbox id="cloudon"><span>Google Drive backup ☁</span></label><p class="hint">Backs up your whole globe (settings AND all textures, layers, clouds and maps, even 200 MB+) into a hidden app folder in your own Google Drive, using your own free Drive space. The page can only see that one hidden folder, never your other files. Sign in again after Android clears the browser, then tap Restore.</p><label class="r s">Google Client ID<input type="text" id="cloudCid" placeholder="123-abc.apps.googleusercontent.com" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;min-width:0"></label><p class="hint">Needed once: create a free Web OAuth Client ID in Google Cloud (Drive API on, this page's address as an authorised origin) and paste it here. It is public and only stored in this browser.</p><div class="r bt"><button type="button" id="cloudSign">Sign in with Google</button><button type="button" id="cloudNow">Back up now</button><button type="button" id="cloudGet">Restore from Drive</button></div><p class="hint" id="cloudMsg"></p><input type=file id="globeFile" hidden><p class="hint" id="globeMsg" role="status"></p><p class="hint" id="vaultStatus"></p></div><div class="globebox" id="txx"><strong>Planet textures &amp; file size 📦</strong><p class="hint">Export any saved planet texture as a full-globe (equirectangular) image. Lower the width or quality to make the file smaller, the size shown updates as you move the sliders.</p><label class="r s">Planet<select id="txPl"></select></label><label class="r s">Texture<select id="txKey"></select></label><label class="r">Max width <b id="txWv"></b><input type="range" id="txW" min="0" max="5" step="1" value="5"></label><label class="r">Quality <b id="txQv"></b><input type="range" id="txQ" min="10" max="100" step="1" value="85"></label><label class="r s">Format<select id="txF"><option value="jpeg">JPEG (smallest, no transparency)<option value="webp">WebP (small, keeps transparency)<option value="png">PNG (lossless, largest)</select></label><p class="hint" id="txInfo" role="status">Open this section to scan your saved textures.</p><div class="r bt"><button type="button" id="txExp">Export this texture</button></div><strong>Export entire globe (.glb) 🌍</strong><p class="hint">Downloads ONE file: your whole globe as a real 3D sphere with the planet texture, the bump map (as a normal map) and every specular layer (as a gloss map, and baked into the colour with your Specular colour) built in, with the Rayleigh atmosphere glow around it, so it looks like the globe on screen in Blender, Windows 3D viewer, Quick Look or any web viewer. Night lights, if you have them, are drawn only on the dark side (inside Globe Playground; other viewers show them all the time). The Max width and Quality sliders above shrink the file.</p><label class="fade-switch"><input type="checkbox" id="gbNt" checked><span>Include night lights (glow only on the night side in Globe Playground)</span></label><label class="fade-switch"><input type="checkbox" id="gbCl" checked><span>Include clouds (a see-through cloud shell: your cloud layers, generated and weather clouds, or Earth's built-in cloud map when 3D clouds are on)</span></label><label class="fade-switch"><input type="checkbox" id="gbLook" checked><span>Bake the globe's look into the texture (colour grading, desert glare, ocean colour, terrain relief) so the file looks like the globe, not the raw upload</span></label><label class="fade-switch"><input type="checkbox" id="gbSpec" checked><span>Show specular layers in the colour (so they are visible in any viewer, not only as shine)</span></label><label class="fade-switch"><input type="checkbox" id="gbAtm" checked><span>Include atmosphere (Rayleigh glow: blue-white halo thinning into space, plus rim light on the surface; only for planets with air)</span></label><label class="r">Atmosphere strength<input type="range" id="gbAs" min="0" max="100" step="5" value="50"></label><div class="r bt"><button type="button" id="gbExp">Export entire globe (.glb)</button></div><p class="hint" id="gbInfo" role="status"></p><strong>Shrink the saved globe download</strong><p class="hint">Slide left to make "Download your saved globe" smaller by reducing texture size and quality. Auto backups always stay full quality.</p><label class="r">Saved globe size <b id="gxLv"></b><input type="range" id="gxQ" min="0" max="4" step="1" value="0"></label><div class="r bt"><button type="button" id="gxCheck">Check size</button></div><p class="hint" id="gxInfo" role="status"></p></div><label class=r>Menu transparency<input type=range id=pnop min=.05 max=1 step=.01></label><label class=r>Inner boxes &amp; buttons transparency<input type=range id=pnin min=0 max=1 step=.01></label><p class="hint">Turn these down to see your globe through the menu while you edit it. The first fades the whole menu; the second fades the boxes, drop-downs and buttons inside it (all the way down to just their outlines).</p><p class="hint">Reset Data removes this playground's saved settings, textures, slots, and cached maps. Clear Cache removes temporary browser cache entries and repairs malformed layer metadata while keeping your saved planet data.</p><div class="r bt data-actions"><button id="resetData" type="button">Reset Data</button><button id="clearCache" type="button">Clear Cache</button></div><p class="hint" id="dataStatus" role="status"></p></details></div><div id="pf"><button id="sv">Save</button><button id="rs">Reset all</button></div></div>
 <style>
@@ -4796,7 +4797,7 @@ function mnLookStep(dt){
 const SB_AU={mercury:.387,venus:.723,earth:1,moon:1,mars:1.524,pluto:39.5,eris:68};
 const SB={rad:696000,dist:149.6e6,dir:new V(1,0,0),wp:new V(),cd:1e6,gs:1,fl:1,m:{id:'sun',isSun:true,rad:696000,name:'Sun'},g:null};
 SB.g=new T.Mesh(new T.SphereGeometry(1,64,48),new T.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,blending:T.NoBlending,uniforms:{rel:{value:new V()},tm:{value:0},cT:{value:0},cH:{value:0}/* v230 */},
- vertexShader:`uniform vec3 rel;varying vec3 vN,vL,vW;void main(){vL=normalize(position);vN=normalize(mat3(modelMatrix)*normal);vec3 w=rel+mat3(modelMatrix)*position;vW=w;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*w,1.);}`,
+ vertexShader:`uniform vec3 rel;varying vec3 vN,vL,vW;void main(){vL=normalize(position);vN=normalize(mat3(modelMatrix)*normal);vec3 w=rel+mat3(modelMatrix)*position;vW=w;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*w,1.);gl_Position.z=gl_Position.w*.99999;/* v254: a star sits at the far plane, so a planet in front always hides it */}`,
  fragmentShader:`uniform float tm,cT,cH;varying vec3 vN,vL,vW;
 float hh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float nz(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1.,0.,0.)),f.x),mix(hh(i+vec3(0.,1.,0.)),hh(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(hh(i+vec3(0.,0.,1.)),hh(i+vec3(1.,0.,1.)),f.x),mix(hh(i+vec3(0.,1.,1.)),hh(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
@@ -8176,7 +8177,7 @@ try{const mc=document.getElementById('modelControls'),host=mc&&mc.parentElement;
 const CATS=[['explore','🌍','Explore'],['look','🎨','Look'],['objects','💥','Impacts'],['data','💾','Data'],['all','📋','All']];/* v252: planet sections are under the layers button */
 const MAP=[
 ['world','🌍','explore'],['camera','🎥','explore'],['movement','🕹️','explore'],['planet orientation','🧭','explore'],
-['graphics','🖥️','look'],['ground tile','🌱','look'],['ground texture','🪨','look'],['light','☀️','look'],['sun flare','☀️','look'],['space background','🌌','look'],['art reference','🖼️','look'],
+['orbits','🪐','look'],['graphics','🖥️','look'],['ground tile','🌱','look'],['ground texture','🪨','look'],['light','☀️','look'],['sun flare','☀️','look'],['space background','🌌','look'],['art reference','🖼️','look'],
 ['big models impact','💥','objects'],['asteroids','☄️','objects'],
 ['export','📤','data'],['settings','💾','data'],
 ['fall','🪂','planet'],['time of day','🌅','planet'],['atmosphere','🌤️','planet'],['surface','🏔️','planet'],['ocean','🌊','planet'],['live water','💧','planet'],['volcano','🌋','planet'],['weather','⛈️','planet'],['clouds','☁️','planet'],['landscape','🌄','planet'],['night side','🌃','planet'],
@@ -12484,7 +12485,7 @@ function toRails(m){   // a proxy without a body (restored after a crash, or los
  m.per=clampN(TAU*Math.sqrt(Math.pow(d*R,3)/gm)/86400,(MN_PER&&MN_PER[0])||.05,(MN_PER&&MN_PER[1])||5000);try{mnApply(m);mnPersist()}catch(e){}}
 // after the moon system placed everything: each proxy is lit by its own brightest star; stars get their glow, disc and light
 const SV=new Map();let starGeo=null;
-const STAR_VS=`uniform vec3 rel;varying vec3 vN,vL,vW;void main(){vL=normalize(position);vN=normalize(mat3(modelMatrix)*normal);vec3 w=rel+mat3(modelMatrix)*position;vW=w;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*w,1.);}`;
+const STAR_VS=`uniform vec3 rel;varying vec3 vN,vL,vW;void main(){vL=normalize(position);vN=normalize(mat3(modelMatrix)*normal);vec3 w=rel+mat3(modelMatrix)*position;vW=w;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*w,1.);gl_Position.z=gl_Position.w*.99999;/* v254: a star sits at the far plane, so a planet in front always hides it */}`;
 const STAR_FS=`uniform float tm,Rp,cT,cH;uniform vec3 sc,pc;varying vec3 vN,vL,vW;
 float hh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float nz(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hh(i),hh(i+vec3(1.,0.,0.)),f.x),mix(hh(i+vec3(0.,1.,0.)),hh(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(hh(i+vec3(0.,0.,1.)),hh(i+vec3(1.,0.,1.)),f.x),mix(hh(i+vec3(0.,1.,1.)),hh(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
@@ -12717,12 +12718,21 @@ function gridHit(x,y){const N=GR.N;if(!N)return null;xf();const ray=mnRay(x,y),c
  const hit=ray.origin.clone().addScaledVector(ray.direction,t).sub(P.position).applyQuaternion(P.quaternion.clone().invert()),F=focusB(),r=fromPf(hit);return[r[0]+F.pos[0],N.pos[1],r[2]+F.pos[2]]}
 function parentAt(pos,N){if(AB.type==='star')return get(defPar('star'));if(AB.type==='moon')return N;
  const pq=olPull(N);if(pq){const H=len3(sub3(N.pos,pq.pos))*Math.cbrt(N.mass/(3*pq.mass));if(len3(sub3(pos,N.pos))<.5*H)return N}return get(defPar(AB.type))||N}
+/* v254: moving a body keeps its velocity (speed and angle to the orbit, turning with it), as in reality: moved closer to
+   its star it is too fast for a circle there and swings out on an ellipse; moved farther out it is too slow and falls in.
+   A new parent gets the same absolute velocity, expressed relative to that parent. */
+function rotAim254(d){const a=AB.aim;if(!a||!d)return;const c=Math.cos(d),s=Math.sin(d);AB.aim=[a[0]*c+a[2]*s,a[1],-a[0]*s+a[2]*c]}
+function velKeep254(op,np,oPhi,vOld,oPos){if(!op||!np)return;
+ if(op===np){rotAim254(AB.phi-oPhi);return}
+ const vr=[op.vel[0]+vOld[0]-np.vel[0],op.vel[1]+vOld[1]-np.vel[1],op.vel[2]+vOld[2]-np.vel[2]],m=len3(vr);if(!(m>0))return;AB.aim=vr.map(x=>x/m);setVel(m);
+ if(oPos){const r=sub3(oPos,np.pos);if(Math.hypot(r[0],r[2])>0)rotAim254(AB.phi-Math.atan2(-r[2],r[0]))}}/* turned with the move, as seen from the new parent */
 function placeAt(x,y,inGrid,strict){const N=GR.N;if(!N)return false;const pos=gridHit(x,y);if(!pos)return false;let dN=Math.hypot(pos[0]-N.pos[0],pos[2]-N.pos[2]);const mn=N.radius*1.3+AB.rad;
  if(dN<mn){if(strict||!(dN>0))return false;const k=mn/dN;pos[0]=N.pos[0]+(pos[0]-N.pos[0])*k;pos[2]=N.pos[2]+(pos[2]-N.pos[2])*k;dN=mn}if(inGrid&&dN>GR.E*1.05)return false;
  let p=parentAt(pos,N);if(!p||(AB.edit&&p.id===AB.edit))p=N;if(!p||(AB.edit&&p.id===AB.edit))return false;
  const dd=sub3(pos,p.pos),dist=Math.hypot(dd[0],dd[2]);if(!(dist>0))return false;
+ const op=get(AB.par),oPhi=AB.phi,vOld=vdir().map(x=>x*AB.vel),oo=offs(),oPos=op?[op.pos[0]+oo[0],op.pos[1]+oo[1],op.pos[2]+oo[2]]:null;
  const chg=AB.par!==p.id;AB.par=p.id;const [lo,hi]=dRange();AB.dist=clampN(dist,lo,hi);AB.phi=Math.atan2(-dd[2],dd[0]);AB.yoff=dd[1];AB.autoPhi=false;
- if(chg)buildPar();if(AB.follow)setVel(orbitV());Q('[data-k=d]').value=ul(AB.dist,lo,hi);info();return true}
+ if(!AB.follow)velKeep254(op,p,oPhi,vOld,oPos);if(chg)buildPar();if(AB.follow)setVel(orbitV());Q('[data-k=d]').value=ul(AB.dist,lo,hi);info();return true}
 /* camera tween (planet view): lat / lon / pitch */
 let camTw=0;function camTo(la,lo,pt,ms,done){const t0=performance.now(),a={la:st.lat,lo:st.lon,pt:st.pt},tok=++camTw,dl=((lo-a.lo+Math.PI)%TAU+TAU)%TAU-Math.PI;
  (function step(){if(tok!==camTw)return;const u=Math.min(1,(performance.now()-t0)/ms),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;st.lat=a.la+(la-a.la)*e;st.lon=a.lo+dl*e;st.pt=a.pt+(pt-a.pt)*e;tgt=0;st.pv=[0,0];
@@ -12830,8 +12840,8 @@ addEventListener('pointermove',e=>{const d=AB.drag;if(!AB.on||!d||e.pointerId!==
  const pc=toPf(sub3(p.pos,F.pos),new V3()).applyQuaternion(P.quaternion).add(P.position),nrm=toPf([0,1,0],new V3()).applyQuaternion(P.quaternion),den=ray.direction.dot(nrm);
  let done=false;try{done=placeAt(e.clientX,e.clientY,false)}catch(er){}const [lo,hi]=dRange();
  if(!done&&Math.abs(den)>.12){const t=pc.clone().sub(camP).dot(nrm)/den;if(t>0){const hit=camP.clone().addScaledVector(ray.direction,t).sub(P.position).applyQuaternion(P.quaternion.clone().invert()),inr=fromPf(hit),dd=sub3(inr,sub3(p.pos,F.pos)),dist=Math.hypot(dd[0],dd[2]);
-  if(dist>lo*.5&&dist<hi*2){AB.dist=clampN(dist,lo,hi);AB.phi=Math.atan2(-dd[2],dd[0]);done=true}}}
- if(!done){AB.phi=d.phi+(e.clientX-d.x)*.012;AB.dist=clampN(d.dist*Math.exp(-(e.clientY-d.y)*.008),lo,hi)}
+  if(dist>lo*.5&&dist<hi*2){const oPhi=AB.phi;AB.dist=clampN(dist,lo,hi);AB.phi=Math.atan2(-dd[2],dd[0]);if(!AB.follow)rotAim254(AB.phi-oPhi);done=true}}}
+ if(!done){const oPhi=AB.phi;AB.phi=d.phi+(e.clientX-d.x)*.012;AB.dist=clampN(d.dist*Math.exp(-(e.clientY-d.y)*.008),lo,hi);if(!AB.follow)rotAim254(AB.phi-oPhi)}
  if(AB.follow)setVel(orbitV());Q('[data-k=d]').value=ul(AB.dist,lo,hi);info()},true);
 const dragEnd=e=>{if(e.__p230)return;const d=AB.drag;if(d&&e.pointerId===d.id)AB.drag=null};
 let gTap253=null;addEventListener('pointerdown',e=>{gTap253=null;if(!AB.on||e.target!==cvs||!e.isPrimary||AB.mode241||(AB.drag&&AB.drag.id===e.pointerId))return;gTap253={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}},true);
@@ -12981,7 +12991,7 @@ function applyAlter(p){const b=get(AB.edit);if(!b||!b.alive){closeAdd(false);ret
   const m=b.mn&&MN.items.find(x=>x.id===b.mn);if(m&&m.name!==bodyName(b)){m.name=bodyName(b);try{mnPersist()}catch(e){}}
   if(b.id==='sun'){try{syncSun()}catch(e){}}
   const k='x_'+b.id;if(XB[k]){XB[k]=xbEntry(b);xbSave()}   // the body's own globe gets its new size next time it is opened
-  SYS.dirty=1;saveNow();const n=bodyName(b);closeAdd(true);pickRef(false);note('✔ '+n+' altered.',2500)}
+  SYS.dirty=1;saveNow();const n=bodyName(b);try{trDrop(b.id)}catch(e){}closeAdd(true);pickRef(false);note('✔ '+n+' altered.',2500)}
  catch(e){err('alter',e)}}
 
 // ---------- "+ Add body" pill (the old round add-planet button, restyled; its old mode stays in the code for saved gravity planets)
@@ -13020,6 +13030,34 @@ function olTick(){requestAnimationFrame(olTick);try{
  for(const [id,L] of OL.lines)if(!seen.has(id)){sc.remove(L);L.geometry.dispose();L.material.dispose();OL.lines.delete(id)}
 }catch(e){err('orbits',e)}}
 requestAnimationFrame(olTick);
+/* v254: orbit trails - a thin line fading behind each body, kept relative to the body it orbits (so a moon's trail circles its planet) */
+const TRL={on:true,m:new Map(),NP:240,STEP:Math.PI/180};try{TRL.on=localStorage.getItem('ls3d_trail254')!=='0'}catch(e){}
+function trDrop(id){const t=TRL.m.get(id);if(!t)return;try{sc.remove(t.line);t.line.geometry.dispose();t.line.material.dispose()}catch(e){}TRL.m.delete(id)}
+function trTick(){requestAnimationFrame(trTick);try{
+ const bc=document.body.classList,show=TRL.on&&!bc.contains('uioff229')&&!bc.contains('cinp')&&!(typeof FALL!=='undefined'&&FALL.on);const seen=new Set();
+ if(show&&SYS.bodies.length&&focusB()){xf();const a=Math.min(st.alt,3e9),R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85,w=new V3(),NP=TRL.NP;
+  for(const b of SYS.bodies){if(!b.alive||isStar(b))continue;const p=olParent(b);if(!p)continue;const r=sub3(b.pos,p.pos),rr=len3(r);if(!(rr>0))continue;
+   let t=TRL.m.get(b.id);
+   if(!t){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((NP+1)*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array((NP+1)*3),3));
+    const line=new THREE.Line(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));line.frustumCulled=false;line.renderOrder=20;sc.add(line);
+    t={line,pts:[],par:p.id,col:new THREE.Color(olColor(b))};TRL.m.set(b.id,t)}
+   if(t.par!==p.id){t.pts.length=0;t.par=p.id}
+   const L_=t.pts[t.pts.length-1];
+   if(L_){const lr=len3(L_),cs=(L_[0]*r[0]+L_[1]*r[1]+L_[2]*r[2])/(lr*rr),jump=len3(sub3(r,L_))>1.3*rr||Math.abs(rr/lr-1)>.6;
+    if(jump)t.pts.length=0;else if(cs<Math.cos(TRL.STEP)||Math.abs(rr/lr-1)>.02){t.pts.push(r);if(t.pts.length>NP)t.pts.shift()}}
+   else t.pts.push(r);
+   const A=t.line.geometry.attributes.position.array,C=t.line.geometry.attributes.color.array,n=t.pts.length;let k=0;
+   for(let i=0;i<=n;i++){const q=i<n?t.pts[i]:r;worldOf([p.pos[0]+q[0],p.pos[1]+q[1],p.pos[2]+q[2]],camP,lim,w);A[k]=w.x;A[k+1]=w.y;A[k+2]=w.z;
+    const f=Math.pow((i+1)/(n+1),1.6)*.85;C[k]=t.col.r*f;C[k+1]=t.col.g*f;C[k+2]=t.col.b*f;k+=3}
+   t.line.geometry.setDrawRange(0,n+1);t.line.geometry.attributes.position.needsUpdate=true;t.line.geometry.attributes.color.needsUpdate=true;t.line.visible=n>1;seen.add(b.id)}}
+ for(const id of [...TRL.m.keys()])if(!seen.has(id)){const t=TRL.m.get(id),b=get(id);if(!show&&b&&b.alive&&TRL.on){t.line.visible=false;continue}trDrop(id)}
+}catch(e){err('trails',e)}}
+requestAnimationFrame(trTick);
+/* the two switches in ☰ > Look > Orbits & trails */
+{const ol=document.getElementById('olOn254'),tr=document.getElementById('trOn254');
+ if(ol){ol.checked=OL.on;ol.addEventListener('change',()=>{OL.on=ol.checked;try{localStorage.setItem('ls3d_orb233',OL.on?'1':'0')}catch(_){}try{olBtn()}catch(_){}})}
+ if(tr){tr.checked=TRL.on;tr.addEventListener('change',()=>{TRL.on=tr.checked;try{localStorage.setItem('ls3d_trail254',TRL.on?'1':'0')}catch(_){}if(!TRL.on)for(const id of [...TRL.m.keys()])trDrop(id)})}
+ fp.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-a="orb"]');if(t&&ol)setTimeout(()=>{ol.checked=OL.on},0)},true)}
 let fT=0,fRows=[];
 function allBodies(){const out=[],F=focusB(),R=homeR(),camP=new V3(0,st.alt,0);xf();
  const w=b=>toPf(sub3(b.pos,F.pos),new V3()).applyQuaternion(P.quaternion).add(P.position);
