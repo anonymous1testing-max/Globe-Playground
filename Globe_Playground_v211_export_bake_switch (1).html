@@ -12852,9 +12852,9 @@ function info(){const M=AB.type==='star'?MSUN:MEARTH,rho=AB.mass/(4/3*Math.PI*Ma
  Q('[data-a=go]').disabled=!(AB.dist>0&&p);
  try{if(AB.mode241&&!BAR241.hidden){const sp=BAR241.querySelector('span');sp.textContent=AB.mode241==='pos'?'Tap or drag to place it · '+fmtKm(AB.dist)+' from '+bodyName(p):'Drag from the body to aim it · '+fmtSig(AB.vel,3)+' km/s (longer = faster)'}}catch(e){}}
 function setType(t){AB.type=t;AB.autoPhi=true;AB.par=defPar(t);AB.retro=0;AB.lock=t==='moon'?1:0;AB.ecc=0;AB.inc=0;AB.file=null;
- Q('.nm').value=nextName(t);setPreset(PRE[t][0].k);AB.dist=defDist();AB.phi=defPhi();buildPar();applyOrbit();syncSliders();frameParent()}
-function frameParent(){const p=get(AB.par),F=focusB();if(!p)return;try{
- if(p===F){if(MN.cam)mnEnd(true);tgt=0;st.pv=[0,0];const R=homeR();st.zt=clampN(AB.dist*3,R*2.2,R*120);st.zr=2.6;MN.look=null;try{CIN.hold=0}catch(e){}AB.flew=false}
+ Q('.nm').value=nextName(t);setPreset(PRE[t][0].k);AB.dist=defDist();AB.phi=defPhi();buildPar();applyOrbit();syncSliders();AB.framed=false/* v247: opening the panel or picking a type never moves the camera; Adjust position does */}
+function frameParent(){AB.framed=true;const p=get(AB.par),F=focusB();if(!p)return;try{
+ if(p===F){if(MN.cam)mnEnd(true);if(!AB.cam0)AB.cam0=st.zt||st.alt;tgt=0;st.pv=[0,0];const R=homeR();st.zt=clampN(AB.dist*3,R*2.2,R*120);st.zr=2.6;MN.look=null;try{CIN.hold=0}catch(e){}AB.flew=false}
  else{const m=p.id==='sun'?SB.m:MN.items.find(x=>x.id===p.mn);if(!m)return;mnFlyTo(m);if(MN.cam){MN.cam.d=Math.max(p.radius*3.4,AB.dist*2.3);MN.cam.pitch=.75}AB.flew=true}}catch(e){err('frame',e)}}
 function openAdd(type){
  if(AB.on){return}try{if(FALL.on||CIN.playing)return}catch(e){}
@@ -12867,7 +12867,7 @@ function openAdd(type){
  setType(TYPES.includes(type)?type:'planet');const tok=++gTok;requestAnimationFrame(()=>ghostTick(tok))}   // v230: one placement loop per opening
 function closeAdd(launched){if(!AB.on)return;AB.on=false;if(AB.edit){AB.edit=null;panel.classList.remove('alt244');Q('.hd b').textContent='Add body';Q('[data-a=go]').textContent='🚀 Launch';panel.setAttribute('aria-label','Add body');if(gtex===null&&ghost)ghost.material.map=null}try{adjEnd241()}catch(e){}try{if(arrow241){sc.remove(arrow241);arrow241.dispose&&arrow241.dispose();arrow241=null}}catch(e){}panel.hidden=true;document.body.classList.remove('addb230');if(AB.ar!==undefined)S.ar=AB.ar;window.__arHold230=null;
  try{sc.remove(ghost);ghost.geometry.dispose();ghost.material.dispose();sc.remove(gline);gline.geometry.dispose();gline.material.dispose()}catch(e){}ghost=gline=null;if(gtex){gtex.dispose();gtex=null}
- if(!launched&&AB.flew){try{mnBack()}catch(e){}}AB.drag=null}
+ if(!launched&&AB.flew){try{mnBack()}catch(e){}}else if(!launched&&AB.cam0){st.zt=AB.cam0;st.zr=2.6}AB.cam0=0;AB.drag=null}
 // ghost + predicted orbit, drawn in world space (pulled inside the far plane along the line of sight, so they keep their screen position)
 const _g=new V3();
 function worldOf(inert,camP,lim,out){const F=focusB();toPf(sub3(inert,F.pos),out).applyQuaternion(P.quaternion).add(P.position);const d=out.distanceTo(camP);if(d>lim){out.sub(camP).multiplyScalar(lim/d).add(camP);return lim/d}return 1}
@@ -12899,7 +12899,7 @@ function autoPhi(p,camP,lim){const W=innerWidth,H=innerHeight,pr=panel.getBoundi
 let arrow241=null;const ADJ241=document.createElement('div');ADJ241.className='adj241';ADJ241.innerHTML='<button type="button" data-x="pos">✥ Adjust position</button><button type="button" data-x="dir">➚ Adjust direction</button>';
 const BAR241=document.createElement('div');BAR241.className='bar241';BAR241.hidden=true;BAR241.innerHTML='<span></span><button type="button" data-x="done">Done</button>';
 {const ft=panel.querySelector('.ft');panel.insertBefore(ADJ241,ft);panel.insertBefore(BAR241,ft)}
-function adjStart241(m){AB.mode241=m;panel.classList.add('adjm241');BAR241.hidden=false;BAR241.querySelector('span').textContent=m==='pos'?'Tap or drag anywhere to place the body':'Drag from the body to aim it · longer = faster';try{info()}catch(e){}}
+function adjStart241(m){if(m==='pos'&&!AB.framed)frameParent();AB.mode241=m;panel.classList.add('adjm241');BAR241.hidden=false;BAR241.querySelector('span').textContent=m==='pos'?'Tap or drag anywhere to place the body':'Drag from the body to aim it · longer = faster';try{info()}catch(e){}}
 function adjEnd241(){AB.mode241=null;AB.aimDrag=null;panel.classList.remove('adjm241');BAR241.hidden=true;try{info()}catch(e){}}
 ADJ241.addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b||!AB.on)return;e.stopPropagation();adjStart241(b.dataset.x)});
 BAR241.addEventListener('click',e=>{const b=e.target.closest('button[data-x=done]');if(!b)return;e.stopPropagation();adjEnd241()});
@@ -13015,7 +13015,7 @@ function openAlter(id){const b=get(id);if(!canAlter(id))return false;if(AB.on)cl
  AB.vel=clampN(vv,VEL[0],VEL[1]);AB.aim=vv>0?v.map(x=>x/vv):null;AB.follow=false;AB.autoPhi=false;AB.retro=(r[2]*v[0]-r[0]*v[2])<0?1:0;
  try{const m=b.id==='sun'?null:MN.items.find(x=>x.id===b.mn);if(ghost){if(gtex){gtex.dispose();gtex=null}if(b.main){try{const im=bt&&bt.img,c=document.createElement('canvas');c.width=512;c.height=256;if(im)c.getContext('2d').drawImage(im,0,0,512,256);gtex=new THREE.CanvasTexture(c);ghost.material.map=gtex;ghost.material.color.set(0xffffff)}catch(e){}}else if(m&&m.tex){ghost.material.map=m.tex;ghost.material.color.set(0xffffff)}else if(b.type==='star'){ghost.material.map=null;ghost.material.color.setRGB(...kRGB(AB.temp))}ghost.material.needsUpdate=true}}catch(e){}
  Q('.nm').value=bodyName(b);const tn=TNAME[b.type]||'Body';Q('.hd b').textContent='Alter '+bodyName(b);Q('[data-a=go]').textContent='✔ Apply';panel.setAttribute('aria-label','Alter '+tn.toLowerCase());panel.classList.add('alt244');
- syncSliders();frameParent();return true}
+ syncSliders();AB.framed=false;return true}
 function applyAlter(p){const b=get(AB.edit);if(!b||!b.alive){closeAdd(false);return}
  try{const o=offs(),vd=vdir();
   if(b.main){/* v245: the globe planet's mass and radius live in the physics settings (Gravity tab) */const dm=Math.abs(AB.mass/b.mass-1)>1e-6,dr=Math.abs(AB.rad/b.radius-1)>1e-6;if(dm||dr){try{PHYS.set(S.body,dm?AB.mass/MEARTH:null,dr?AB.rad:null)}catch(e){err('alter globe',e)}}refreshHome()}
