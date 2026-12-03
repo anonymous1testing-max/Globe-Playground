@@ -12170,7 +12170,7 @@ function hideChip(){chip.classList.remove('on');chipFor=null;clearTimeout(chipT)
 function atmId(f){try{const id=!f?null:f.k==='planet'?SOL2.focusId():f.k==='sun'?null:f.m&&f.m.nb;return id&&window.SOL2&&SOL2.canAtm&&SOL2.canAtm(id)?id:null}catch(e){return null}}
 function alterId(f){try{const id=!f?null:f.k==='sun'?'sun':f.k==='planet'?SOL2.focusId():f.m&&f.m.nb;return id&&window.SOL2&&SOL2.canAlter&&SOL2.canAlter(id)?id:null}catch(e){return null}}
 function showChip(f,x,y){/* v235: two buttons next to the body: Follow and Center. They stay (and move with the body) until you tap somewhere that is not a body */chipFor=f;const nm=nameOf(f);
-  chip.innerHTML='<button type="button" data-c="fol" aria-label="Follow '+nm.replace(/"/g,'')+'">Follow</button><button type="button" data-c="ctr" aria-label="Center '+nm.replace(/"/g,'')+'">Center</button>'+(alterId(f)?'<button type="button" class="ic245b" data-c="alt" title="Alter '+nm.replace(/"/g,'')+'" aria-label="Alter '+nm.replace(/"/g,'')+'"><svg class="ic245" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="6.4" cy="12" r="3.3"/><path d="M3 5.3A7.5 7.5 0 1 1 3 18.7"/><path d="M14.2 3.8A10.7 10.7 0 0 1 14.2 20.2"/><circle cx="13.9" cy="12" r="1.7" fill="#2a303c"/><circle cx="18" cy="12" r="1.1" fill="currentColor" stroke="#2a303c" stroke-width="1"/><circle cx="21.3" cy="12" r=".95" fill="currentColor" stroke="none"/></svg></button>':'')+(atmId(f)?'<button type="button" class="ic247" data-c="atm" title="Atmosphere of '+nm.replace(/"/g,'')+'" aria-label="Atmosphere of '+nm.replace(/"/g,'')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><ellipse cx="12" cy="12" rx="3.7" ry="8.6"/><path d="M3.4 12h17.2M4.8 7.6h14.4M4.8 16.4h14.4"/></svg></button>':'');chip.classList.add('on');chipXY=[x,y];placeChip(true)}
+  chip.innerHTML='<button type="button" data-c="fol" aria-label="Follow '+nm.replace(/"/g,'')+'">Follow</button><button type="button" data-c="ctr" aria-label="Center '+nm.replace(/"/g,'')+'">Center</button>'+(alterId(f)?'<button type="button" class="ic245b" data-c="alt" title="Alter '+nm.replace(/"/g,'')+'" aria-label="Alter '+nm.replace(/"/g,'')+'"><svg class="ic245" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="6.4" cy="12" r="3.3"/><path d="M3 5.3A7.5 7.5 0 1 1 3 18.7"/><path d="M14.2 3.8A10.7 10.7 0 0 1 14.2 20.2"/><circle cx="13.9" cy="12" r="1.7" fill="#2a303c"/><circle cx="18" cy="12" r="1.1" fill="currentColor" stroke="#2a303c" stroke-width="1"/><circle cx="21.3" cy="12" r=".95" fill="currentColor" stroke="none"/></svg></button>':'')+(atmId(f)?'<button type="button" class="ic247" data-c="set" title="Settings of '+nm.replace(/"/g,'')+'" aria-label="Settings of '+nm.replace(/"/g,'')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/><rect x="6.2" y="4.4" width="3.4" height="4.2" rx="1" fill="#2a303c"/><rect x="13.8" y="9.9" width="3.4" height="4.2" rx="1" fill="#2a303c"/><rect x="8.4" y="15.4" width="3.4" height="4.2" rx="1" fill="#2a303c"/></svg></button>':'')+(atmId(f)?'<button type="button" class="ic247" data-c="atm" title="Atmosphere of '+nm.replace(/"/g,'')+'" aria-label="Atmosphere of '+nm.replace(/"/g,'')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><ellipse cx="12" cy="12" rx="3.7" ry="8.6"/><path d="M3.4 12h17.2M4.8 7.6h14.4M4.8 16.4h14.4"/></svg></button>':'');chip.classList.add('on');chipXY=[x,y];placeChip(true)}
 let chipXY=[0,0];function chipKey(f){return!f?null:f.k==='planet'?'planet':f.k==='sun'?'sun':f.m?'m:'+f.m.id:null}
 function placeChip(force){if(!chip.classList.contains('on'))return;const w=chip.offsetWidth||170,h=chip.offsetHeight||40;let x=innerWidth/2,y=72;
   /* v238: Follow / Center sit at the top, just under the info card */{const cr=card.getBoundingClientRect();if(cr.height){x=(cr.left+cr.right)/2;y=cr.bottom+8}}
@@ -12187,7 +12187,7 @@ function centerBody(f){if(f.k==='planet'){followBody(f);return}const m=f.k==='su
   const c=MN.cam;if(c&&c.mode!=='back'){if(c.id===m.id)return;const h=planetHere();MN.cam=null;MN.near=0;MN.saved=null;st.lat=h.lat;st.lon=h.lon;st.alt=st.zt=h.alt;st.pv=[0,0];tgt=0;try{mnHud(true)}catch(e){}}
   let n=0;(function wait(){if(++n<3){requestAnimationFrame(wait);return}MN.look=null;try{mnLook(m)}catch(e){}})()}
 
-chip.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-c]');const f=chipFor;if(!b||!f)return;e.stopPropagation();try{if(b.dataset.c==='alt'){const id=alterId(f);hideChip();setOpen(false);if(id)SOL2.openAlter(id)}else if(b.dataset.c==='atm'){const id=atmId(f);hideChip();setOpen(false);if(id)SOL2.openAtm(id)}else if(b.dataset.c==='fol')followBody(f);else centerBody(f)}catch(err){console.warn('follow/center',err)}});
+chip.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-c]');const f=chipFor;if(!b||!f)return;e.stopPropagation();try{if(b.dataset.c==='alt'){const id=alterId(f);hideChip();setOpen(false);if(id)SOL2.openAlter(id)}else if(b.dataset.c==='atm'){const id=atmId(f);hideChip();setOpen(false);if(id)SOL2.openAtm(id)}else if(b.dataset.c==='set'){const id=atmId(f);hideChip();setOpen(false);if(id)SOL2.openSet(id)}else if(b.dataset.c==='fol')followBody(f);else centerBody(f)}catch(err){console.warn('follow/center',err)}});
 document.addEventListener('pointerdown',e=>{if(chip.classList.contains('on')&&!chip.contains(e.target)&&e.target!==r.domElement)hideChip()},true);
 
 // ---------- customize mode: the menu with only this world's settings
@@ -12786,7 +12786,6 @@ panel.innerHTML='<div class="hd"><b>Add body</b><button type="button" class="mn"
  '<div class="row"><span>Name</span><input type="text" class="nm" maxlength="24" autocomplete="off" enterkeyhint="done"></div>'+
  '<div class="sl"><span>Mass</span><input type="range" min="0" max="1000" data-k="m"><output data-o="m"></output></div>'+
  '<div class="sl"><span>Radius</span><input type="range" min="0" max="1000" data-k="r"><output data-o="r"></output></div>'+
- '<div class="sl tl248"><span>Axis tilt</span><input type="range" min="0" max="1800" data-q="tl" aria-label="Axis tilt"><output data-o="tl"></output></div>'+
  '<div class="sl st"><span>Temperature</span><input type="range" min="0" max="1000" data-k="t"><output data-o="t"></output></div>'+
  '<p class="note den"></p>'+
  '<div class="lbl">Orbit helper</div>'+
@@ -12838,7 +12837,7 @@ function seg(g,v){QA('[data-g="'+g+'"] button').forEach(b=>b.classList.toggle('o
 function syncSliders(){const R=RANGE[AB.type],M=AB.type==='star'?MSUN:MEARTH;
  Q('[data-k=m]').value=ul(clampN(AB.mass/M,R.m[0],R.m[1]),R.m[0],R.m[1]);Q('[data-k=r]').value=ul(clampN(AB.rad,R.r[0],R.r[1]),R.r[0],R.r[1]);Q('[data-k=t]').value=ul(clampN(AB.temp,2000,40000),2000,40000);
  Q('[data-k=e]').value=Math.round(AB.ecc*1000);Q('[data-k=i]').value=Math.round(AB.inc*180/Math.PI*10);const [lo,hi]=dRange();Q('[data-k=d]').value=ul(clampN(AB.dist,lo,hi),lo,hi);Q('[data-k=v]').value=ul(clampN(AB.vel,VEL[0],VEL[1]),VEL[0],VEL[1]);
- Q('.sl.st').hidden=AB.type!=='star';Q('.tl248').hidden=AB.type==='star';Q('[data-q=tl]').value=Math.round((+AB.tilt||0)*10);Q('[data-o=tl]').textContent=(+AB.tilt||0).toFixed(1)+'°';Q('.seg.ns').hidden=AB.type==='star';seg('type',AB.type);seg('dir',AB.retro?1:0);seg('lock',AB.lock?1:0);info()}
+ Q('.sl.st').hidden=AB.type!=='star';Q('.seg.ns').hidden=AB.type==='star';seg('type',AB.type);seg('dir',AB.retro?1:0);seg('lock',AB.lock?1:0);info()}
 function info(){const M=AB.type==='star'?MSUN:MEARTH,rho=AB.mass/(4/3*Math.PI*Math.pow(AB.rad*1000,3));
  Q('[data-o=m]').textContent=fmtSig(AB.mass/M,3)+(AB.type==='star'?' Suns':' Earths');Q('[data-o=r]').textContent=fmtSig(AB.rad,3)+' km';Q('[data-o=t]').textContent=Math.round(AB.temp).toLocaleString('en-US')+' K';
  Q('.den').textContent='Density '+fmtSig(rho,3)+' kg/m³'+(AB.type==='star'?' · '+fmtSig(lumOf(AB.rad,AB.temp),3)+' × the Sun\'s light':'')+(AB.type!=='star'?' · surface gravity '+fmtSig(G*AB.mass/(AB.rad*AB.rad)*1000,3)+' m/s²':'');
@@ -12854,7 +12853,7 @@ function frameParent(){AB.framed=true;const p=get(AB.par),F=focusB();if(!p)retur
  if(p===F){if(MN.cam)mnEnd(true);if(!AB.cam0)AB.cam0=st.zt||st.alt;tgt=0;st.pv=[0,0];const R=homeR();st.zt=clampN(AB.dist*3,R*2.2,R*120);st.zr=2.6;MN.look=null;try{CIN.hold=0}catch(e){}AB.flew=false}
  else{const m=p.id==='sun'?SB.m:MN.items.find(x=>x.id===p.mn);if(!m)return;mnFlyTo(m);if(MN.cam){MN.cam.d=Math.max(p.radius*3.4,AB.dist*2.3);MN.cam.pitch=.75}AB.flew=true}}catch(e){err('frame',e)}}
 function openAdd(type){
- if(AB.on){return}try{closeAtm()}catch(e){}try{if(FALL.on||CIN.playing)return}catch(e){}
+ if(AB.on){return}try{closeAtm()}catch(e){}try{closeSet()}catch(e){}try{if(FALL.on||CIN.playing)return}catch(e){}
  try{$('pn').classList.remove('on')}catch(e){}closeFind();try{if(window.UI229){UI229.setOpen(false)}}catch(e){}
  if(document.body.classList.contains('uioff229')&&window.UI229)UI229.setUi(true);
  AB.on=true;AB.aim=null;AB.mode241=null;AB.edit=null;AB.yoff=0;AB.ar=S.ar;window.__arHold230=S.ar;S.ar=0;   /* v230: the app's save writes the held value, so Auto rotate is never saved as off */
@@ -12872,8 +12871,7 @@ function worldOf(inert,camP,lim,out){const F=focusB();toPf(sub3(inert,F.pos),out
 let gN=0,gTok=0,axL=[];const _ax=new V3(),_ay=new V3();
 /* v248: the body's spin axis through the ghost (blue = north, white = south), tilted by Axis tilt */
 function axisTick(){if(!axL.length||!ghost)return;const t=(+AB.tilt||0)*Math.PI/180,b=AB.edit&&get(AB.edit);
- if(b&&b.main){_ax.set(0,1,0).applyAxisAngle(_ay.set(1,0,0),t-(+S.tilt||0)*Math.PI/180).applyQuaternion(P.quaternion)}
- else{toPf([0,Math.cos(t),Math.sin(t)],_ax).applyQuaternion(P.quaternion)}_ax.normalize();
+ toPf([0,Math.cos(t),-Math.sin(t)],_ax).applyQuaternion(P.quaternion).normalize();
  const L=ghost.scale.x*1.7,a=Math.min(st.alt,3e9),dc=ghost.position.distanceTo(_ay.set(0,a,0)),w=Math.max(L*.012,dc*.0016);
  [1,-1].forEach((sg,i)=>{const m=axL[i];m.position.copy(ghost.position);m.quaternion.setFromUnitVectors(_ay.set(0,1,0),_ax.clone().multiplyScalar(sg));m.scale.set(w,L,w);m.visible=AB.type!=='star'})}
 function ghostTick(tok){if(tok!==gTok||!AB.on||!ghost)return;requestAnimationFrame(()=>ghostTick(tok));try{
@@ -13034,7 +13032,44 @@ AQ('.cs246').addEventListener('click',e=>{const x=e.target.closest('[data-c]');i
 AQ('.cc246 input').addEventListener('input',e=>{if(AT.air){AT.air.c=e.target.value;airLive()}});
 AQ('[data-q=ap]').addEventListener('input',e=>{if(AT.air){AT.air.p=lg(+e.target.value,1e-4,1e3);airLive()}});
 AQ('[data-q=ah]').addEventListener('input',e=>{if(AT.air){AT.air.h=lg(+e.target.value,2,600);airLive()}});
-Q('[data-q=tl]').addEventListener('input',e=>{AB.tilt=(+e.target.value)/10;Q('[data-o=tl]').textContent=AB.tilt.toFixed(1)+'°'});
+
+// v249: the sliders box of the tapped body: a clear list of its settings (Atmosphere only while it has air, Axis tilt, Rotation); changes are live, the camera never moves
+const SB9={id:null,open:null,t:0,rod:[]};
+const sbx=document.createElement('div');sbx.id='set249';sbx.hidden=true;sbx.setAttribute('role','dialog');sbx.setAttribute('aria-label','Settings');document.body.appendChild(sbx);
+const IC9={atm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="8.6" stroke-dasharray="2.2 2.4"/></svg>',
+ tilt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M8 2.6l8 18.8"/><path d="M5.2 9.6c2.6 1.6 11 1.6 13.6-1"/></svg>',
+ rot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 13.2A7.6 7.6 0 1 1 17 6.3"/><path d="M17.8 2.6l-.6 3.9 3.9.5"/></svg>'};
+function canSet(id){const b=get(id);return!!(b&&b.alive&&b.type!=='star')}
+const tiltOf=b=>b.main?(+S.tilt||0):(+b.tilt||0),dayOf9=b=>b.main?(+S.dayH||24):(b.tidal?0:(+b.spinH||24));
+function fmtDay(h){if(!(h>0))return'Locked';return h<48?(h<10?h.toFixed(1):Math.round(h))+' h':(h/24<100?(h/24).toFixed(1):Math.round(h/24))+' days'}
+function sbRender(){const b=get(SB9.id);if(!b){closeSet();return}const air=b.main?ATM246.get(S.body):(b.air||((b.atm||0)>0?{on:1}:null)),on=!!(air&&air.on);
+ const row=(k,ic,lbl,val)=>'<button type="button" class="r9'+(SB9.open===k?' on':'')+'" data-k9="'+k+'">'+ic+'<b>'+lbl+'</b><i>'+val+'</i></button>';
+ let h='<div class="h9"><span>'+bodyName(b).replace(/</g,'&lt;')+'</span><button type="button" class="x9" data-k9="x" aria-label="Close">✕</button></div>';
+ if(on)h+=row('atm',IC9.atm,'Atmosphere',air.p!=null?fmtP(+air.p):'On');
+ h+=row('tilt',IC9.tilt,'Axis tilt',tiltOf(b).toFixed(1)+'°');
+ if(SB9.open==='tilt')h+='<div class="s9"><input type="range" min="0" max="1800" step="1" data-s9="tilt" value="'+Math.round(tiltOf(b)*10)+'" aria-label="Axis tilt"><small>0° upright · 23.4° Earth · 98° Uranus · over 90° spins backwards</small></div>';
+ const d=dayOf9(b);h+=row('rot',IC9.rot,'Rotation',fmtDay(d));
+ if(SB9.open==='rot')h+='<div class="s9"><input type="range" min="0" max="1000" step="1" data-s9="rot" value="'+(d>0?ul(clampN(d,1,10000),1,10000):0)+'" aria-label="Rotation period"><small>One turn: 1 hour to 400 days'+(b.tidal&&!b.main?' · now locked to its parent (same face), move to spin freely':'')+'</small></div>';
+ sbx.innerHTML=h}
+function sbSave(b){if(b.main){try{sv()}catch(e){}if(b.settings&&typeof b.settings==='object'){b.settings.tilt=+S.tilt;b.settings.dayH=+S.dayH}}SYS.dirty=1;clearTimeout(SB9.t);SB9.t=setTimeout(()=>{try{saveNow()}catch(e){}},250)}
+sbx.addEventListener('click',e=>{const r=e.target.closest('[data-k9]');if(!r)return;e.stopPropagation();const k=r.dataset.k9;
+ if(k==='x'){closeSet();return}if(k==='atm'){const id=SB9.id;closeSet();openAtm(id);return}SB9.open=SB9.open===k?null:k;sbRender()});
+sbx.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.s9,b=get(SB9.id);if(!k||!b)return;const v=+t.value;
+ if(k==='tilt'){const d=v/10;if(b.main){S.tilt=d;b.tilt=d}else b.tilt=d;sbSave(b);const o=sbx.querySelector('[data-k9=tilt] i');if(o)o.textContent=d.toFixed(1)+'°'}
+ else if(k==='rot'){const h=lg(v,1,10000);if(b.main){S.dayH=h;b.spinH=h}else{b.spinH=h;b.tidal=0;const m=b.mn&&MN.items.find(x=>x.id===b.mn);if(m){m.spin=h;try{mnPersist()}catch(e){}}}sbSave(b);const o=sbx.querySelector('[data-k9=rot] i');if(o)o.textContent=fmtDay(h)}});
+function openSet(id){if(!canSet(id))return false;try{closeAtm()}catch(e){}if(AB.on)closeAdd(false);SB9.id=id;SB9.open=null;sbRender();sbx.hidden=false;document.body.classList.add('set249');
+ if(!SB9.rod.length)SB9.rod=[0x58a6ff,0xffffff].map(c=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,10,1,false).translate(0,.5,0),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9,depthWrite:false,depthTest:false}));l.frustumCulled=false;l.renderOrder=22;l.visible=false;sc.add(l);return l});
+ if(!SB9.ring){SB9.ring=new THREE.Mesh(new THREE.TorusGeometry(1,.008,6,128),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:.75,depthWrite:false}));SB9.ring.frustumCulled=false;SB9.ring.renderOrder=22;SB9.ring.visible=false;sc.add(SB9.ring)}
+ rodLoop();return true}
+function closeSet(){if(sbx.hidden)return;sbx.hidden=true;document.body.classList.remove('set249');SB9.id=null;for(const l of SB9.rod)l.visible=false;if(SB9.ring)SB9.ring.visible=false}
+const _r9=new V3(),_c9=new V3(),_u9=new V3(0,1,0);
+function rodLoop(){if(sbx.hidden)return;requestAnimationFrame(rodLoop);try{const b=get(SB9.id);if(!b)return;xf();let pos,R;
+ if(b.main){pos=P.position;R=B[S.body][0]}else{const m=b.mn&&MN.items.find(x=>x.id===b.mn);if(!m||!m.g||!m.g.visible){SB9.rod.forEach(l=>l.visible=false);if(SB9.ring)SB9.ring.visible=false;return}pos=m.g.position;R=m.g.scale.x}
+ const t=tiltOf(b)*Math.PI/180;toPf([0,Math.cos(t),-Math.sin(t)],_r9).applyQuaternion(P.quaternion).normalize();cam.getWorldPosition(_c9);
+ const L=R*1.7,w=Math.max(L*.012,pos.distanceTo(_c9)*.0016);SB9.rod.forEach((l,i)=>{l.position.copy(pos);l.quaternion.setFromUnitVectors(_u9,_r9.clone().multiplyScalar(i?-1:1));l.scale.set(w,L,w);l.visible=true});
+ /* the orbit plane (gold ring) around the body, so the tilt shows as the angle between the axis and the ring */
+ if(SB9.ring){toPf([0,1,0],_c9).applyQuaternion(P.quaternion).normalize();SB9.ring.position.copy(pos);SB9.ring.quaternion.setFromUnitVectors(_u9.set(0,0,1),_c9);_u9.set(0,1,0);SB9.ring.scale.setScalar(R*1.45);SB9.ring.visible=true}}catch(e){}}
+document.addEventListener('pointerdown',e=>{if(sbx.hidden)return;if(e.target.closest&&(e.target.closest('#set249')||e.target.closest('#chip229')||e.target.closest('#atm247')))return;closeSet()},true);
 function openAlter(id){const b=get(id);if(!canAlter(id))return false;if(AB.on)closeAdd(false);try{if(FALL.on||CIN.playing)return false}catch(e){}
  try{if(MN.cam)mnEnd(true)}catch(e){}
  openAdd(b.type);if(!AB.on)return false;AB.edit=b.id;
@@ -13249,7 +13284,7 @@ function custom(f){if(!f)return false;if(f.k==='sun'){openStar('sun');return tru
  const _mnUi=mnUi;mnUi=function(){const all=MN.items;if(!all.some(m=>m.nb))return _mnUi.apply(this,arguments);const f=all.filter(m=>!m.nb);if(all.some(m=>m.id===MN.sel&&m.nb))MN.sel=f[0]?f[0].id:null;MN.items=f;try{return _mnUi.apply(this,arguments)}finally{MN.items=all}}}
 
 // ---------- public registry API
-window.SOL2={version:230,openAlter,canAlter,openAtm,canAtm,closeAtm,
+window.SOL2={version:230,openAlter,canAlter,openAtm,canAtm,closeAtm,openSet,canSet,closeSet,
  list:()=>SYS.bodies.filter(b=>b.alive),get,isStarItem:m=>!!(m&&m.nb&&isStar(get(m.nb))),isStar:m=>!!(m&&m.nb&&isStar(get(m.nb))),
  bodyOf:m=>m&&m.isSun?get('sun'):(m&&m.nb?get(m.nb):null),proxyOf:id=>{const b=get(id);if(!b)return null;if(b.id==='sun')return SB;return b.mn?MN.items.find(x=>x.id===b.mn)||null:null},
  name:id=>bodyName(get(id)),
@@ -13458,6 +13493,20 @@ body.addb230 #toast{top:auto!important;bottom:calc(max(14px,env(safe-area-inset-
 #card229 [data-a="alt"] .ic245 circle[fill="#2a303c"]{fill:currentColor;fill-opacity:0}
 </style>
 <style id="round-buttons-v246">
+#set249{position:fixed;z-index:31;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);width:min(300px,86vw);padding:6px 6px 8px;border-radius:16px;background:rgba(16,20,28,.5);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 28px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:14px/1.3 system-ui,sans-serif}
+#set249[hidden]{display:none!important}
+#set249 .h9{display:flex;align-items:center;padding:4px 6px 6px 10px}
+#set249 .h9 span{flex:1;font-weight:650;font-size:14px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#set249 .x9{width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:13px;cursor:pointer}
+#set249 .r9{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 10px;border:0;border-radius:11px;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
+#set249 .r9 svg{width:26px;height:26px;flex:none}
+#set249 .r9 b{flex:1;font-weight:550}
+#set249 .r9 i{font-style:normal;font-size:12.5px;color:#b9cde6;font-variant-numeric:tabular-nums}
+#set249 .r9:active,#set249 .r9.on{background:rgba(255,255,255,.1)}
+#set249 .s9{padding:2px 12px 8px 48px}
+#set249 .s9 input{width:100%;margin:4px 0;accent-color:#6db8ff}
+#set249 .s9 small{display:block;font-size:11px;color:#a9bdd6;line-height:1.3}
+body.set249 #chip229{display:none!important}
 #atm247{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:calc(max(8px,env(safe-area-inset-bottom)) + 4px);max-height:min(52vh,520px);display:flex;flex-direction:column;z-index:31}
 @media (min-width:700px){#atm247{right:auto;width:340px}}
 #atm247 .bd{padding-top:4px}
