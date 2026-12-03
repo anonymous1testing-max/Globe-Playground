@@ -8249,7 +8249,7 @@ function sweep(on){
  document.querySelectorAll('.mh').forEach(e=>e.classList.remove('mh'));
  if(!on)return;
  document.querySelectorAll('button,input[type=range]').forEach(b=>{
-  if(b.closest('#pn,#mapedit,#cp,#artov,#mb,#lay252'))return;
+  if(b.closest('#pn,#mapedit,#cp,#artov,#mb'))return;
   let fx=false;for(let e=b;e&&e!==document.body;e=e.parentElement){const p=getComputedStyle(e).position;if(p==='fixed'||p==='absolute'){fx=true;break}}
   if(fx&&b.offsetParent!==null||fx&&getComputedStyle(b).position==='fixed')b.classList.add('mh');
  });
@@ -12114,7 +12114,8 @@ cvs.addEventListener('pointerdown',e=>{if(e.isPrimary)downs.clear();downs.add(e.
 // bubble phase, added last: runs after the app's own tap handlers on the canvas (moon fly-to, car, asteroid throw, water drop)
 const upH=e=>{downs.delete(e.pointerId);const t0=tap0;if(!t0||t0.id!==e.pointerId)return;tap0=null;
  if(multiT||e.type==='pointercancel'||(e.pointerType==='mouse'&&e.button!==0))return;
- if(performance.now()-t0.t>300||Math.hypot(e.clientX-t0.x,e.clientY-t0.y)>8)return;
+ const dt=performance.now()-t0.t,dd=Math.hypot(e.clientX-t0.x,e.clientY-t0.y);
+ if(dt>300||dd>8){/* v253: a slower or slightly moved tap on empty space still hides the buttons */if(dd<=20&&chip.classList.contains('on'))try{if(!bodyAt(e.clientX,e.clientY))hideChip()}catch(err){}return}
  try{onTap(e.clientX,e.clientY)}catch(err){console.warn('tap body',err)}};
 cvs.addEventListener('pointerup',upH);cvs.addEventListener('pointercancel',upH);
 function busyMode(){const c=body.classList;if(c.contains('cinp')||c.contains('addp')||c.contains('wpc')||c.contains('driving')||c.contains('uioff229'))return true;
@@ -12124,7 +12125,9 @@ function labelAt(x,y){let best=null,bd=1e9;for(const[k,L]of pool){if(L.o!==1)con
  const d=Math.hypot(x-(rc.left+rc.right)/2,y-(rc.top+rc.bottom)/2);if(d<bd){bd=d;best=k}}return best}
 /* v245: the globe planet is easy to tap from far away too (it can be smaller than a pixel): ~2° around it counts, like moons */
 function planetNear245(cx,cy){const ray=mnRay(cx,cy),to=P.position.clone().sub(cam.position),d=to.length();if(!(d>0))return false;const ang=Math.acos(clampN(ray.direction.dot(to.normalize()),-1,1));return ang<=Math.max(Math.asin(Math.min(1,B[S.body][0]/d)),.06)}
-function onTap(x,y){if(busyMode())return;
+/* v253: is there a body (planet, moon, star or its name label) under this point? */
+function bodyAt(x,y){if(labelAt(x,y))return true;try{if(mnPick(x,y))return true}catch(e){}try{if(sbPick(x,y))return true}catch(e){}try{if(mnHitPlanet(x,y)||planetNear245(x,y))return true}catch(e){}return false}
+function onTap(x,y){if(busyMode()){/* v253: even in a tool mode, a tap on empty space hides the buttons */try{if(chip.classList.contains('on')&&!bodyAt(x,y))hideChip()}catch(e){}return}
  const lk=labelAt(x,y);   // v229: a tap on a name label selects that body
  if(lk==='planet'){sel={k:'planet'};render(true);showChip({k:'planet'},x,y);return}
  if(lk==='sun'){sel={k:'sun'};render(true);showChip({k:'sun',m:SB.m},x,y);return}   // v230
@@ -12241,7 +12244,7 @@ window.UI229={time:{step:timeStep,toggle:timeToggle,running:()=>running(),rate:(
 #ab230{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));max-height:min(46vh,560px);display:flex;flex-direction:column}
 #ab230 .bd{flex:1 1 auto;min-height:0}
 @media (min-width:701px){#ab230{left:auto;right:12px;bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 52px);width:350px;max-height:calc(100vh - 90px)}}
-#ab230.min .bd,#ab230.min .ft{display:none}
+#ab230.min .bd{display:none}#ab230.min .ft{display:flex}#ab230.min.alt244 .ft{display:none}
 #ab230 .hd .mn{width:30px;height:30px;padding:0;border-radius:50%}
 #find230{left:50%;transform:translateX(-50%);top:calc(max(calc(max(10px,env(safe-area-inset-top)) + 52px),var(--hudB229,0px)) + 62px);width:min(320px,calc(100vw - 24px));max-height:calc(100vh - 200px);display:flex;flex-direction:column}
 #find230 .ls{overflow-y:auto;padding:4px 6px 8px}
@@ -12662,7 +12665,7 @@ function info(){const M=AB.type==='star'?MSUN:MEARTH,rho=AB.mass/(4/3*Math.PI*Ma
  Q('[data-a=go]').disabled=!(AB.dist>0&&p);
  try{if(AB.mode241&&!BAR241.hidden){const sp=BAR241.querySelector('span');sp.textContent=AB.mode241==='pos'?'Tap or drag to place it · '+fmtKm(AB.dist)+' from '+bodyName(p):'Drag from the body to aim it · '+fmtSig(AB.vel,3)+' km/s (longer = faster)'}}catch(e){}}
 function setType(t){AB.type=t;AB.autoPhi=true;AB.par=defPar(t);AB.retro=0;AB.lock=t==='moon'?1:0;AB.ecc=0;AB.inc=0;AB.file=null;
- Q('.nm').value=nextName(t);setPreset(PRE[t][0].k);AB.dist=defDist();AB.phi=defPhi();buildPar();applyOrbit();syncSliders();AB.framed=false/* v247: opening the panel or picking a type never moves the camera; Adjust position does */}
+ Q('.nm').value=nextName(t);setPreset(PRE[t][0].k);AB.dist=defDist();AB.phi=defPhi();buildPar();applyOrbit();syncSliders();AB.framed=false;AB.yoff=0;AB.gridInit=true/* v253: the grid places it near the nearest planet; the camera never moves */}
 function frameParent(){AB.framed=true;const p=get(AB.par),F=focusB();if(!p)return;try{
  if(p===F){if(MN.cam)mnEnd(true);if(!AB.cam0)AB.cam0=st.zt||st.alt;tgt=0;st.pv=[0,0];const R=homeR();st.zt=clampN(AB.dist*3,R*2.2,R*120);st.zr=2.6;MN.look=null;try{CIN.hold=0}catch(e){}AB.flew=false}
  else{const m=p.id==='sun'?SB.m:MN.items.find(x=>x.id===p.mn);if(!m)return;mnFlyTo(m);if(MN.cam){MN.cam.d=Math.max(p.radius*3.4,AB.dist*2.3);MN.cam.pitch=.75}AB.flew=true}}catch(e){err('frame',e)}}
@@ -12671,14 +12674,15 @@ function openAdd(type){
  try{$('pn').classList.remove('on')}catch(e){}closeFind();try{if(window.UI229){UI229.setOpen(false)}}catch(e){}
  if(document.body.classList.contains('uioff229')&&window.UI229)UI229.setUi(true);
  AB.on=true;AB.aim=null;AB.mode241=null;AB.edit=null;AB.yoff=0;AB.ar=S.ar;window.__arHold230=S.ar;S.ar=0;   /* v230: the app's save writes the held value, so Auto rotate is never saved as off */
- AB.follow=true;AB.autoPhi=true;AB.vel=1;AB.dist=AU;AB.phi=0;AB.ecc=0;AB.inc=0;AB.mass=MEARTH;AB.rad=6371;AB.temp=TSUN;AB.par=focusB().id;AB.type='planet';AB.file=null;AB.blob=null;panel.hidden=false;panel.classList.remove('min');document.body.classList.add('addb230');
- ghost=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92,depthWrite:false}));ghost.frustumCulled=false;ghost.renderOrder=21;sc.add(ghost);
+ AB.follow=true;AB.autoPhi=true;AB.vel=1;AB.dist=AU;AB.phi=0;AB.ecc=0;AB.inc=0;AB.mass=MEARTH;AB.rad=6371;AB.temp=TSUN;AB.par=focusB().id;AB.type='planet';AB.file=null;AB.blob=null;panel.hidden=false;{const sm=innerWidth<600;panel.classList.toggle('min',sm);const mb_=Q('[data-a=min]');if(mb_)mb_.textContent=sm?'▴':'▾'}document.body.classList.add('addb230');
+ ghost=new THREE.Mesh(new THREE.SphereGeometry(1,48,24),new THREE.MeshBasicMaterial({color:0xffffff}));/* v253: solid, so its orbit line and axis rod do not show through it */ghost.frustumCulled=false;ghost.renderOrder=21;sc.add(ghost);
  gline=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x7fc0ff,transparent:true,opacity:.85,depthWrite:false}));gline.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(257*3),3));gline.frustumCulled=false;gline.renderOrder=21;sc.add(gline);
- axL=[0x58a6ff,0xffffff].map(c=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,10,1,false).translate(0,.5,0),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9,depthWrite:false,depthTest:false}));l.frustumCulled=false;l.renderOrder=22;sc.add(l);return l});
+ axL=[0x58a6ff,0xffffff].map(c=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,10,1,false).translate(0,.5,0),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9,depthWrite:false}));l.frustumCulled=false;l.renderOrder=22;sc.add(l);return l});
  setType(TYPES.includes(type)?type:'planet');const tok=++gTok;requestAnimationFrame(()=>ghostTick(tok))}   // v230: one placement loop per opening
 function closeAdd(launched){if(!AB.on)return;AB.on=false;if(AB.edit){AB.edit=null;panel.classList.remove('alt244');Q('.hd b').textContent='Add body';Q('[data-a=go]').textContent='🚀 Launch';panel.setAttribute('aria-label','Add body');if(gtex===null&&ghost)ghost.material.map=null}try{adjEnd241()}catch(e){}try{if(arrow241){sc.remove(arrow241);arrow241.dispose&&arrow241.dispose();arrow241=null}}catch(e){}panel.hidden=true;document.body.classList.remove('addb230');if(AB.ar!==undefined)S.ar=AB.ar;window.__arHold230=null;
- try{sc.remove(ghost);ghost.geometry.dispose();ghost.material.dispose();sc.remove(gline);gline.geometry.dispose();gline.material.dispose()}catch(e){}ghost=gline=null;try{for(const l of axL){sc.remove(l);l.geometry.dispose();l.material.dispose()}}catch(e){}axL=[];if(gtex){gtex.dispose();gtex=null}
- if(!launched&&AB.flew){try{mnBack()}catch(e){}}else if(!launched&&AB.cam0){st.zt=AB.cam0;st.zr=2.6}AB.cam0=0;AB.drag=null}
+ try{sc.remove(ghost);ghost.geometry.dispose();ghost.material.dispose();sc.remove(gline);gline.geometry.dispose();gline.material.dispose()}catch(e){}ghost=gline=null;gridDrop();try{for(const l of axL){sc.remove(l);l.geometry.dispose();l.material.dispose()}}catch(e){}axL=[];if(gtex){gtex.dispose();gtex=null}
+ if(!launched&&AB.flew){try{mnBack()}catch(e){}}else if(!launched&&AB.cam0){st.zt=AB.cam0;st.zr=2.6}AB.cam0=0;AB.drag=null;
+ if(AB.view0){const v=AB.view0;AB.view0=null;if(!launched)camTo(v.lat,v.lon,v.pt,700);else camTw++}}
 // ghost + predicted orbit, drawn in world space (pulled inside the far plane along the line of sight, so they keep their screen position)
 const _g=new V3();
 function worldOf(inert,camP,lim,out){const F=focusB();toPf(sub3(inert,F.pos),out).applyQuaternion(P.quaternion).add(P.position);const d=out.distanceTo(camP);if(d>lim){out.sub(camP).multiplyScalar(lim/d).add(camP);return lim/d}return 1}
@@ -12688,9 +12692,60 @@ function axisTick(){if(!axL.length||!ghost)return;const t=(+AB.tilt||0)*Math.PI/
  toPf([0,Math.cos(t),-Math.sin(t)],_ax).applyQuaternion(P.quaternion).normalize();
  const L=ghost.scale.x*1.7,a=Math.min(st.alt,3e9),dc=ghost.position.distanceTo(_ay.set(0,a,0)),w=Math.max(L*.012,dc*.0016);
  [1,-1].forEach((sg,i)=>{const m=axL[i];m.position.copy(ghost.position);m.quaternion.setFromUnitVectors(_ay.set(0,1,0),_ax.clone().multiplyScalar(sg));m.scale.set(w,L,w);m.visible=AB.type!=='star'})}
+/* v253: placement grid. Opening Add body shows a grid on the orbit plane, centred on the planet nearest the camera.
+   Tap the grid to put the new body there (the camera never moves). The parent is the body whose gravity dominates there
+   (inside half the planet's Hill sphere: that planet, else its star). */
+const GR={N:null,E:0,mesh:null,f:0};const GL=10,GSEG=16;
+function wposOf(inert,out){const F=focusB();return toPf(sub3(inert,F.pos),out).applyQuaternion(P.quaternion).add(P.position)}
+function nearestPlanet(){let best=null,bd=Infinity;const w=new V3();for(const b of SYS.bodies){if(!b.alive||isStar(b)||b.id===AB.edit)continue;const d=wposOf(b.pos,w).distanceTo(cam.position)-b.radius;if(d<bd){bd=d;best=b}}return best||focusB()}
+const nice253=x=>{const e=Math.pow(10,Math.floor(Math.log10(x))),f=x/e;return(f<=1.01?1:f<=2.01?2:f<=5.01?5:10)*e};/* rounds up */
+function gridMake(){if(GR.mesh)return;const nv=2*(2*GL+1)*GSEG*2,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(nv*3),3));
+ const col=new Float32Array(nv*3);let k=0;
+ for(let dir=0;dir<2;dir++)for(let i=-GL;i<=GL;i++)for(let j=0;j<GSEG;j++)for(let e=0;e<2;e++){const u=-1+2*(j+e)/GSEG,v=i/GL,r=Math.min(1,Math.hypot(u,v)),f=Math.pow(Math.max(0,1-r),1.2)*(i===0?1:.7);col[k++]=.5*f;col[k++]=.8*f;col[k++]=1.15*f}
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ GR.mesh=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));GR.mesh.frustumCulled=false;GR.mesh.renderOrder=20;sc.add(GR.mesh)}
+function gridDrop(){if(!GR.mesh)return;try{sc.remove(GR.mesh);GR.mesh.geometry.dispose();GR.mesh.material.dispose()}catch(e){}GR.mesh=null;GR.N=null;GR.E=0}
+function gridTick(camP,lim){const N=GR.N;if(!N||!N.alive){if(GR.mesh)GR.mesh.visible=false;return}gridMake();
+ const dc=wposOf(N.pos,new V3()).distanceTo(cam.position),want=nice253(Math.max(N.radius*4+AB.rad*3,dc*1.1));if(!GR.E||want/GR.E>1.9||GR.E/want>1.9)GR.E=want;
+ const E=GR.E,A=GR.mesh.geometry.attributes.position.array,w=new V3(),c=N.pos;let k=0;
+ for(let dir=0;dir<2;dir++)for(let i=-GL;i<=GL;i++)for(let j=0;j<GSEG;j++)for(let e=0;e<2;e++){const u=E*(-1+2*(j+e)/GSEG),v=E*i/GL,x=dir?v:u,z=dir?u:v;
+  worldOf([c[0]+x,c[1],c[2]+z],camP,lim,w);A[k++]=w.x;A[k++]=w.y;A[k++]=w.z}
+ GR.mesh.geometry.attributes.position.needsUpdate=true;GR.mesh.visible=true}
+/* the point of the grid plane under a screen point (inertial coordinates), or null */
+function gridHit(x,y){const N=GR.N;if(!N)return null;xf();const ray=mnRay(x,y),c=wposOf(N.pos,new V3()),nrm=toPf([0,1,0],new V3()).applyQuaternion(P.quaternion).normalize(),den=ray.direction.dot(nrm);
+ if(Math.abs(den)<.03)return null;const t=c.clone().sub(ray.origin).dot(nrm)/den;if(!(t>0))return null;
+ const hit=ray.origin.clone().addScaledVector(ray.direction,t).sub(P.position).applyQuaternion(P.quaternion.clone().invert()),F=focusB(),r=fromPf(hit);return[r[0]+F.pos[0],N.pos[1],r[2]+F.pos[2]]}
+function parentAt(pos,N){if(AB.type==='star')return get(defPar('star'));if(AB.type==='moon')return N;
+ const pq=olPull(N);if(pq){const H=len3(sub3(N.pos,pq.pos))*Math.cbrt(N.mass/(3*pq.mass));if(len3(sub3(pos,N.pos))<.5*H)return N}return get(defPar(AB.type))||N}
+function placeAt(x,y,inGrid,strict){const N=GR.N;if(!N)return false;const pos=gridHit(x,y);if(!pos)return false;let dN=Math.hypot(pos[0]-N.pos[0],pos[2]-N.pos[2]);const mn=N.radius*1.3+AB.rad;
+ if(dN<mn){if(strict||!(dN>0))return false;const k=mn/dN;pos[0]=N.pos[0]+(pos[0]-N.pos[0])*k;pos[2]=N.pos[2]+(pos[2]-N.pos[2])*k;dN=mn}if(inGrid&&dN>GR.E*1.05)return false;
+ let p=parentAt(pos,N);if(!p||(AB.edit&&p.id===AB.edit))p=N;if(!p||(AB.edit&&p.id===AB.edit))return false;
+ const dd=sub3(pos,p.pos),dist=Math.hypot(dd[0],dd[2]);if(!(dist>0))return false;
+ const chg=AB.par!==p.id;AB.par=p.id;const [lo,hi]=dRange();AB.dist=clampN(dist,lo,hi);AB.phi=Math.atan2(-dd[2],dd[0]);AB.yoff=dd[1];AB.autoPhi=false;
+ if(chg)buildPar();if(AB.follow)setVel(orbitV());Q('[data-k=d]').value=ul(AB.dist,lo,hi);info();return true}
+/* camera tween (planet view): lat / lon / pitch */
+let camTw=0;function camTo(la,lo,pt,ms,done){const t0=performance.now(),a={la:st.lat,lo:st.lon,pt:st.pt},tok=++camTw,dl=((lo-a.lo+Math.PI)%TAU+TAU)%TAU-Math.PI;
+ (function step(){if(tok!==camTw)return;const u=Math.min(1,(performance.now()-t0)/ms),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;st.lat=a.la+(la-a.la)*e;st.lon=a.lo+dl*e;st.pt=a.pt+(pt-a.pt)*e;tgt=0;st.pv=[0,0];
+  if(u<1)requestAnimationFrame(step);else if(done)try{done()}catch(er){err('cam tween',er)}})()}
+/* first spot: in view, off the planet's disc, not under the panel, on the grid */
+function gridPlace(){const N=GR.N;if(!N||AB.edit||!AB.on)return;const W=innerWidth,H=innerHeight,q=wposOf(N.pos,new V3()),dc=q.distanceTo(cam.position),sp=q.clone().project(cam),sx=(sp.x*.5+.5)*W,sy=(-sp.y*.5+.5)*H,
+ sr=Math.asin(Math.min(1,N.radius/Math.max(dc,1e-9)))/(cam.fov*Math.PI/360)*(H/2),pr=panel.getBoundingClientRect();GR.E=nice253(Math.max(N.radius*4+AB.rad*3,dc*1.1));
+ for(const [fx,fy] of [[.74,.3],[.74,.5],[.5,.22],[.74,.7],[.5,.8],[.26,.3],[.26,.7],[.88,.5]]){const x=fx*W,y=fy*H;if(Math.hypot(x-sx,y-sy)<sr*1.35)continue;if(!panel.classList.contains('min')&&x>pr.left-10&&x<pr.right+10&&y>pr.top-10&&y<pr.bottom+10)continue;if(placeAt(x,y,true,true))return}
+ const p=parentAt(N.pos,N);AB.par=(p&&p!==N?p:N).id;const d=Math.max(N.radius*5,GR.E*.4),pos=[N.pos[0]+d,N.pos[1],N.pos[2]];if(get(AB.par)===N){AB.dist=d;AB.phi=0;AB.yoff=0}
+ else{const dd=sub3(pos,get(AB.par).pos);AB.dist=Math.hypot(dd[0],dd[2]);AB.phi=Math.atan2(-dd[2],dd[0]);AB.yoff=dd[1]}AB.autoPhi=false;buildPar();if(AB.follow)setVel(orbitV());syncSliders()}
+function gridStart(){GR.N=AB.edit?(get(AB.par)&&!isStar(get(AB.par))?get(AB.par):nearestPlanet()):nearestPlanet();GR.E=0;if(AB.edit)return;
+ const N=GR.N;if(!N)return;
+ /* the nearest planet is this globe: centre it and look at its orbit plane from ~40 degrees above, so the grid lies open (Cancel puts the camera back) */
+ if(N===focusB()&&!MN.cam){xf();const nN=toPf([0,1,0],new V3()).normalize(),cl=Math.cos(st.lat),n=new V3(cl*Math.cos(st.lon),Math.sin(st.lat),-cl*Math.sin(st.lon)),dn=n.dot(nN),el=Math.asin(Math.min(1,Math.abs(dn))),pc=Math.abs(st.pt+Math.PI/2);
+  const az=nice253(N.radius*4+AB.rad*3)*1.5-homeR(),zo=st.zt<az*.98;if(zo){if(!AB.cam0)AB.cam0=st.zt||st.alt;st.zt=az;st.zr=2.6}/* zoom out so the whole grid is on screen */
+  if(zo||el<25*Math.PI/180||el>65*Math.PI/180||pc>.06){const sd=dn<0?-1:1,h=n.clone().addScaledVector(nN,-dn);if(h.lengthSq()<1e-6)h.set(1,0,0).addScaledVector(nN,-nN.x);h.normalize();
+   const E40=40*Math.PI/180,nt=(el>=25*Math.PI/180&&el<=65*Math.PI/180)?n.clone():h.multiplyScalar(Math.cos(E40)).addScaledVector(nN,sd*Math.sin(E40)).normalize();
+   if(!AB.view0)AB.view0={lat:st.lat,lon:st.lon,pt:st.pt};MN.look=null;try{CIN.hold=0}catch(e){}
+   camTo(Math.asin(clampN(nt.y,-1,1)),Math.atan2(-nt.z,nt.x),-Math.PI/2,900,gridPlace);return}}
+ gridPlace()}
 function ghostTick(tok){if(tok!==gTok||!AB.on||!ghost)return;requestAnimationFrame(()=>ghostTick(tok));try{
  const p=get(AB.par);if(!p)return;xf();const a=Math.min(st.alt,3e9)/* v233 matches the capped camera */,R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85;
- if(AB.autoPhi&&(gN++%6===0))autoPhi(p,camP,lim);
+ if(AB.gridInit){AB.gridInit=false;try{gridStart()}catch(e){err('grid start',e)}}if(AB.autoPhi&&(gN++%6===0))autoPhi(p,camP,lim);try{gridTick(camP,lim)}catch(e){err('grid',e)}
  const o=offs(),pos=[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]];const k=worldOf(pos,camP,lim,ghost.position);const dc=ghost.position.distanceTo(camP);
  ghost.scale.setScalar(Math.max(AB.rad*k,dc*.006));ghost.quaternion.copy(P.quaternion);
  // conic from r, v around the parent
@@ -12715,7 +12770,7 @@ function autoPhi(p,camP,lim){const W=innerWidth,H=innerHeight,pr=panel.getBoundi
 let arrow241=null;const ADJ241=document.createElement('div');ADJ241.className='adj241';ADJ241.innerHTML='<button type="button" data-x="pos">✥ Adjust position</button><button type="button" data-x="dir">➚ Adjust direction</button>';
 const BAR241=document.createElement('div');BAR241.className='bar241';BAR241.hidden=true;BAR241.innerHTML='<span></span><button type="button" data-x="done">Done</button>';
 {const ft=panel.querySelector('.ft');panel.insertBefore(ADJ241,ft);panel.insertBefore(BAR241,ft)}
-function adjStart241(m){if(m==='pos'&&!AB.framed)frameParent();AB.mode241=m;panel.classList.add('adjm241');BAR241.hidden=false;BAR241.querySelector('span').textContent=m==='pos'?'Tap or drag anywhere to place the body':'Drag from the body to aim it · longer = faster';try{info()}catch(e){}}
+function adjStart241(m){AB.mode241=m;panel.classList.add('adjm241');BAR241.hidden=false;BAR241.querySelector('span').textContent=m==='pos'?'Tap or drag anywhere to place the body':'Drag from the body to aim it · longer = faster';try{info()}catch(e){}}
 function adjEnd241(){AB.mode241=null;AB.aimDrag=null;panel.classList.remove('adjm241');BAR241.hidden=true;try{info()}catch(e){}}
 ADJ241.addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b||!AB.on)return;e.stopPropagation();adjStart241(b.dataset.x)});
 BAR241.addEventListener('click',e=>{const b=e.target.closest('button[data-x=done]');if(!b)return;e.stopPropagation();adjEnd241()});
@@ -12773,12 +12828,15 @@ addEventListener('pointerdown',e=>{if(!AB.on||e.target!==cvs||AB.drag)return;con
 addEventListener('pointermove',e=>{const d=AB.drag;if(!AB.on||!d||e.pointerId!==d.id)return;e.stopImmediatePropagation();e.preventDefault();
  const p=get(AB.par);if(!p)return;xf();const ray=mnRay(e.clientX,e.clientY),a=Math.min(st.alt,3e9),camP=new V3(0,a,0),F=focusB();
  const pc=toPf(sub3(p.pos,F.pos),new V3()).applyQuaternion(P.quaternion).add(P.position),nrm=toPf([0,1,0],new V3()).applyQuaternion(P.quaternion),den=ray.direction.dot(nrm);
- const [lo,hi]=dRange();let done=false;
- if(Math.abs(den)>.12){const t=pc.clone().sub(camP).dot(nrm)/den;if(t>0){const hit=camP.clone().addScaledVector(ray.direction,t).sub(P.position).applyQuaternion(P.quaternion.clone().invert()),inr=fromPf(hit),dd=sub3(inr,sub3(p.pos,F.pos)),dist=Math.hypot(dd[0],dd[2]);
+ let done=false;try{done=placeAt(e.clientX,e.clientY,false)}catch(er){}const [lo,hi]=dRange();
+ if(!done&&Math.abs(den)>.12){const t=pc.clone().sub(camP).dot(nrm)/den;if(t>0){const hit=camP.clone().addScaledVector(ray.direction,t).sub(P.position).applyQuaternion(P.quaternion.clone().invert()),inr=fromPf(hit),dd=sub3(inr,sub3(p.pos,F.pos)),dist=Math.hypot(dd[0],dd[2]);
   if(dist>lo*.5&&dist<hi*2){AB.dist=clampN(dist,lo,hi);AB.phi=Math.atan2(-dd[2],dd[0]);done=true}}}
  if(!done){AB.phi=d.phi+(e.clientX-d.x)*.012;AB.dist=clampN(d.dist*Math.exp(-(e.clientY-d.y)*.008),lo,hi)}
  if(AB.follow)setVel(orbitV());Q('[data-k=d]').value=ul(AB.dist,lo,hi);info()},true);
 const dragEnd=e=>{if(e.__p230)return;const d=AB.drag;if(d&&e.pointerId===d.id)AB.drag=null};
+let gTap253=null;addEventListener('pointerdown',e=>{gTap253=null;if(!AB.on||e.target!==cvs||!e.isPrimary||AB.mode241||(AB.drag&&AB.drag.id===e.pointerId))return;gTap253={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}},true);
+addEventListener('pointermove',e=>{const t=gTap253;if(t&&t.id===e.pointerId&&Math.hypot(e.clientX-t.x,e.clientY-t.y)>10)gTap253=null},true);
+addEventListener('pointerup',e=>{const t=gTap253;gTap253=null;if(!t||t.id!==e.pointerId||!AB.on||AB.edit||AB.mode241||e.__p230)return;if(performance.now()-t.t>450||Math.hypot(e.clientX-t.x,e.clientY-t.y)>10)return;try{placeAt(e.clientX,e.clientY,true)}catch(er){err('grid tap',er)}},true);
 addEventListener('pointerup',dragEnd,true);addEventListener('pointercancel',dragEnd,true);
 // launch: a registry body + its proxy (a moon-system item with its own texture, so it gets a label, tap, fly-to and the card)
 // v230 item D: a proxy's texture lives under a key that does not depend on which body is the globe right now
@@ -12912,8 +12970,8 @@ function openAlter(id){const b=get(id);if(!canAlter(id))return false;if(AB.on)cl
  const r=sub3(b.pos,p.pos),v=sub3(b.vel,p.vel),vv=len3(v);AB.dist=Math.hypot(r[0],r[2])||len3(r)||AB.dist;AB.phi=Math.atan2(-r[2],r[0]);AB.yoff=r[1];
  AB.vel=clampN(vv,VEL[0],VEL[1]);AB.aim=vv>0?v.map(x=>x/vv):null;AB.follow=false;AB.autoPhi=false;AB.retro=(r[2]*v[0]-r[0]*v[2])<0?1:0;
  try{const m=b.id==='sun'?null:MN.items.find(x=>x.id===b.mn);if(ghost){if(gtex){gtex.dispose();gtex=null}if(b.main){try{const im=bt&&bt.img,c=document.createElement('canvas');c.width=512;c.height=256;if(im)c.getContext('2d').drawImage(im,0,0,512,256);gtex=new THREE.CanvasTexture(c);ghost.material.map=gtex;ghost.material.color.set(0xffffff)}catch(e){}}else if(m&&m.tex){ghost.material.map=m.tex;ghost.material.color.set(0xffffff)}else if(b.type==='star'){ghost.material.map=null;ghost.material.color.setRGB(...kRGB(AB.temp))}ghost.material.needsUpdate=true}}catch(e){}
- Q('.nm').value=bodyName(b);const tn=TNAME[b.type]||'Body';Q('.hd b').textContent='Alter '+bodyName(b);Q('[data-a=go]').textContent='✔ Apply';panel.setAttribute('aria-label','Alter '+tn.toLowerCase());panel.classList.add('alt244');
- syncSliders();AB.framed=false;return true}
+ Q('.nm').value=bodyName(b);const tn=TNAME[b.type]||'Body';Q('.hd b').textContent='Alter '+bodyName(b);Q('[data-a=go]').textContent='✔ Apply';panel.setAttribute('aria-label','Alter '+tn.toLowerCase());panel.classList.add('alt244');panel.classList.remove('min');{const mb_=Q('[data-a=min]');if(mb_)mb_.textContent='▾'}
+ syncSliders();AB.framed=false;AB.gridInit=false;try{gridStart()}catch(e){}return true}
 function applyAlter(p){const b=get(AB.edit);if(!b||!b.alive){closeAdd(false);return}
  try{const o=offs(),vd=vdir();
   if(b.main){/* v245: the globe planet's mass and radius live in the physics settings (Gravity tab) */const dm=Math.abs(AB.mass/b.mass-1)>1e-6,dr=Math.abs(AB.rad/b.radius-1)>1e-6;if(dm||dr){try{PHYS.set(S.body,dm?AB.mass/MEARTH:null,dr?AB.rad:null)}catch(e){err('alter globe',e)}}refreshHome()}
@@ -13405,10 +13463,7 @@ body.ctl231 #ctlBtn231{background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
  if(vs&&tg&&vs.parentNode===bd){bd.insertBefore(vs,tg)}}catch(e){console.warn('alter order v245',e)}})();
 </script>
 <style id="menus-v252">
-/* v252: ☰ = app settings only. The layers button (under it) = Customize planet. */
-#lay252{position:fixed;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 54px);z-index:6;width:46px;height:46px;padding:0;border-radius:50%;border:1px solid rgba(200,215,235,.28);background:#2a303c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l8.5 4.3L12 12.1 3.5 7.8z'/%3E%3Cpath d='M5.6 10.9l-2.1 1.1L12 16.3l8.5-4.3-2.1-1.1'/%3E%3Cpath d='M5.6 15.1l-2.1 1.1L12 20.5l8.5-4.3-2.1-1.1'/%3E%3C/svg%3E") no-repeat center/24px 24px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-#lay252:active{background-color:#3b4456;transform:scale(.94)}
-#lay252.on{border-color:rgba(120,190,255,.9);box-shadow:0 0 0 2px rgba(47,124,240,.55)}
+/* v252: ☰ = app settings only. Customize planet (⚙ in the info card) shows the planet sections. */
 body:not(.cust229) #pb>details:not(.np229){display:none!important}
 body.cust229 #mnav{display:none!important}
 /* mass + radius in the info card */
@@ -13434,21 +13489,10 @@ function tag(){pb.querySelectorAll(':scope > details').forEach(d=>{const sm=d.qu
 tag();new MutationObserver(tag).observe(pb,{childList:true});
 const mobile=()=>matchMedia('(max-width:700px)').matches;
 const cat=c=>document.querySelector('#mnav .mcats button[data-c="'+c+'"]');
-/* the layers button */
-const lay=document.createElement('button');lay.type='button';lay.id='lay252';lay.title='Customize planet';lay.setAttribute('aria-label','Customize planet');
-mb.after(lay);
-function planetMode(){return pn.classList.contains('on')&&body.classList.contains('cust229')&&!body.classList.contains('custm229')}
-lay.addEventListener('click',e=>{e.stopPropagation();
- if(planetMode()){pn.classList.remove('on');return}
- try{UI229.openCustomize({k:'planet'})}catch(err){console.warn('customize planet',err)}});
 /* ☰ while the planet sections are open: switch to the settings instead of closing */
 mb.addEventListener('click',e=>{if(!(pn.classList.contains('on')&&body.classList.contains('cust229')))return;
  e.stopImmediatePropagation();e.preventDefault();body.classList.remove('cust229','custm229');
  if(mobile()){const b=cat('explore');if(b)b.click()}pb.scrollTo({top:0})},true);
-/* show the layers button whenever ☰ is shown */
-function place(){try{const cs=getComputedStyle(mb),hide=cs.display==='none'||cs.visibility==='hidden';const v=hide?'none':'';if(lay.style.display!==v)lay.style.display=v;lay.classList.toggle('on',planetMode());
- /* under ☰; beside it while the panel is open, so the panel never covers it */const r=mb.getBoundingClientRect();if(r.height){const po=pn.classList.contains('on'),pr=po?pn.getBoundingClientRect():null,side=po&&pr.left>120;/* wide screens: the panel is a side card, so dock just left of it */const t=Math.round(side?pr.top:po?r.top:r.bottom+8)+'px',rt=Math.round(side?innerWidth-pr.left+8:po?innerWidth-r.left+8:innerWidth-r.right)+'px';if(lay.style.top!==t)lay.style.top=t;if(lay.style.right!==rt)lay.style.right=rt}}catch(e){}}
-setInterval(place,250);new MutationObserver(place).observe(pn,{attributes:true,attributeFilter:['class']});place();
 }catch(e){console.warn('menus v252',e)}})();
 </script>
 <script id="card-mass-v252">
