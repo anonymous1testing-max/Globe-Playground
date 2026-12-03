@@ -13047,16 +13047,31 @@ function sbRender(){const b=get(SB9.id);if(!b){closeSet();return}const air=b.mai
  let h='<div class="h9"><span>'+bodyName(b).replace(/</g,'&lt;')+'</span><button type="button" class="x9" data-k9="x" aria-label="Close">✕</button></div>';
  if(on)h+=row('atm',IC9.atm,'Atmosphere',air.p!=null?fmtP(+air.p):'On');
  h+=row('tilt',IC9.tilt,'Axis tilt',tiltOf(b).toFixed(1)+'°');
- if(SB9.open==='tilt')h+='<div class="s9"><input type="range" min="0" max="1800" step="1" data-s9="tilt" value="'+Math.round(tiltOf(b)*10)+'" aria-label="Axis tilt"><small>0° upright · 23.4° Earth · 98° Uranus · over 90° spins backwards</small></div>';
+ const stp=(k,v,u,lbl)=>'<div class="st9"><button type="button" data-a9="-" data-s9="'+k+'" aria-label="Less">‹</button><label><input class="v9" data-s9="'+k+'" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="'+v+'" aria-label="'+lbl+'"><span>'+u+'</span></label><button type="button" data-a9="+" data-s9="'+k+'" aria-label="More">›</button></div>';
+ if(SB9.open==='tilt')h+='<div class="s9">'+stp('tilt',tiltOf(b).toFixed(1),'°','Axis tilt in degrees')+'<small>Tap the number to type it · 0° upright · 23.4° Earth · 98° Uranus · over 90° spins backwards</small></div>';
  const d=dayOf9(b);h+=row('rot',IC9.rot,'Rotation',fmtDay(d));
- if(SB9.open==='rot')h+='<div class="s9"><input type="range" min="0" max="1000" step="1" data-s9="rot" value="'+(d>0?ul(clampN(d,1,10000),1,10000):0)+'" aria-label="Rotation period"><small>One turn: 1 hour to 400 days'+(b.tidal&&!b.main?' · now locked to its parent (same face), move to spin freely':'')+'</small></div>';
+ if(SB9.open==='rot'){const ud=d>=48;h+='<div class="s9">'+stp('rot',d>0?(ud?+(d/24).toFixed(d/24<100?1:0):+d.toFixed(d<10?1:0)):'locked',d>0?(ud?' days':' h'):'','Rotation period')+'<small>One turn, from 1 hour to 400 days'+(b.tidal&&!b.main?' · now locked to its parent (same face); change it to spin freely':'')+'</small></div>'}
  sbx.innerHTML=h}
 function sbSave(b){if(b.main){try{sv()}catch(e){}if(b.settings&&typeof b.settings==='object'){b.settings.tilt=+S.tilt;b.settings.dayH=+S.dayH}}SYS.dirty=1;clearTimeout(SB9.t);SB9.t=setTimeout(()=>{try{saveNow()}catch(e){}},250)}
-sbx.addEventListener('click',e=>{const r=e.target.closest('[data-k9]');if(!r)return;e.stopPropagation();const k=r.dataset.k9;
+sbx.addEventListener('click',e=>{if(e.target.closest('[data-a9]')||e.target.closest('.st9 label'))return;const r=e.target.closest('[data-k9]');if(!r)return;e.stopPropagation();const k=r.dataset.k9;
  if(k==='x'){closeSet();return}if(k==='atm'){const id=SB9.id;closeSet();openAtm(id);return}SB9.open=SB9.open===k?null:k;sbRender()});
-sbx.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.s9,b=get(SB9.id);if(!k||!b)return;const v=+t.value;
- if(k==='tilt'){const d=v/10;if(b.main){S.tilt=d;b.tilt=d}else b.tilt=d;sbSave(b);const o=sbx.querySelector('[data-k9=tilt] i');if(o)o.textContent=d.toFixed(1)+'°'}
- else if(k==='rot'){const h=lg(v,1,10000);if(b.main){S.dayH=h;b.spinH=h}else{b.spinH=h;b.tidal=0;const m=b.mn&&MN.items.find(x=>x.id===b.mn);if(m){m.spin=h;try{mnPersist()}catch(e){}}}sbSave(b);const o=sbx.querySelector('[data-k9=rot] i');if(o)o.textContent=fmtDay(h)}});
+function setTilt9(b,d){d=clampN(+d||0,0,180);if(b.main){S.tilt=d;b.tilt=d}else b.tilt=d;sbSave(b);return d}
+function setRot9(b,h){h=clampN(+h||24,1,9600);if(b.main){S.dayH=h;b.spinH=h}else{b.spinH=h;b.tidal=0;const m=b.mn&&MN.items.find(x=>x.id===b.mn);if(m){m.spin=h;try{mnPersist()}catch(e){}}}sbSave(b);return h}
+function step9(k,sg){const b=get(SB9.id);if(!b)return;
+ if(k==='tilt')setTilt9(b,Math.round((tiltOf(b)+sg)*10)/10);
+ else{const d=dayOf9(b);let h;if(!(d>0))h=24;else if(d<10)h=d+sg*.5;else if(d<48)h=Math.round(d)+sg;else{const dd=d/24,st=dd<100?1:5;h=(Math.round(dd/st)*st+sg*st)*24}setRot9(b,h)}
+ sb9Show(k)}
+function sb9Show(k){const b=get(SB9.id);if(!b)return;const inp=sbx.querySelector('input.v9[data-s9='+k+']');
+ if(k==='tilt'){const d=tiltOf(b);if(inp&&document.activeElement!==inp)inp.value=d.toFixed(1);const o=sbx.querySelector('[data-k9=tilt] i');if(o)o.textContent=d.toFixed(1)+'°'}
+ else{const d=dayOf9(b),ud=d>=48;if(inp&&document.activeElement!==inp){inp.value=d>0?(ud?+(d/24).toFixed(d/24<100?1:0):+d.toFixed(d<10?1:0)):'locked';const u=inp.nextElementSibling;if(u)u.textContent=d>0?(ud?' days':' h'):''}const o=sbx.querySelector('[data-k9=rot] i');if(o)o.textContent=fmtDay(d)}}
+function type9(inp){const k=inp.dataset.s9,b=get(SB9.id);if(!b)return;const v=parseFloat(String(inp.value).replace(',','.'));if(!isFinite(v)){sb9Show(k);return}
+ if(k==='tilt')setTilt9(b,v);else{const days=/day/.test((inp.nextElementSibling||{}).textContent||'');setRot9(b,days?v*24:v)}inp.blur();sb9Show(k)}
+let rep9=null;const stop9=()=>{if(rep9){clearTimeout(rep9.t);clearInterval(rep9.i);rep9=null}};
+sbx.addEventListener('pointerdown',e=>{const a=e.target.closest('[data-a9]');if(!a)return;e.preventDefault();stop9();const k=a.dataset.s9,sg=a.dataset.a9==='+'?1:-1;step9(k,sg);const t0=performance.now();let n=0;/* held: about 14 steps a second after 0.4 s, by the clock (slow frames do not slow it down) */rep9={t:setTimeout(()=>{rep9&&(rep9.i=setInterval(()=>{const due=Math.min(60,Math.floor((performance.now()-t0-420)/70)+1);while(n<due){n++;step9(k,sg)}},70))},420)}});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>sbx.addEventListener(ev,stop9));
+sbx.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.v9')){e.preventDefault();type9(e.target)}});
+sbx.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('input.v9'))type9(e.target)});
+sbx.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input.v9'))setTimeout(()=>{try{e.target.select()}catch(_){}},0)});
 function openSet(id){if(!canSet(id))return false;try{closeAtm()}catch(e){}if(AB.on)closeAdd(false);SB9.id=id;SB9.open=null;sbRender();sbx.hidden=false;document.body.classList.add('set249');
  if(!SB9.rod.length)SB9.rod=[0x58a6ff,0xffffff].map(c=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,10,1,false).translate(0,.5,0),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9,depthWrite:false,depthTest:false}));l.frustumCulled=false;l.renderOrder=22;l.visible=false;sc.add(l);return l});
  if(!SB9.ring){SB9.ring=new THREE.Mesh(new THREE.TorusGeometry(1,.008,6,128),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:.75,depthWrite:false}));SB9.ring.frustumCulled=false;SB9.ring.renderOrder=22;SB9.ring.visible=false;sc.add(SB9.ring)}
@@ -13503,8 +13518,14 @@ body.addb230 #toast{top:auto!important;bottom:calc(max(14px,env(safe-area-inset-
 #set249 .r9 b{flex:1;font-weight:550}
 #set249 .r9 i{font-style:normal;font-size:12.5px;color:#b9cde6;font-variant-numeric:tabular-nums}
 #set249 .r9:active,#set249 .r9.on{background:rgba(255,255,255,.1)}
-#set249 .s9{padding:2px 12px 8px 48px}
-#set249 .s9 input{width:100%;margin:4px 0;accent-color:#6db8ff}
+#set249 .s9{padding:2px 10px 8px}
+#set249 .st9{display:flex;align-items:center;gap:8px;margin:4px 0 6px}
+#set249 .st9 button{width:42px;height:42px;flex:none;border-radius:50%;border:0;background:#2a303c;color:#fff;font:600 24px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#set249 .st9 button:active{background:#3b4456}
+#set249 .st9 label{flex:1;display:flex;align-items:baseline;justify-content:center;gap:2px;min-width:0;cursor:text}
+#set249 .st9 input{width:5.2ch;min-width:0;padding:4px 2px;border:0;border-bottom:1px dashed rgba(255,255,255,.35);background:none;color:#fff;font:600 22px system-ui,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+#set249 .st9 input:focus{outline:none;border-bottom-color:#6db8ff;background:rgba(255,255,255,.06);border-radius:6px 6px 0 0}
+#set249 .st9 span{font-size:15px;color:#cfe0f5}
 #set249 .s9 small{display:block;font-size:11px;color:#a9bdd6;line-height:1.3}
 body.set249 #chip229{display:none!important}
 #atm247{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:calc(max(8px,env(safe-area-inset-bottom)) + 4px);max-height:min(52vh,520px);display:flex;flex-direction:column;z-index:31}
