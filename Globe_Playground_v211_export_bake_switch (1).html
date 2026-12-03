@@ -56,7 +56,6 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 #astfab{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + 120px);width:48px;height:48px;border-radius:50%;font-size:24px;line-height:1;display:grid;place-items:center;background:#1a0f08d9;border:1px solid #ff9a4a;color:#fff;box-shadow:0 0 14px #ff7a1a77;z-index:5;touch-action:pan-x pan-y;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .12s,box-shadow .12s}
 #astfab:active{transform:scale(.92);box-shadow:0 0 22px #ffb060cc}
 #ahud{position:fixed;left:10px;top:calc(max(10px,env(safe-area-inset-top)) + 66px);max-width:calc(100vw - 90px);padding:6px 10px;background:#140a06cc;border:1px solid #ff9a4a66;border-radius:10px;color:#ffd9a8;font:13px system-ui,sans-serif;pointer-events:none;display:none;z-index:3}
-#obhud{position:fixed;left:10px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 96px);max-width:calc(100vw - 90px);padding:6px 10px;background:#06121ccc;border:1px solid #5fd0ff66;border-radius:10px;color:#bfeaff;font:13px/1.35 system-ui,sans-serif;pointer-events:none;display:none;z-index:3}
 #astflash{position:fixed;inset:0;background:radial-gradient(circle,#fff 0%,#ffe9c4 45%,#ffb36b 100%);opacity:0;pointer-events:none;z-index:4}
 
 .cin-box{padding:9px;margin:10px 0;border:1px solid #345;border-radius:10px;background:#0c172b}.cin-box>b{color:#9bd0ff;font-size:14px}.cin-box .hint{margin:6px 0}.cin-list{display:grid;gap:5px;margin:8px 0}.cin-frame{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;padding:6px 8px;border-radius:7px;background:#14223a;font-size:12px}.cin-frame button{padding:4px 8px!important}.cin-box button:disabled{opacity:.45}
@@ -381,8 +380,8 @@ canvas{touch-action:none!important}
 <p class="hint" id="moonStat"></p><div class="model-actions"><button id="sunGo" type="button">☀ Fly to Sun</button></div>
 </details>
 
-<details id="gravity" data-name="gravity"><summary>Gravity</summary><p class="hint">Planets made with Add planet use real gravity: the world pulls them and they pull each other. They can crash into the world or merge.</p><div class="gravity-box"><b>Newtonian launch &amp; orbit sandbox</b><p class="hint"><b>These sliders change the real world you are on.</b> Mass and radius set the surface gravity (g = GM/R²) that everything uses: falling, 3D models, impacts, splashes, orbits and launches. Radius really resizes the planet. The atmosphere keeps the same amount of air but follows gravity: stronger gravity squeezes it into a denser, thinner layer (more drag, a thicker hazy horizon); weaker gravity lets it spread into a thin, tall one. The picture updates when you let go of a slider. Works on the built-in worlds.</p><div class="grav-readout"><div class="grav-stat">Air at the ground<b id="gravAir">—</b></div><div class="grav-stat">Atmosphere layer<b id="gravLay">—</b></div></div>
-<label class="r">Planet mass (Earth masses)<input id="gravMass" type="range" min="0.001" max="20" step="0.001" value="1"></label><label class="r">Planet radius (km)<input id="gravRadius" type="range" min="500" max="30000" step="1" value="6371"></label><label class="r">Launch height (km)<input id="gravHeight" type="range" min="0" max="500" step="1" value="1"></label><label class="r">Object mass (kg)<input id="gravObjMass" type="range" min="1" max="10000" step="1" value="100"></label><label class="r">Launch speed (km/s)<input id="gravSpeed" type="range" min="0" max="20" step="0.1" value="7.8"></label><label class="r">Launch angle (° above horizon)<input id="gravAngle" type="range" min="0" max="90" step="1" value="15"></label><div class="grav-readout"><div class="grav-stat">Surface gravity<b id="gravG">—</b></div><div class="grav-stat">Object weight<b id="gravWeight">—</b></div><div class="grav-stat">Circular orbit speed<b id="gravOrb">—</b></div><div class="grav-stat">Escape speed<b id="gravEscape">—</b></div></div><canvas id="gravCanvas" class="grav-canvas" width="640" height="300" aria-label="Simulated launch trajectory plot"></canvas><p class="grav-legend">Trajectory uses two-body Newtonian gravity. Green = bound orbit; amber = escape trajectory; red = surface impact.</p><div class="model-actions"><button type="button" id="gravRun">Run / update trajectory</button><button type="button" id="gravReset">Reset to the real values</button></div><p id="gravStatus" class="hint" role="status"></p></div></details>
+<details id="gravity" data-name="gravity"><summary>Gravity</summary><p class="hint">Planets made with Add planet use real gravity: the world pulls them and they pull each other. They can crash into the world or merge.</p><div class="gravity-box"><b>Newtonian launch &amp; orbit sandbox</b><p class="hint"><b>The mass and radius of the world you are on are set with the ▾ arrow on the info card at the top.</b> They set the surface gravity (g = GM/R²) that everything uses: falling, 3D models, impacts, splashes, orbits and launches. Radius really resizes the planet. The atmosphere keeps the same amount of air but follows gravity: stronger gravity squeezes it into a denser, thinner layer (more drag, a thicker hazy horizon); weaker gravity lets it spread into a thin, tall one. The picture updates when you let go of a slider. Works on the built-in worlds.</p><div class="grav-readout"><div class="grav-stat">Air at the ground<b id="gravAir">—</b></div><div class="grav-stat">Atmosphere layer<b id="gravLay">—</b></div></div>
+<label class="r" style="display:none">Planet mass (Earth masses)<input id="gravMass" type="range" min="0.001" max="20" step="0.001" value="1"></label><label class="r" style="display:none">Planet radius (km)<input id="gravRadius" type="range" min="500" max="30000" step="1" value="6371"></label><label class="r">Launch height (km)<input id="gravHeight" type="range" min="0" max="500" step="1" value="1"></label><label class="r">Object mass (kg)<input id="gravObjMass" type="range" min="1" max="10000" step="1" value="100"></label><label class="r">Launch speed (km/s)<input id="gravSpeed" type="range" min="0" max="20" step="0.1" value="7.8"></label><label class="r">Launch angle (° above horizon)<input id="gravAngle" type="range" min="0" max="90" step="1" value="15"></label><div class="grav-readout"><div class="grav-stat">Surface gravity<b id="gravG">—</b></div><div class="grav-stat">Object weight<b id="gravWeight">—</b></div><div class="grav-stat">Circular orbit speed<b id="gravOrb">—</b></div><div class="grav-stat">Escape speed<b id="gravEscape">—</b></div></div><canvas id="gravCanvas" class="grav-canvas" width="640" height="300" aria-label="Simulated launch trajectory plot"></canvas><p class="grav-legend">Trajectory uses two-body Newtonian gravity. Green = bound orbit; amber = escape trajectory; red = surface impact.</p><div class="model-actions"><button type="button" id="gravRun">Run / update trajectory</button><button type="button" id="gravReset">Reset to the real values</button></div><p id="gravStatus" class="hint" role="status"></p></div></details>
 <details><summary>Atmosphere</summary><p class=hint>Earth, Mars and Venus only.</p>
 <label class=r>Scatter intensity<input type=range id=ai min=0 max=3 step=.05></label><label class=r>Air density<input type=range id=ad min=.3 max=2.5 step=.05></label><label class=r>Haze<input type=range id=az min=0 max=5 step=.05></label><label class=r>Land haze (blue toward edge)<input type=range id=lhz min=0 max=2 step=.05></label><label class=r>Sun glare<input type=range id=ag min=.5 max=.95 step=.01></label><label class=r>Sun halo<input type=range id=ao min=0 max=3 step=.05></label><label class=r>Atmosphere height<input type=range id=ah min=.5 max=3 step=.05></label><label class=r>Atmospheric glow<input type=range id=gla min=0 max=3 step=.05></label><label class=r>Glow reach<input type=range id=gls min=.3 max=3 step=.05></label><div class="spec-card"><h4>Atmo edge <small>(works on every world, incl. the Moon · set strength to 0 to turn off)</small></h4><p class=hint>Soft colored glow at the day/night boundary; it fades out in full daylight and full night.</p><label class=r>Atmo edge strength<input type=range id=edgeStrength min=0 max=2 step=.01></label><label class="r color-row">Atmo edge color<input type=color id=edgeColor value="#bfe9ff" aria-label="Atmo edge color"></label></div></details>
 <details><summary>Surface</summary>
@@ -421,25 +420,6 @@ canvas{touch-action:none!important}
 <label class="fade-switch"><input type=checkbox id=asn><span>Impact sounds</span></label>
 <div class="r bt"><button id=adis>💥 Destroy asteroid in flight</button></div><p class=hint>Rocks now break apart under air pressure: pieces glow separately, burn away or fall as meteorites. The destroy button shatters an asteroid into a debris cloud. Imported 3D models can be shattered by the shockwave (see 3D models → Physics).</p>
 <p class=hint id=ainfo></p></details>
-<details id=orbbox><summary>Orbit &amp; re-entry 🛰️</summary><p class=hint>Launch satellites, a space station, a telescope, a rocket stage or a crew capsule into a real-time orbit. They follow true orbital physics, feel air drag, and when they dip into the atmosphere they glow, shed their solar panels, break apart and burn up. Survivors fall as debris.</p>
-<label class=r>Preset<select id=obp></select></label><label class=r>Object<select id=obt></select></label>
-<label class=r><span>Low point: <b id=obhv></b> km</span><input type=range id=obh min=100 max=40000 step=10></label>
-<label class=r><span>High point: <b id=obav></b> km</span><input type=range id=oba min=100 max=40000 step=10></label>
-<label class=r><span>Tilt (inclination): <b id=obiv></b>°</span><input type=range id=obi min=0 max=180 step=.1></label>
-<p class=hint id=obv></p>
-<div class="r bt"><button id=oblaunch>🚀 Launch above view centre</button><button id=obclr>🧹 Remove all</button></div>
-<label class=r>Time speed<select id=obwarp><option value=1>1× real time<option value=10>10×<option value=60>60× (1 min/s)<option value=300>300×<option value=1000>1,000×<option value=5000>5,000×</select></label>
-<label class="fade-switch"><input type=checkbox id=obsl><span>Slow to real time automatically during re-entry</span></label>
-<label class=r>Follow distance<input type=range id=obcd min=1 max=5.7 step=.05></label>
-<div class="spec-card" id="obadvanced"><h4>Advanced re-entry physics &amp; burn telemetry</h4>
-<p class="hint">Track atmospheric heating, drag deceleration, accumulated heat load and heat-shield ablation. Visual controls do not change the orbital trajectory.</p>
-<label class=r>Plasma trail density <b id=obplv>1.0×</b><input type=range id=obpl min=0 max=2 step=.1 value=1></label>
-<label class=r>Thermal glow intensity <b id=obglv>1.0×</b><input type=range id=obgl min=0 max=2.5 step=.1 value=1></label>
-<label class=r>Ablation rate <b id=obabv>1.0×</b><input type=range id=obab min=.25 max=2.5 step=.05 value=1></label>
-<p class="hint" id="obtelemetry" role="status">Select a spacecraft to view re-entry telemetry.</p></div>
-<div id=oblist class="model-list"></div>
-<div class="model-actions"><button id=obfollow>🎥 Follow selected</button><button id=obdeo>🔻 De-orbit burn</button><button id=obboost>🔺 Boost</button><button id=obbreak>💥 Destroy selected</button></div>
-<p class=hint id=obinfo></p></details>
 <details><summary>Art reference</summary><p class=hint>Upload a picture to keep on screen while you work, so you do not need a second tab. Drag the ✥ handle to move it. It is saved with your saved globe.</p><div class="spec-pick-row"><button type="button" class="spec-pick" id="artpick">Choose image</button><span class="spec-chip" id="artstatus" role="status">No image chosen</span><canvas class="thumb empty" id="artthumb" width="64" height="32"></canvas></div><input type=file id=artfile accept="image/*" hidden aria-label="Upload art reference"><label class="fade-switch"><input type=checkbox id=artshow><span>Show the reference on screen</span></label><label class=r>Reference opacity<input type=range id=artop min=.1 max=1 step=.01></label><label class=r>Reference size<input type=range id=artw min=15 max=100 step=1></label><div class="r bt spec-layer-del-row"><button type="button" id="artdel">Remove reference</button></div></details>
 <details><summary>Light &amp; shadows ☀</summary><p class=hint>Real sun-disc shadows (umbra, penumbra, antumbra) from 3D models, moons and asteroids, explosion light that fills the shadows, colour bounce between terrain and objects, and aerosol (Mie) glow.</p>
 <label class="fade-switch"><input type=checkbox id=q21_on><span>Light &amp; shadow engine</span></label>
@@ -475,7 +455,7 @@ canvas{touch-action:none!important}
   <footer><button type="button" id="glbPreviewAgain">Rebuild preview</button><button type="button" id="glbPreviewDownload">⬇ Download .glb</button></footer>
  </div>
 </div>
-<button id="astfab" title="Throw asteroid">☄️</button><div id="ahud"></div><div id="obhud"></div><div id="astflash"></div><div id="cinBar"><button id="cinbStop" aria-label="Stop">■</button><button id="cinbPause" aria-label="Pause or resume">⏸</button><div id="cinbProg"><i id="cinbFill"></i></div><span id="cinbTime">0:00 / 0:00</span><b id="cinbRec">● REC</b></div>
+<button id="astfab" title="Throw asteroid">☄️</button><div id="ahud"></div><div id="astflash"></div><div id="cinBar"><button id="cinbStop" aria-label="Stop">■</button><button id="cinbPause" aria-label="Pause or resume">⏸</button><div id="cinbProg"><i id="cinbFill"></i></div><span id="cinbTime">0:00 / 0:00</span><b id="cinbRec">● REC</b></div>
 <div id="mapedit"><div class="mehead"><strong>Diffuse Map Editor</strong><button id="meclose">Close</button></div><p class="hint">Integrated Speculation Mapper: edit the uploaded diffuse texture or generate and paint specular / height layers. Apply saves to the current planet; update a selected slot to keep alternate versions.</p><div class="mecontrols"><label>Map channel <select id="mapperchannel"><option value="diffuse">Diffuse texture</option><option value="specular">Specular mask</option><option value="height">Height / terrain map</option></select></label><label>Correction <select id="mappermode"><option value="paint">Paint</option><option value="lift">Lift</option><option value="darken">Darken</option><option value="erase">Erase</option></select></label></div><div class="mecontrols"><label>Brush <input id="brushsize" type="range" min="2" max="120" value="28"></label><div class="palettebox"><span>Color / mask value: <b id="brushhex">#ff6b35</b></span><div id="colorpad" aria-label="Custom color picker"></div><label>Hue <input id="colorhue" type="range" min="0" max="360" value="18"></label><div class="swatches"><button type="button" class="sw" data-color="#ff6b35" style="background:#ff6b35" aria-label="#ff6b35"></button><button type="button" class="sw" data-color="#ffffff" style="background:#ffffff" aria-label="#ffffff"></button><button type="button" class="sw" data-color="#000000" style="background:#000000" aria-label="#000000"></button><button type="button" class="sw" data-color="#008cff" style="background:#008cff" aria-label="#008cff"></button><button type="button" class="sw" data-color="#00b4a0" style="background:#00b4a0" aria-label="#00b4a0"></button><button type="button" class="sw" data-color="#29cc69" style="background:#29cc69" aria-label="#29cc69"></button><button type="button" class="sw" data-color="#ffe14b" style="background:#ffe14b" aria-label="#ffe14b"></button><button type="button" class="sw" data-color="#f50057" style="background:#f50057" aria-label="#f50057"></button><button type="button" class="sw" data-color="#bd6bff" style="background:#bd6bff" aria-label="#bd6bff"></button><button type="button" class="sw" data-color="#9b6238" style="background:#9b6238" aria-label="#9b6238"></button><button type="button" class="sw" data-color="#75849a" style="background:#75849a" aria-label="#75849a"></button><button type="button" class="sw" data-color="#20334f" style="background:#20334f" aria-label="#20334f"></button></div></div><label>Strength <input id="brushalpha" type="range" min="5" max="100" value="85"></label><button id="mapgenerate" type="button">Generate selected map</button></div><div class="mecontrols"><label>Water detect <input id="mapwater" type="range" min="0.8" max="1.5" step="0.01" value="1.05"></label><label>Ice threshold <input id="mapice" type="range" min="150" max="255" value="200"></label><label>Terrain contrast <input id="mapcontrast" type="range" min="0.25" max="1.6" step="0.01" value="1"></label></div><div class="mebuttons"><button id="meundo">Undo</button><button id="meredo">Redo</button><button id="mereset">Discard edits</button><button id="mesave">Apply to textures & save</button></div><div id="mapviewport"><canvas id="mapcanvas"></canvas></div><div class="mebuttons"><button id="medel">Delete selected map</button><button id="mapslot">Save to selected slot</button><span id="mestatus">Open a planet texture to begin editing.</span></div></div><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script id="phys-core">
 /* v214 real planet physics: one source of truth for each world's mass and radius.
@@ -6771,176 +6751,9 @@ function rockMini(rk){const R=rad(),T1=rk.pos.clone().normalize(),[la,lo]=llOf(T
  for(let i=0;i<18;i++){const a=rnd(0,6.283),vs=rnd(.003,.04);p.copy(C);v.copy(b.e).multiplyScalar(Math.cos(a)*vs).addScaledVector(b.no,Math.sin(a)*vs).addScaledVector(b.n,rnd(.005,.04));em(wat?2:1,p,v,rnd(2,6),vr,vr*rnd(2,5),.5,0,1)}
  for(let i=0;i<(wat?0:8);i++){const a=rnd(0,6.283);p.copy(C);v.copy(b.e).multiplyScalar(Math.cos(a)*.05).addScaledVector(b.no,Math.sin(a)*.05).addScaledVector(b.n,rnd(.02,.08));em(0,p,v,rnd(.6,1.4),vr*.6,vr*.1,.8,0,1)}A.met=(A.met||0)+1;try{if(MODFX){const c0=COMP[rk.cp],mm=c0.rho*Math.PI/6*Math.pow(rk.L*1000,3),Mt=.5*mm*Math.pow(rk.vs*1000,2)/4.184e15;MODFX.hit({dir:T1,pos:C.clone(),type:wat?2:1,Rc:Math.max(rk.L*.8,.0008),Mt,Df:rk.L*1.6})}}catch(e){}}
 function disrupt(){let n=0;for(const rk of A.rocks.slice())if(rk.alive&&rk.L>=.002){rockBreak(rk,1,1,true);n++}if(!n)try{toast('No asteroid in flight right now. Throw one first.')}catch(e){}}
-// ---------- ORBIT & RE-ENTRY (real-time Kepler orbits, drag, burn-up, break-up debris) ----------
-const OB={items:[],sel:null,warp:1,tsim:0,follow:false,seq:0,lim:1,eff:1,cd:2.3,burnt:0,landed:0,tHud:0,gamma:0,toastT:0,plasma:1,glow:1,ablMult:1};
-const SID={earth:86164.1,mars:88642.7,moon:2360592,mercury:5067031,venus:-20996798,pluto:551856,eris:93240},
- omg=()=>6.283185307/(SID[S.body]||86164),
- RHOT=[[0,1.225],[10,.4135],[20,.0889],[30,.0184],[40,.004],[50,.001027],[60,3.1e-4],[70,8.28e-5],[80,1.85e-5],[90,3.4e-6],[100,5.6e-7],[110,9.7e-8],[120,2.2e-8],[150,2.1e-9],[200,2.5e-10],[300,1.9e-11],[400,3.7e-12],[500,7e-13],[600,2e-13],[800,2e-14],[1000,4e-15]],
- MATQ={al:1.1e7,ti:3.5e7,st:2.5e7,cf:6e6,gl:1.4e7,foil:3e6},
- MATC={al:[.74,.74,.76],ti:[.55,.58,.64],st:[.44,.41,.38],cf:[.16,.16,.18],gl:[.5,.72,.85],foil:[.95,.72,.3]},
- OBT=[{n:'Satellite',m:1200,sz:9,A:10,Cd:2.2,S:1500,S1:250,app:1,surv:.1,build:'sat'},
-  {n:'Space station',m:420000,sz:109,A:1600,Cd:2.2,S:900,S1:150,app:1,surv:.06,build:'stn'},
-  {n:'Rocket stage',m:4000,sz:12,A:25,Cd:2.2,S:5000,S1:1e12,app:0,surv:.14,build:'stg'},
-  {n:'Space telescope',m:11000,sz:13,A:60,Cd:2.2,S:2000,S1:400,app:1,surv:.12,build:'tel'},
-  {n:'Crew capsule',m:1100,sz:4,A:12,Cd:1.5,S:1e12,S1:1e12,app:0,surv:1,build:'cap',chute:1,abl:.015}],
- OBP=[['Custom',0,420,420,51.6,0],['ISS-like station · 420 km',1,420,420,51.6,0],['Space telescope · 540 km',3,540,540,28.5,0],['Polar sun-synchronous · 700 km',0,700,700,98.2,0],['GPS (medium orbit) · 20,200 km',0,20200,20200,55,0],['Geostationary · 35,786 km',0,35786,35786,0,0],['Molniya (egg-shaped orbit)',0,500,39900,63.4,0],['Decaying orbit · burns up (use time warp)',0,150,150,51.6,0],['Re-entry in ~2 min · satellite',0,125,125,51.6,-2.6],['Rocket stage de-orbit',2,125,125,28.5,-2.2],['Capsule return · parachute splashdown',4,110,110,51.6,-2.4]];
-const OBU={Rp:{value:6371}};
-function rhoOb(h){if(!hasAtm())return 0;if(S.body==='earth'){if(h<=0)return 1.225;if(h>=1000)return 4e-15*Math.exp(-(h-1000)/250);let i=1;while(i<RHOT.length-1&&RHOT[i][0]<h)i++;const a=RHOT[i-1],b=RHOT[i],t=(h-a[0])/(b[0]-a[0]);return Math.exp(Math.log(a[1])*(1-t)+Math.log(b[1])*t)}
- const H=Hrk(),hh=Math.max(h,0);return rho0()*Math.exp(-hh/H)+rho0()*1e-9*Math.exp(-hh/(5*H))}
-let obC=1,obS=0;function obRot(){const a=-omg()*OB.tsim;obC=Math.cos(a);obS=Math.sin(a)}
-const inb=(v,o)=>o.set(obC*v.x+obS*v.z,v.y,-obS*v.x+obC*v.z),ini=(v,o)=>o.set(obC*v.x-obS*v.z,v.y,obS*v.x+obC*v.z);
-// ---- geometry
-const obGeoC={};
-function obGeo(kind){if(obGeoC[kind])return obGeoC[kind];const pos=[],col=[];
- const add=(g,c,mx)=>{g=g.toNonIndexed();g.applyMatrix4(mx);const p=g.attributes.position.array;for(let i=0;i<p.length;i++)pos.push(p[i]);for(let i=0;i<p.length/3;i++)col.push(c[0],c[1],c[2])};
- const M=(x,y,z,rx,ry,rz)=>new T.Matrix4().compose(new V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx||0,ry||0,rz||0)),new V(1,1,1)),
-  bx=(w,h,d)=>new T.BoxGeometry(w,h,d),cy=(r,h,s,r2)=>new T.CylinderGeometry(r2===undefined?r:r2,r,h,s||14),Z=Math.PI/2;
- const gold=[.9,.68,.26],wh=[.86,.86,.88],gr=[.5,.5,.54],dk=[.12,.12,.14],bl=[.1,.17,.42],bn=[.5,.32,.14];
- if(kind==='sat'){add(bx(1.8,1.8,2.6),gold,M(0,0,0));add(bx(1.7,.18,2.5),wh,M(0,.95,0));add(bx(7,.06,1.8),bl,M(4.6,0,0));add(bx(7,.06,1.8),bl,M(-4.6,0,0));add(cy(.9,.16,16,.12),wh,M(0,1.4,.6,.5));add(cy(.04,2.2,6),gr,M(0,-.2,-2,Z));add(cy(.7,.4,12),dk,M(0,0,1.45,Z))}
- else if(kind==='stn'){add(bx(100,.9,.9),gr,M(0,0,0));add(cy(2.2,22,16),wh,M(-4,0,0,0,0,Z));add(cy(2.1,13,16),wh,M(10,0,0,0,0,Z));add(cy(2,12,16),wh,M(-4,0,9,Z));add(cy(2,12,16),wh,M(-4,0,-9,Z));add(cy(1.6,8,14),gr,M(-4,5,0));
-  for(const sx of[-1,1])for(const dz of[-1,1]){add(bx(.4,.4,.4),gr,M(sx*38,0,dz*7));add(bx(35,.08,11),bn,M(sx*38,.2,dz*13));add(bx(.5,.5,26),gr,M(sx*38,.2,0))}
-  add(bx(.3,14,26),wh,M(22,0,0))}
- else if(kind==='stg'){add(cy(1.85,10,20),[.92,.62,.42],M(0,0,0));add(cy(1.87,.5,20),dk,M(0,5.1,0));add(cy(1.4,2.6,16,.55),dk,M(0,-6.2,0));add(cy(1.86,.35,20),wh,M(0,-4,0));add(cy(.3,1,8),gr,M(1.2,2,0))}
- else if(kind==='tel'){add(cy(2,13,18),[.78,.78,.8],M(0,0,0));add(cy(1.9,.3,18),dk,M(0,6.6,0));add(cy(2.3,3.2,18),gold,M(0,-5.2,0));add(bx(8,.05,2.5),bl,M(5.8,-4.5,0));add(bx(8,.05,2.5),bl,M(-5.8,-4.5,0));add(cy(.5,.1,12,.05),wh,M(0,-4,2.8,Z));add(cy(.05,3,6),gr,M(1.5,-1,0))}
- else{add(cy(1.95,3.3,24,.55),wh,M(0,0,0));add(cy(1.95,.25,24),dk,M(0,-1.7,0));add(cy(.55,.4,16),gr,M(0,1.8,0))}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));return obGeoC[kind]=g}
-const fgBox=new T.BoxGeometry(1,1,1).toNonIndexed(),fgIco=new T.IcosahedronGeometry(.5,1);
-[fgBox,fgIco].forEach(g=>{const n=g.attributes.position.count,c=new Float32Array(n*3).fill(1);g.setAttribute('color',new T.BufferAttribute(c,3))});
-const obV=`attribute vec3 color;varying vec3 vC,vW;void main(){vC=color;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-obF=`uniform vec3 sun,tint,cen,vdir;uniform float heat,Rp;varying vec3 vC,vW;vec3 tn(vec3 c){return pow(1.-exp(-c*1.25),vec3(.4545));}
-void main(){vec3 N=normalize(cross(dFdx(vW),dFdy(vW)));vec3 Vv=normalize(cameraPosition-vW);if(dot(N,Vv)<0.)N=-N;vec3 o=vW-cen,on=normalize(o);float b=dot(o,sun),lit=1.;if(b<0.){lit=smoothstep(Rp*.985,Rp*1.012,length(o-sun*b));}
- float l=max(dot(N,sun),0.)*lit;vec3 alb=vC*tint;vec3 Hh=normalize(sun+Vv);float sp=pow(max(dot(N,Hh),0.),28.)*lit*.45;
- float fac=clamp(.5-.5*dot(N,on),0.,1.),dayside=clamp(dot(on,sun)+.35,0.,1.);vec3 amb=vec3(.012,.013,.018)+vec3(.05,.085,.15)*fac*dayside;
- vec3 c=alb*(l*2.2+amb*3.)+vec3(sp);float lead=clamp(dot(N,normalize(vdir)),0.,1.);
- c+=vec3(1.,.45,.12)*heat*(.45+1.7*lead)*2.4+vec3(1.,.85,.6)*pow(heat,3.)*lead*1.4;gl_FragColor=vec4(tn(c),1.);}`;
-function obMat(tint){return new T.ShaderMaterial({extensions:{derivatives:true},uniforms:{sun:U.sun,cen:U.cen,Rp:OBU.Rp,tint:{value:new V(tint[0],tint[1],tint[2])},heat:{value:0},vdir:{value:new V(0,0,-1)}},vertexShader:obV,fragmentShader:obF})}
-function obGlow(o){if(o.gl)return o.gl;const g=new T.Mesh(glowGeo,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{heat:{value:0}},vertexShader:glowV,fragmentShader:glowF}));g.frustumCulled=false;g.renderOrder=13;sc.add(g);o.gl=g;return g}
-const OBM=(()=>{const N=170,pos=new Float32Array(N*3),siz=new Float32Array(N),col=new Float32Array(N*4),g=new T.BufferGeometry(),a=[new T.BufferAttribute(pos,3),new T.BufferAttribute(siz,1),new T.BufferAttribute(col,4)];a.forEach(x=>x.setUsage(T.DynamicDrawUsage));g.setAttribute('position',a[0]);g.setAttribute('size',a[1]);g.setAttribute('col',a[2]);
- const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:`attribute float size;attribute vec4 col;varying vec4 vC;void main(){vC=col;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=size;}`,fragmentShader:`varying vec4 vC;void main(){vec2 q=gl_PointCoord*2.-1.;float d=dot(q,q);if(d>1.)discard;float c=exp(-d*5.)+.3*exp(-d*1.4);gl_FragColor=vec4(vC.rgb*c*vC.a,1.);}`}),p=new T.Points(g,m);p.frustumCulled=false;p.renderOrder=14;sc.add(p);return{N,pos,siz,col,a,g}})();
-const OBL=(()=>{const n=361,g=new T.BufferGeometry(),pos=new Float32Array(n*3);g.setAttribute('position',new T.BufferAttribute(pos,3));const l=new T.Line(g,new T.LineBasicMaterial({color:0x5fd0ff,transparent:true,opacity:.75}));l.frustumCulled=false;l.renderOrder=10;l.visible=false;sc.add(l);return{n,g,pos,l}})();
-// ---- objects
-function obNew(sp){const o=Object.assign({id:++OB.seq,alive:true,heat:0,stage:0,Ak:1,abl:.7,q:0,pd:0,vr:0,dragG:0,peakG:0,thermalDose:0,frag:false,spinA:rnd(0,6),ax:new V(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize(),spinR:0,dims:[1,1,1],mat:'al',tint:[1,1,1]},sp);
- o.r=sp.r.clone();o.v=sp.v.clone();o.a=new V();o.m0=o.m;o.A0=sp.A;o.pl=new V();o.pp=new V();o.rel=new V(0,0,0);
- const geo=o.build?obGeo(o.build):(o.shape==='ico'?fgIco:fgBox);o.mesh=new T.Mesh(geo,obMat(o.tint));o.mesh.frustumCulled=false;o.mesh.renderOrder=12;sc.add(o.mesh);OB.items.push(o);inb(o.r,o.pl);o.pp.copy(o.pl);return o}
-function obKill(o){o.alive=false;o.dead=true;if(o.mesh){sc.remove(o.mesh);o.mesh.material.dispose();o.mesh=null}if(o.gl){sc.remove(o.gl);o.gl.material.dispose();o.gl=null}}
-function obClear(){for(const o of OB.items)obKill(o);OB.items.length=0;OB.sel=null;OB.follow=false;OB.burnt=OB.landed=0;OBL.l.visible=false;obUi()}
-const obSel=()=>OB.items.find(o=>o.id===OB.sel&&o.alive)||null,obCount=()=>{let n=0;for(const o of OB.items)if(o.alive)n++;return n};
-function obAcc(o,out){const r=o.r,rr=Math.sqrt(r.x*r.x+r.y*r.y+r.z*r.z),k=-GM[S.body]/(rr*rr*rr);out.set(r.x*k,r.y*k,r.z*k);
- if(hasAtm()){const h=rr-rad();if(h<1100){const rho=rhoOb(h);if(rho>0){const w=omg(),vx=o.v.x-w*r.z,vy=o.v.y,vz=o.v.z+w*r.x,vr=Math.sqrt(vx*vx+vy*vy+vz*vz),A=o.A0*Math.pow(o.m/o.m0,.6667)*o.Ak,f=.5*rho*1000*vr*o.Cd*A/o.m;out.x-=f*vx;out.y-=f*vy;out.z-=f*vz}}}}
-function obLeap(o,d){obAcc(o,o.a);o.v.addScaledVector(o.a,.5*d);o.r.addScaledVector(o.v,d);obAcc(o,o.a);o.v.addScaledVector(o.a,.5*d)}
-// ---- launch
-function obLaunch(ti,hp,ha,inc,gam,at){obRot();const R=rad(),mu=GM[S.body],T0=at||aimCenter(),[la]=llOf(T0),b=basis(T0),cosi=Math.cos(inc*D2R),az=Math.asin(clamp(cosi/Math.max(Math.cos(la),1e-6),-1,1)),
- hd=b.no.clone().multiplyScalar(Math.cos(az)).addScaledVector(b.e,Math.sin(az)),rp=R+hp,ra=R+Math.max(ha,hp),a=(rp+ra)/2,vp=Math.sqrt(mu*(2/rp-1/a)),g=gam*D2R,
- dirv=hd.multiplyScalar(Math.cos(g)).addScaledVector(b.n,Math.sin(g)).normalize(),th=omg()*OB.tsim,c=Math.cos(th),s=Math.sin(th),
- toI=v=>new V(c*v.x+s*v.z,v.y,-s*v.x+c*v.z),pos=toI(T0.clone().multiplyScalar(rp)),vel=toI(dirv.multiplyScalar(vp)),t=OBT[ti];
- if(obCount()>120)return null;
- const o=obNew({name:t.n+' '+(OB.seq+1),ti,build:t.build,r:pos,v:vel,m:t.m,A:t.A,Cd:t.Cd,size:t.sz,S:t.S,S1:t.S1,app:t.app,surv:t.surv,chute:t.chute,abl:t.abl||.7,mat:t.build==='cap'?'cf':'al',tint:[1,1,1]});
- OB.sel=o.id;obUi();return o}
-// ---- thermal, ablation, break-up
+// v252: Orbit & re-entry was removed. Stubs keep the asteroid loop, lock-on and api callers working.
+const OB={items:[],sel:null};function obPre(){}function obPost(){}function obUi(){}function obLaunch(){return null}function obClear(){}
 const rv=()=>new V(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize();
-function obWorldPos(o,out){return toLoc(o.pl,out)}
-function obPuff(pl,vr,n,kind){const v=new V(),p=new V();for(let i=0;i<n;i++){const d=rv();p.copy(pl).addScaledVector(d,vr*.3);v.copy(d).multiplyScalar(rnd(.01,.25));em(kind,p,v,rnd(1.2,3.2),vr*rnd(.4,1),vr*rnd(1.5,3.5),.9,0,0)}}
-function obBurst(o,big){const R=rad(),pl=o.pl,v=new V(),p=new V(),vr=Math.max(o.size/1000*.6,.0015);const n=big?90:34;for(let i=0;i<n;i++){const d=rv();p.copy(pl).addScaledVector(d,vr*.3);v.copy(d).multiplyScalar(rnd(.03,.35)).addScaledVector(inb(o.rel,tmp2),.04);em(i%5?0:3,p,v,rnd(1,3.2),vr*rnd(.7,1.5),vr*.2,.9,0,0)}
- for(let i=0;i<(big?12:4);i++){const d=rv();p.copy(pl);v.copy(d).multiplyScalar(rnd(.01,.08));em(3,p,v,rnd(2,4.5),vr*rnd(3,6),vr*rnd(.5,1),.6,0,0)}
- if(big){const dd=obWorldPos(o,tmp).distanceTo(cam.position);A.flash=Math.max(A.flash,clamp(.25*1.2/(1+dd/(o.size/1000*8+.05)),0,.5))}}
-function obMsg(t){try{toast(t)}catch(e){}A.last=t}
-function obBurnOut(o){obBurst(o,false);OB.burnt++;if(OB.sel===o.id)obPickNext(o);obKill(o)}
-function obPickNext(o){let best=null;for(const x of OB.items)if(x.alive&&x!==o&&(!best||x.m>best.m))best=x;OB.sel=best?best.id:null;if(!best)OB.follow=false}
-function obFrag(o,fam,manual,out){ // fam: [mat, massFraction, count, rhoEff, shape]
- const[mat,fr,cn,rhoE,shape]=fam,n=Math.max(1,Math.round(cn*(1+rnd(-.3,.3)))),mt=o.m*fr,w=[];let sw=0;for(let i=0;i<n;i++){const x=Math.pow(rnd(.08,1),2.2);w.push(x);sw+=x}
- for(let i=0;i<n;i++){const m=mt*w[i]/sw;if(m<.03||obCount()+out.length>135){continue}
-  const Af=Math.pow(m/rhoE,.6667)*(shape==='plate'?3.2:1.6),d=2*Math.cbrt(3*m/(4*Math.PI*rhoE)),dims=shape==='plate'?[Math.sqrt(Af),Math.max(.006,m/(Af*1800)),Math.sqrt(Af)*rnd(.5,1)]:shape==='ico'?[d,d,d]:[d*rnd(.7,1.7),d*rnd(.5,1.1),d*rnd(.7,1.4)];
-  const dv=(manual?rnd(.02,.22):rnd(.001,.026)),dir=rv(),p=o.r.clone().addScaledVector(dir,rnd(0,o.size*.4)/1000),v=o.v.clone().addScaledVector(dir,dv);
-  const tc=MATC[mat].map(x=>x*rnd(.8,1.12));
-  out.push(obNew({name:'debris',frag:true,r:p,v,m,A:Af,Cd:shape==='plate'?1.6:1.5,size:Math.max(...dims),dims,shape:shape==='ico'?'ico':'box',mat,tint:tc,S:1e12,S1:1e12,spinR:rnd(.3,2.2)}))}}
-function obShed(o){const out=[];obFrag(o,['gl',.1,4,6,'plate'],false,out);for(const f of out){f.A=f.A*3;f.A0=f.A;f.Cd=1.9}o.m*=.86;o.m0=o.m;o.A0*=.55;obBurst(o,false);obMsg('🛰️ '+o.name+': solar arrays and antennas are being torn off at '+((o.r.length()-rad())).toFixed(0)+' km')}
-function obBreak(o,manual){const R=rad(),h=o.r.length()-R,s=o.surv,rest=1-s,out=[];
- const fams=[['ti',s*.5,2,900,'ico'],['st',s*.5,3,3000,'box'],['al',rest*.4,7,220,'plate'],['al',rest*.3,6,700,'box'],['cf',rest*.3,5,60,'plate']];
- if(o.build==='stn'){fams[2][2]=12;fams[3][2]=10}
- for(const f of fams)obFrag(o,f,manual,out);
- obBurst(o,true);const wasSel=OB.sel===o.id;obKill(o);
- if(wasSel){let big=null;for(const x of out)if(!big||x.m>big.m)big=x;OB.sel=big?big.id:null}
- obMsg(manual?'💥 '+o.name+' destroyed — '+out.length+' debris pieces':'🔥 '+o.name+' breaks up at '+h.toFixed(0)+' km altitude — '+out.length+' pieces, ram pressure '+(o.pd/1000).toFixed(1)+' kPa');
- obUi()}
-function obImpact(o){const R=rad(),pl=inb(o.r,o.pl).clone(),T1=pl.clone().normalize(),[la,lo]=llOf(T1),C=T1.clone().multiplyScalar(R+Math.max(0,hCPU(la,lo))),wat=isWater(la,lo),vr=Math.max(o.size/1000*.8,.002);o.alive=false;
- if(o.m>800&&!o.chute){explode({pos:C.clone(),dir:T1.clone().negate(),L:Math.max(.002,Math.cbrt(o.m/4000*6/Math.PI)/1000),cp:1,vs:Math.max(.12,o.vr)},'ground')}
- else{const p=new V(),v=new V(),b=basis(T1);for(let i=0;i<(o.chute?60:22);i++){const a=rnd(0,6.283),vs=rnd(.002,.03);p.copy(C);v.copy(b.e).multiplyScalar(Math.cos(a)*vs).addScaledVector(b.no,Math.sin(a)*vs).addScaledVector(b.n,rnd(.004,.03));em(wat?2:1,p,v,rnd(2,6),vr*.8,vr*rnd(2,5),.5,0,1)}}
- OB.landed++;if(o.chute)obMsg('🪂 '+o.name+' splashed down'+(wat?' in the ocean':'')+' safely');else if(!o.frag)obMsg('💥 '+o.name+' hit the ground');
- if(OB.sel===o.id)obPickNext(o);obKill(o)}
-function obAdvance(o,ds,R){let rem=ds,g=0;while(rem>1e-9&&g++<6000){const h=o.r.length()-R,ms=h<90?.02:h<150?.05:h<400?.5:h<2000?4:30,d=Math.min(rem,ms);obLeap(o,d);rem-=d;
-  const hh=o.r.length()-R;if(hh<25){const dd=inb(o.r,tmp2).normalize(),la=Math.asin(clamp(dd.y,-1,1)),lo=Math.atan2(-dd.z,dd.x);if(hh<Math.max(0,hCPU(la,lo))+.0005){obImpact(o);return}}}
- const h=o.r.length()-R;o.alt=h;let q=0,pd=0,qs=0;
- if(hasAtm()&&h<200){const w=omg(),vx=o.v.x-w*o.r.z,vy=o.v.y,vz=o.v.z+w*o.r.x,vr=Math.sqrt(vx*vx+vy*vy+vz*vz),rho=rhoOb(h),vm=vr*1000;q=.5*rho*vm*vm*vm;qs=1.74e-4*Math.sqrt(rho/Math.max(o.size/2,.3))*vm*vm*vm;pd=rho*vm*vm;o.vr=vr;o.rel.set(vx,vy,vz)}else{o.vr=0;o.rel.set(o.v.x,o.v.y,o.v.z)}
- {const hO=clamp((Math.log10(Math.max(q,1))-4.5)/3.2,0,1),hN=clamp((Math.log10(Math.max(qs,1))-4.3)/2.4,0,1);o.heat=Math.max(hN,o.size>30?hO:0)}o.q=q;o.pd=pd;
- // Re-entry telemetry: stagnation-region heat flux, accumulated heat dose and aerodynamic deceleration.
- // Drag G is the non-gravitational load felt by the vehicle; orbital gravity is not counted as cabin load.
- const A=o.A0*Math.pow(o.m/o.m0,.6667)*o.Ak;
- o.dragG=hasAtm()?.5*pd*o.Cd*A/Math.max(o.m,.01)/9.80665:0;
- o.peakG=Math.max(o.peakG||0,o.dragG);
- o.thermalDose=(o.thermalDose||0)+q*ds;
- if(q>2e5){o.m-=Math.min(o.m,o.abl*OB.ablMult*q*A*ds/MATQ[o.mat]);if(o.m<o.m0*.015||o.m<.015){obBurnOut(o);return}}
- if(!o.frag){if(o.stage===0&&o.app&&pd>o.S1){o.stage=1;obShed(o)}if(pd>o.S){obBreak(o,false);return}}
- if(o.chute&&!o.deployed&&h<12&&o.vr<.75){o.deployed=1;o.Ak=14;o.abl=0;obMsg('🪂 Parachutes deployed')}}
-// ---- per-frame physics + chase camera
-function obPre(dt){const R=rad();try{lkStep(dt)}catch(e){}
- if(OB.follow&&(pr.size||hl.zi||hl.zo||hl.fw||hl.bk||hl.tl||hl.tr)){OB.follow=false;obUi()}
- let w=OB.warp,lo=1e9;for(const o of OB.items)if(o.alive)lo=Math.min(lo,o.r.length()-R);
- if(OB.lim&&hasAtm()){if(lo<98)w=Math.min(w,1);else if(lo<135)w=Math.min(w,30)}
- OB.eff=w;obRot();if(!OB.items.length){OB.tsim+=dt*w;OBL.l.visible=false;return}
- const ds=dt*w;OB.tsim+=ds;obRot();for(const o of OB.items.slice())if(o.alive)obAdvance(o,ds,R);
- if(OB.items.some(o=>o.dead))OB.items=OB.items.filter(o=>!o.dead);
- const s=obSel();for(const o of OB.items)if(o.alive){o.pp.copy(o.pl);inb(o.r,o.pl)}
- if(OB.follow&&s){const p=s.pl,vb=inb(s.v,tmp).normalize(),up=p.clone().normalize(),dd=Math.pow(10,OB.cd)/1000,el=.38;let hv=vb.clone().addScaledVector(up,-vb.dot(up));if(hv.lengthSq()<1e-10)hv.copy(basis(up).no);hv.normalize();
-  const c=p.clone().addScaledVector(hv,-dd*Math.cos(el)).addScaledVector(up,dd*Math.sin(el)),cd=c.clone().normalize(),[la,lo2]=llOf(cd),bb=basis(cd),f=p.clone().sub(c),fN=f.dot(bb.no),fE=f.dot(bb.e),fU=f.dot(bb.n);
-  st.lat=la;st.lon=lo2;st.hd=Math.atan2(fE,fN);st.pt=Math.atan2(fU,Math.hypot(fN,fE));st.alt=st.zt=Math.max(c.length()-R,.0025);st.zr=30;st.pv=[0,0];tgt=0}
- if(OB.items.length&&!obCount()&&!OB.done){OB.done=1}else if(obCount())OB.done=0}
-// ---- rendering
-const _q0=new T.Quaternion(),_q1=new T.Quaternion(),_m4=new T.Matrix4(),_a=new V(),_b=new V(),_c=new V();
-function obPost(dt,a,R){OBU.Rp.value=R;obRot();const pxf=r.domElement.height/(2*Math.tan(cam.fov*Math.PI/360)),dpr=r.getPixelRatio();let nm=0;const sel=obSel();
- for(const o of OB.items){if(!o.alive||!o.mesh)continue;const pl=o.pl;toLoc(pl,tmp);const dist=Math.max(tmp.distanceTo(cam.position),1e-4),f=Math.max(1e-3,dist*.0045/o.size);
-  const up=_a.copy(pl).normalize(),vb=inb(o.v,_b).normalize(),x=_c.copy(vb).addScaledVector(up,-vb.dot(up));if(x.lengthSq()<1e-10)x.copy(basis(up).no);x.normalize();  const zax=new V().crossVectors(x,up);_m4.makeBasis(x,up,zax);_q0.setFromRotationMatrix(_m4);
-  const tumble=o.frag||(o.alt<135&&hasAtm());if(tumble){o.spinA+=dt*(o.spinR||.6);_q1.setFromAxisAngle(o.ax,o.spinA);_q0.multiply(_q1)}
-  o.mesh.position.copy(tmp);o.mesh.quaternion.copy(P.quaternion).multiply(_q0);const dm=o.dims;o.mesh.scale.set(f*dm[0],f*dm[1],f*dm[2]);
-  const U2=o.mesh.material.uniforms;U2.heat.value=o.heat;U2.vdir.value.copy(inb(o.rel,_b)).normalize().applyQuaternion(P.quaternion);
-  const px=o.size/1000/dist*pxf;
-  if(o.heat>.03){const g=obGlow(o),vr=Math.max(o.size/1000*.5,dist*.003);g.visible=true;g.position.copy(tmp);g.scale.setScalar(vr*(6+16*o.heat)*(o.frag?.7:1.1)*OB.glow);g.lookAt(cam.position);g.material.uniforms.heat.value=o.heat;
-   const n=Math.min(22,Math.ceil(o.heat*9*(o.frag?.7:1.4)*OB.plasma));const p=new V(),v=new V();for(let i=0;i<n;i++){const t=Math.random();p.copy(o.pp).lerp(o.pl,t);v.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(vr*.12).addScaledVector(inb(o.rel,_b),-.012);em(i%3===0?4:3,p,v,rnd(1.4,3.6)*(.5+o.heat),vr*rnd(1.2,2.4),vr*rnd(.3,.8),.35,0,0)}
-   if(o.m>150&&Math.random()<.35){p.copy(o.pl);v.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(vr*.05);em(5,p,v,rnd(6,12),vr*1.5,vr*rnd(5,9),.3,0,0)}
-  if(o.heat>.2){const k2=Math.ceil(7*o.heat*OB.plasma),bk=inb(o.rel,_b).normalize();for(let i=0;i<k2;i++){const t=Math.random();p.copy(o.pp).lerp(o.pl,t);v.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(vr*.2).addScaledVector(bk,-vr*rnd(.5,1.6));
-   em(4,p,v,rnd(.6,1.8),vr*rnd(.25,.5),vr*.05,.6,0,0);if(i%2===0)em(1,p,v.multiplyScalar(.3),rnd(5,12),vr*rnd(.8,1.5),vr*rnd(4,8),.4,0,0)}}}
-  else if(o.gl)o.gl.visible=false;
-  if(nm<OBM.N){const k=nm++,isS=sel&&o.id===sel.id,al=Math.max(.2,1-px/18);OBM.pos[k*3]=tmp.x;OBM.pos[k*3+1]=tmp.y;OBM.pos[k*3+2]=tmp.z;OBM.siz[k]=(isS?12:o.frag?5:7)*dpr;
-   const c=isS?[1,1,1]:o.frag?[1,.62+.3*o.heat,.3]:[.35,.85,1];OBM.col.set([c[0],c[1],c[2],al*(isS?1:.8)],k*4)}}
- for(let i=nm;i<OBM.N;i++)OBM.siz[i]=0;OBM.g.setDrawRange(0,nm);OBM.a.forEach(x=>x.needsUpdate=true);
- // orbit ring of selected object (instantaneous inertial ellipse in the planet's rotating frame)
- if(sel&&!sel.frag&&S.body){const mu=GM[S.body],rr=sel.r,vv=sel.v,hv=new V().crossVectors(rr,vv),hm=hv.length(),ev=new V().crossVectors(vv,hv).multiplyScalar(1/mu).addScaledVector(rr,-1/rr.length()),e=ev.length(),p=hm*hm/mu;
-  if(e<.995&&hm>1){const eh=e>1e-4?ev.clone().normalize():rr.clone().normalize(),qh=new V().crossVectors(hv.clone().normalize(),eh),pos=OBL.pos,pt=new V();for(let i=0;i<OBL.n;i++){const nu=i/(OBL.n-1)*6.283185307,rad_=p/(1+e*Math.cos(nu));pt.copy(eh).multiplyScalar(Math.cos(nu)*rad_).addScaledVector(qh,Math.sin(nu)*rad_);inb(pt,_a);toLoc(_a,_b);pos[i*3]=_b.x;pos[i*3+1]=_b.y;pos[i*3+2]=_b.z}OBL.g.attributes.position.needsUpdate=true;OBL.l.visible=true}else OBL.l.visible=false}else OBL.l.visible=false;
- if(performance.now()-OB.tHud>150){OB.tHud=performance.now();obHud(sel)}}
-function obElems(o){const mu=GM[S.body],R=rad(),rr=o.r.length(),v2=o.v.lengthSq(),en=v2/2-mu/rr,aa=-mu/(2*en),hv=new V().crossVectors(o.r,o.v),ev=new V().crossVectors(o.v,hv).multiplyScalar(1/mu).addScaledVector(o.r,-1/rr),e=ev.length();return{a:aa,e,rp:aa*(1-e)-R,ra:aa*(1+e)-R,inc:Math.acos(clamp(hv.y/hv.length(),-1,1))/D2R,T:en<0?6.283185307*Math.sqrt(aa*aa*aa/mu):Infinity,v:Math.sqrt(v2)}}
-function obHud(sel){const h=$('obhud');if(!h)return;const n=obCount();if(!n&&!OB.items.length){h.style.display='none';return}
- let s='';if(sel){const el=obElems(sel),alt=sel.alt!==undefined?sel.alt:sel.r.length()-rad();s=`🛰️ ${sel.name} · alt ${alt<10?alt.toFixed(1):Math.round(alt).toLocaleString()} km · ${sel.vr>0&&alt<200?sel.vr.toFixed(2):el.v.toFixed(2)} km/s${isFinite(el.T)?' · period '+(el.T/60).toFixed(1)+' min':''}${el.e<.995?' · orbit '+Math.round(el.rp).toLocaleString()+'×'+Math.round(el.ra).toLocaleString()+' km':''}`;if(sel.heat>.03)s+=` · 🔥 ${(sel.q/1e6).toFixed(1)} MW/m² · ${Math.round(sel.m)} kg left`;s+=` · drag ${(sel.dragG||0).toFixed(1)} g · peak ${(sel.peakG||0).toFixed(1)} g · heat dose ${(sel.thermalDose/1e6).toFixed(1)} MJ/m²`;
- const tp=$('obtelemetry');if(tp){tp.textContent=`${sel.name} · altitude ${(sel.alt||0).toFixed(1)} km · speed ${(sel.vr||sel.v.length()).toFixed(2)} km/s · heat flux ${(sel.q/1e6).toFixed(2)} MW/m² · drag load ${(sel.dragG||0).toFixed(2)} g · peak ${(sel.peakG||0).toFixed(2)} g · accumulated heat ${(sel.thermalDose/1e6).toFixed(2)} MJ/m² · mass remaining ${(100*sel.m/sel.m0).toFixed(1)}%`}}else{const tp=$('obtelemetry');if(tp)tp.textContent='Select a spacecraft to view re-entry telemetry.'}
- s+=`<br>${n} object${n===1?'':'s'} · warp ${OB.eff>=100?Math.round(OB.eff):OB.eff}×${OB.eff<OB.warp?' (slowed for re-entry)':''}${OB.burnt||OB.landed?` · burned up ${OB.burnt} · reached ground ${OB.landed}`:''}`;h.innerHTML=s;h.style.display='block'}
-// ---- UI
-function obUi(msg){const list=$('oblist');if(!list)return;list.replaceChildren();OB.items.filter(o=>o.alive&&!o.frag).slice(0,12).forEach(o=>{const row=document.createElement('div');row.className='model-row';const b=document.createElement('button');b.type='button';b.className=OB.sel===o.id?'selected':'';b.textContent=o.name;b.onclick=()=>{OB.sel=o.id;obUi()};const f=document.createElement('button');f.type='button';f.textContent='🎥';f.setAttribute('aria-label','Follow '+o.name);f.onclick=()=>{OB.sel=o.id;OB.follow=true;obUi()};const d=document.createElement('button');d.type='button';d.textContent='×';d.setAttribute('aria-label','Delete '+o.name);d.onclick=()=>{if(OB.sel===o.id)obPickNext(o);obKill(o);OB.items=OB.items.filter(x=>!x.dead);obUi()};row.append(b,f,d);list.appendChild(row)});
- const fr=OB.items.filter(o=>o.alive&&o.frag).length;$('obinfo').textContent=msg||(OB.items.length?`${obCount()} objects alive${fr?` (${fr} debris pieces)`:''}. Pick one, tap 🎥 to follow it, or use the buttons below.`:'Pick an object and tap Launch. It starts above the middle of your view and keeps orbiting in real time.');
- $('obfollow').textContent=OB.follow?'🎥 Stop following':'🎥 Follow selected';const has=!!obSel();['obdeo','obboost','obbreak','obfollow'].forEach(k=>$(k).disabled=!has)}
-function obBurn(dv){const s=obSel();if(!s)return;const d=s.v.clone().normalize();s.v.addScaledVector(d,dv);obMsg(dv<0?'🔻 De-orbit burn '+Math.round(-dv*1000)+' m/s retrograde':'🔺 Prograde burn +'+Math.round(dv*1000)+' m/s');obUi()}
-{const T_=$('obt');OBT.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t.n;T_.appendChild(o)});const P_=$('obp');OBP.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t[0];P_.appendChild(o)});
- const sl=['obh','oba','obi'],info=()=>{const hp=+$('obh').value,ha=Math.max(+$('oba').value,hp),R=rad(),mu=GM[S.body],a=R+(hp+ha)/2,T=6.283185307*Math.sqrt(a*a*a/mu),vp=Math.sqrt(mu*(2/(R+hp)-1/a));$('obv').textContent=`${hp.toLocaleString()} × ${ha.toLocaleString()} km · period ${(T/60).toFixed(1)} min · ${vp.toFixed(2)} km/s at launch point`};
- const fill=()=>{$('obhv').textContent=$('obh').value;$('obav').textContent=$('oba').value;$('obiv').textContent=$('obi').value;info()};
- sl.forEach(k=>$(k).oninput=()=>{$('obp').value=0;OB.gamma=0;fill()});
- $('obp').onchange=()=>{const p=OBP[+$('obp').value];if(+$('obp').value>0){$('obt').value=p[1];$('obh').value=p[2];$('oba').value=p[3];$('obi').value=p[4];OB.gamma=p[5]}fill()};
- $('obp').value=1;$('obp').onchange();
- $('oblaunch').onclick=()=>{const hp=+$('obh').value,ha=Math.max(+$('oba').value,hp);const o=obLaunch(+$('obt').value,hp,ha,+$('obi').value,OB.gamma);if(o){if(!hasAtm()&&OB.gamma<0)obMsg('No atmosphere here, so the object just falls to the ground');OB.follow=true;obUi('Launched '+o.name+'. Following it — drag the globe to stop following.');OB.cd=Math.log10(Math.max(60,o.size*6))}};
- $('obwarp').onchange=()=>{OB.warp=+$('obwarp').value};$('obsl').checked=true;$('obsl').onchange=()=>{OB.lim=$('obsl').checked?1:0};
- $('obdeo').onclick=()=>obBurn(-.16);$('obboost').onclick=()=>obBurn(.06);
- $('obbreak').onclick=()=>{const s=obSel();if(s)obBreak(s,true)};
- $('obfollow').onclick=()=>{OB.follow=!OB.follow;obUi()};$('obclr').onclick=obClear;
- $('obcd').value=OB.cd;$('obcd').oninput=()=>{OB.cd=+$('obcd').value};
- const bindOB=(id,key,out,suffix)=>{const el=$(id),v=$(out);el.oninput=()=>{OB[key]=+el.value;if(v)v.textContent=OB[key].toFixed(1)+suffix};if(v)v.textContent=OB[key].toFixed(1)+suffix};
- bindOB('obpl','plasma','obplv','×');bindOB('obgl','glow','obglv','×');bindOB('obab','ablMult','obabv','×');
- $('body').addEventListener('change',obClear);fill();obUi()}
 // ---------- UI ----------
 const sel=$('asz');SIZES.forEach((s,i)=>{const o=document.createElement('option');o.value=i;o.textContent=s[0];sel.appendChild(o)});
 [['asz'],['acp'],['aspd'],['aang'],['aslw'],['acm']].forEach(([k])=>{const e=$(k);e.value=S[k];e.oninput=e.onchange=()=>{S[k]=+e.value;sv();updInfo()}});
@@ -8356,17 +8169,18 @@ const mq=matchMedia('(max-width:700px)');
 try{const mc=document.getElementById('modelControls'),host=mc&&mc.parentElement;
  if(host&&host.parentElement&&document.getElementById('mim')&&!document.getElementById('bigImpactBox')){
   const box=document.createElement('details');box.className='mg';box.id='bigImpactBox';
-  box.innerHTML='<summary>💥 Big models impact</summary><div class="cin-box"><p class="hint">What happens when you throw a model. These are global settings, so they work without selecting a model. Make a model bigger with ×10 / ×100 / ×1000 under “Giant models &amp; impacts”.</p></div>';
+  box.innerHTML='<summary>Big models impact 💥</summary><div class="cin-box"><p class="hint">What happens when you throw a model. These are global settings, so they work without selecting a model. Make a model bigger with ×10 / ×100 / ×1000 under “Giant models &amp; impacts”.</p></div>';
   const c=box.querySelector('.cin-box');
   ['mim','mtf','mtfr','mflood'].forEach(id=>{const e=document.getElementById(id);if(!e)return;const el=e.closest('label')||e.closest('.r')||e;const nx=(id==='mtf'||id==='mflood')?el.nextElementSibling:null;c.appendChild(el);if(nx&&nx.matches('p.hint'))c.appendChild(nx)});
-  host.parentElement.insertBefore(box,host)}}catch(err){console.warn('big impact group',err)}
-const CATS=[['explore','🌍','Explore'],['planet','🪐','Planet'],['look','🎨','Look'],['objects','🚀','Objects'],['data','💾','Data'],['all','📋','All']];
+  {const ab=document.getElementById('astbox');if(ab&&ab.parentElement===pb){box.className='';pb.insertBefore(box,ab)}else host.parentElement.insertBefore(box,host)}}}catch(err){console.warn('big impact group',err)}
+const CATS=[['explore','🌍','Explore'],['look','🎨','Look'],['objects','💥','Impacts'],['data','💾','Data'],['all','📋','All']];/* v252: planet sections are under the layers button */
 const MAP=[
-['world','🌍','explore'],['camera','🎥','explore'],['ground tile','🌱','look'],['ground texture','🪨','look'],['light','☀️','look'],['fall','🪂','explore'],['movement','🕹️','explore'],['planet orientation','🧭','explore'],['time of day','🌅','explore'],
-['atmosphere','🌤️','planet'],['surface','🏔️','planet'],['ocean','🌊','planet'],['volcano','🌋','planet'],['weather','⛈️','planet'],['clouds','☁️','planet'],['landscape','🌄','planet'],['night side','🌃','planet'],
-['graphics','🖥️','look'],['colour','🎨','look'],['textures','🗺️','look'],['specular','✨','look'],['sun flare','☀️','look'],['space background','🌌','look'],['art reference','🖼️','look'],
-['3d models','🚗','objects'],['moons','🌙','objects'],['gravity','⚖️','objects'],['asteroids','☄️','objects'],['orbit','🛰️','objects'],
-['export','📤','data'],['settings','💾','data']];
+['world','🌍','explore'],['camera','🎥','explore'],['movement','🕹️','explore'],['planet orientation','🧭','explore'],
+['graphics','🖥️','look'],['ground tile','🌱','look'],['ground texture','🪨','look'],['light','☀️','look'],['sun flare','☀️','look'],['space background','🌌','look'],['art reference','🖼️','look'],
+['big models impact','💥','objects'],['asteroids','☄️','objects'],
+['export','📤','data'],['settings','💾','data'],
+['fall','🪂','planet'],['time of day','🌅','planet'],['atmosphere','🌤️','planet'],['surface','🏔️','planet'],['ocean','🌊','planet'],['live water','💧','planet'],['volcano','🌋','planet'],['weather','⛈️','planet'],['clouds','☁️','planet'],['landscape','🌄','planet'],['night side','🌃','planet'],
+['colour','🎨','planet'],['textures','🗺️','planet'],['specular','✨','planet'],['3d models','🚗','planet'],['moons','🌙','planet'],['gravity','⚖️','planet'],['lava','🌋','planet'],['sky optics','✨','planet']];
 const tailRe=/\s*((?:\p{Extended_Pictographic}\uFE0F?)+)\s*$/u;
 const secs=[...pb.querySelectorAll(':scope > details')];
 secs.forEach(d=>{const sm=d.querySelector(':scope > summary');if(!sm)return;
@@ -8405,6 +8219,7 @@ function apply(){
    if(show){const els=[...d.querySelectorAll('label,button,p.hint')].filter(e=>e.textContent.length<500&&!e.closest('#mnav')&&(()=>{const t=((e.dataset.mkw||'')+' '+e.textContent).toLowerCase();return tw.every(w=>t.includes(w))})()).slice(0,6);
     els.forEach(e=>e.classList.add('mhit'));if(els.length)lastHits.push({d,els})}}
   else show=cat==='all'||d.dataset.mcat===cat;
+  if(d.dataset.mcat==='planet'&&!document.body.classList.contains('cust229'))show=false;/* v252 */
   d.classList.toggle('mhide',!show);if(show)n++});
  row.querySelectorAll('button').forEach(b=>b.classList.toggle('on',!term&&b.dataset.c===cat));
  cnt.textContent=term?n+' result'+(n===1?'':'s'):n+' section'+(n===1?'':'s');
@@ -8434,7 +8249,7 @@ function sweep(on){
  document.querySelectorAll('.mh').forEach(e=>e.classList.remove('mh'));
  if(!on)return;
  document.querySelectorAll('button,input[type=range]').forEach(b=>{
-  if(b.closest('#pn,#mapedit,#cp,#artov,#mb'))return;
+  if(b.closest('#pn,#mapedit,#cp,#artov,#mb,#lay252'))return;
   let fx=false;for(let e=b;e&&e!==document.body;e=e.parentElement){const p=getComputedStyle(e).position;if(p==='fixed'||p==='absolute'){fx=true;break}}
   if(fx&&b.offsetParent!==null||fx&&getComputedStyle(b).position==='fixed')b.classList.add('mh');
  });
@@ -12003,7 +11818,6 @@ try{(function(){
 #fbar{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 139px)}
 #astfab{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 147px)}
 #addPlanetBtn{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 205px)}
-#obhud{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 123px)}
 #mnback{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 177px)}
 /* v229: UI on/off pill (grey, low contrast, bottom centre) */
 #uiPill229{position:fixed;left:50%;bottom:max(5px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;min-width:58px;height:22px;margin:0;padding:0 12px;border-radius:11px;border:1px solid rgba(190,200,215,.22);background:rgba(46,52,62,.5);color:rgba(214,222,234,.6);font:600 11px/20px system-ui,sans-serif;letter-spacing:.03em;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -12191,15 +12005,15 @@ chip.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('bu
 document.addEventListener('pointerdown',e=>{if(chip.classList.contains('on')&&!chip.contains(e.target)&&e.target!==r.domElement)hideChip()},true);
 
 // ---------- customize mode: the menu with only this world's settings
-const PLANET_RE=/^(world|moons|gravity|atmosphere|surface|ocean|live water|volcano|time of day|colour|color|textures|night side|ground tile|ground texture|landscape|clouds|weather|specular|lava)/;
+const PLANET_RE=/^(fall|3d models|moons|gravity|atmosphere|surface|ocean|live water|volcano|time of day|colour|color|textures|night side|landscape|clouds|weather|specular|lava|sky optics)/;/* v252: the layers button's sections */
 let bar=null,prevCat=null,custBusy=0;
 function tagSections(){
  document.querySelectorAll('#pb > details').forEach(d=>{const s=d.querySelector(':scope > summary'),t=(s?s.textContent:'').replace(/[^\p{L}\p{N}&\s]/gu,' ').replace(/\s+/g,' ').trim().toLowerCase();d.classList.toggle('np229',!PLANET_RE.test(t))});
  try{const l=$('td')&&$('td').closest('label');if(l)l.classList.add('sun229')}catch(e){}
  try{const a=$('sunGo')&&$('sunGo').closest('.model-actions');if(a)a.classList.add('sun229')}catch(e){}}
-function ensureBar(){if(bar&&bar.isConnected)return bar;const pb=$('pb');if(!pb)return null;bar=document.createElement('div');bar.id='custBar229';bar.innerHTML='<b></b><button type="button">All settings</button>';
+function ensureBar(){if(bar&&bar.isConnected)return bar;const pb=$('pb');if(!pb)return null;bar=document.createElement('div');bar.id='custBar229';bar.innerHTML='<b></b><button type="button" aria-label="Close">✕</button>';
  const nav=$('mnav');if(nav&&nav.parentElement===pb)nav.after(bar);else pb.prepend(bar);
- bar.querySelector('button').addEventListener('click',()=>{exitCust(false);const p=$('pb');if(p)p.scrollTo({top:0})});return bar}
+ bar.querySelector('button').addEventListener('click',()=>{const p=$('pn');if(p)p.classList.remove('on')});/* v252: closing runs exitCust(true) (panel observer), so ☰ reopens on the tab you had */return bar}
 const mobile=()=>matchMedia('(max-width:700px)').matches;
 const catBtn=c=>document.querySelector('#mnav .mcats button[data-c="'+c+'"]');
 function exitCust(restore){if(!body.classList.contains('cust229'))return;body.classList.remove('cust229','custm229');
@@ -13311,7 +13125,12 @@ function custom(f){if(!f)return false;if(f.k==='sun'){openStar('sun');return tru
  const _mnUi=mnUi;mnUi=function(){const all=MN.items;if(!all.some(m=>m.nb))return _mnUi.apply(this,arguments);const f=all.filter(m=>!m.nb);if(all.some(m=>m.id===MN.sel&&m.nb))MN.sel=f[0]?f[0].id:null;MN.items=f;try{return _mnUi.apply(this,arguments)}finally{MN.items=all}}}
 
 // ---------- public registry API
-window.SOL2={version:230,openAlter,canAlter,openAtm,canAtm,closeAtm,openSet,canSet,closeSet,orbitParent:id=>{const b=get(id),p=b&&olParent(b);return p?p.id:null},
+function canMR(id){const b=get(id);if(!b||!b.alive||isStar(b))return false;if(b.main){try{return PHYS.known(S.body)}catch(e){return false}}return true}
+function setMR(id,mass,rad){const b=get(id);if(!canMR(id))return false;
+ if(b.main){let ok=false;try{ok=PHYS.set(S.body,mass!=null?mass/MEARTH:null,rad!=null?rad:null)}catch(e){err('mass radius',e)}if(!ok)return false;refreshHome()}
+ else{if(mass>0)b.mass=mass;if(rad>0)b.radius=rad;const k='x_'+b.id;if(XB[k]){XB[k]=xbEntry(b);xbSave()}}
+ SYS.dirty=1;saveNow();return true}
+window.SOL2={version:230,openAlter,canAlter,mr:id=>{const b=get(id);return b&&b.alive?{mass:b.mass,radius:b.radius,main:!!b.main,star:isStar(b),edit:canMR(id)}:null},setMR,openAtm,canAtm,closeAtm,openSet,canSet,closeSet,orbitParent:id=>{const b=get(id),p=b&&olParent(b);return p?p.id:null},
  list:()=>SYS.bodies.filter(b=>b.alive),get,isStarItem:m=>!!(m&&m.nb&&isStar(get(m.nb))),isStar:m=>!!(m&&m.nb&&isStar(get(m.nb))),
  bodyOf:m=>m&&m.isSun?get('sun'):(m&&m.nb?get(m.nb):null),proxyOf:id=>{const b=get(id);if(!b)return null;if(b.id==='sun')return SB;return b.mn?MN.items.find(x=>x.id===b.mn)||null:null},
  name:id=>bodyName(get(id)),
@@ -13584,5 +13403,97 @@ body.ctl231 #ctlBtn231{background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 /* v245: Velocity sits right under Mass and Radius, the Orbit helper below it */
 (function(){try{const bd=document.querySelector('#ab230 .bd');if(!bd)return;const vel=bd.querySelector('input[data-k="v"]'),vs=vel&&vel.closest('.sl');const tg=[...bd.querySelectorAll(':scope>button.tg240')].find(b=>/orbit helper/i.test(b.textContent));
  if(vs&&tg&&vs.parentNode===bd){bd.insertBefore(vs,tg)}}catch(e){console.warn('alter order v245',e)}})();
+</script>
+<style id="menus-v252">
+/* v252: ☰ = app settings only. The layers button (under it) = Customize planet. */
+#lay252{position:fixed;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 54px);z-index:6;width:46px;height:46px;padding:0;border-radius:50%;border:1px solid rgba(200,215,235,.28);background:#2a303c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M12 3.5l8.5 4.3L12 12.1 3.5 7.8z'/%3E%3Cpath d='M5.6 10.9l-2.1 1.1L12 16.3l8.5-4.3-2.1-1.1'/%3E%3Cpath d='M5.6 15.1l-2.1 1.1L12 20.5l8.5-4.3-2.1-1.1'/%3E%3C/svg%3E") no-repeat center/24px 24px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#lay252:active{background-color:#3b4456;transform:scale(.94)}
+#lay252.on{border-color:rgba(120,190,255,.9);box-shadow:0 0 0 2px rgba(47,124,240,.55)}
+body:not(.cust229) #pb>details:not(.np229){display:none!important}
+body.cust229 #mnav{display:none!important}
+/* mass + radius in the info card */
+#card229 .mr252{display:grid;grid-template-columns:62px 34px minmax(0,1fr) 34px;align-items:center;gap:6px;margin:7px 0}
+#card229 .mr252[hidden]{display:none!important}
+#card229 .mr252>span{font-size:12px;color:#a9c4e4}
+#card229 .mr252 button.s{height:30px;padding:0;font-size:17px;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none}
+#card229 .mr252 label{height:30px;margin:0;display:flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;border-radius:9px;background:rgba(6,16,30,.55);border:1px solid rgba(150,200,255,.18);padding:0 6px;cursor:text}
+#card229 .mr252 input{width:100%;min-width:0;margin:0;padding:0;border:0;background:none;color:#e8f3ff;font:600 12.5px system-ui,sans-serif;text-align:right;font-variant-numeric:tabular-nums;outline:none}
+#card229 .mr252 label i{font:500 11px system-ui,sans-serif;font-style:normal;color:#9fc4ee;white-space:nowrap}
+#card229 .mr252 label:focus-within{border-color:rgba(120,190,255,.8)}
+#card229 .mrn252{margin:2px 0 4px;font-size:11px;color:#9fb6d3}
+#card229 .mrn252[hidden]{display:none}
+</style>
+<script id="menus-v252">
+(function(){try{
+const $=id=>document.getElementById(id),body=document.body,pn=$('pn'),pb=$('pb'),mb=$('mb');
+if(!pn||!pb||!mb)return;
+/* planet (Customize planet) sections vs app settings */
+const PL=/^(fall|3d models|moons|gravity|atmosphere|surface|ocean|live water|volcano|time of day|colour|color|textures|night side|landscape|clouds|weather|specular|lava|sky optics)/;
+function tag(){pb.querySelectorAll(':scope > details').forEach(d=>{const sm=d.querySelector(':scope > summary');const t=(sm?sm.textContent:'').replace(/[^\p{L}\p{N}&\s]/gu,' ').replace(/\s+/g,' ').trim().toLowerCase();
+ const pl=PL.test(t);d.classList.toggle('np229',!pl);if(pl)d.dataset.mcat='planet';else if(!d.dataset.mcat||d.dataset.mcat==='undefined')d.dataset.mcat='all'})}
+tag();new MutationObserver(tag).observe(pb,{childList:true});
+const mobile=()=>matchMedia('(max-width:700px)').matches;
+const cat=c=>document.querySelector('#mnav .mcats button[data-c="'+c+'"]');
+/* the layers button */
+const lay=document.createElement('button');lay.type='button';lay.id='lay252';lay.title='Customize planet';lay.setAttribute('aria-label','Customize planet');
+mb.after(lay);
+function planetMode(){return pn.classList.contains('on')&&body.classList.contains('cust229')&&!body.classList.contains('custm229')}
+lay.addEventListener('click',e=>{e.stopPropagation();
+ if(planetMode()){pn.classList.remove('on');return}
+ try{UI229.openCustomize({k:'planet'})}catch(err){console.warn('customize planet',err)}});
+/* ☰ while the planet sections are open: switch to the settings instead of closing */
+mb.addEventListener('click',e=>{if(!(pn.classList.contains('on')&&body.classList.contains('cust229')))return;
+ e.stopImmediatePropagation();e.preventDefault();body.classList.remove('cust229','custm229');
+ if(mobile()){const b=cat('explore');if(b)b.click()}pb.scrollTo({top:0})},true);
+/* show the layers button whenever ☰ is shown */
+function place(){try{const cs=getComputedStyle(mb),hide=cs.display==='none'||cs.visibility==='hidden';const v=hide?'none':'';if(lay.style.display!==v)lay.style.display=v;lay.classList.toggle('on',planetMode());
+ /* under ☰; beside it while the panel is open, so the panel never covers it */const r=mb.getBoundingClientRect();if(r.height){const po=pn.classList.contains('on'),pr=po?pn.getBoundingClientRect():null,side=po&&pr.left>120;/* wide screens: the panel is a side card, so dock just left of it */const t=Math.round(side?pr.top:po?r.top:r.bottom+8)+'px',rt=Math.round(side?innerWidth-pr.left+8:po?innerWidth-r.left+8:innerWidth-r.right)+'px';if(lay.style.top!==t)lay.style.top=t;if(lay.style.right!==rt)lay.style.right=rt}}catch(e){}}
+setInterval(place,250);new MutationObserver(place).observe(pn,{attributes:true,attributeFilter:['class']});place();
+}catch(e){console.warn('menus v252',e)}})();
+</script>
+<script id="card-mass-v252">
+/* v252: mass and radius of the selected planet / moon in the info card's ▾ (arrows, tap the number to type) */
+(function(){try{
+const card=document.getElementById('card229'),bd=card&&card.querySelector('.bd');if(!bd||!window.SOL2||!SOL2.mr)return;
+const ME=5.9722e24;
+const row=(k,lbl,u)=>'<div class="mr252" data-k="'+k+'"><span>'+lbl+'</span><button type="button" class="b s" data-d="-1" aria-label="Less '+lbl.toLowerCase()+'">‹</button><label><input inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="'+lbl+'"><i>'+u+'</i></label><button type="button" class="b s" data-d="1" aria-label="More '+lbl.toLowerCase()+'">›</button></div>';
+const box=document.createElement('div');box.innerHTML=row('m','Mass','Earths')+row('r','Radius','km')+'<p class="mrn252" hidden></p>';
+const kvR=bd.querySelector('.kvR'),fr=document.createDocumentFragment();[...box.childNodes].forEach(n=>fr.appendChild(n));bd.insertBefore(fr,kvR?kvR.nextSibling:bd.querySelector('.iS'));
+const R={m:bd.querySelector('.mr252[data-k=m]'),r:bd.querySelector('.mr252[data-k=r]')},note=bd.querySelector('.mrn252');
+const IN={m:R.m.querySelector('input'),r:R.r.querySelector('input')};
+const LIM={m:[1e-6,1e4],r:[1,2e5]};   // Earth masses, km
+let id=null,pend=null,cT=0;
+const idOf=()=>{try{const f=UI229.focus();if(!f)return null;if(f.k==='planet')return SOL2.focusId();if(f.k==='moon'&&f.m&&f.m.nb)return f.m.nb}catch(e){}return null};
+const fm=v=>{if(!(v>0))return'—';const a=Math.abs(v);return a>=1e5?String(Math.round(v)):String(+v.toPrecision(4))};
+const cur=()=>{const b=id&&SOL2.mr(id);return b?{m:b.mass/ME,r:b.radius}:null};
+function show(){const b=id&&SOL2.mr(id),ok=!!(b&&!b.star);R.m.hidden=R.r.hidden=!ok;if(!ok){note.hidden=true;return}
+ const v=pend||{m:b.mass/ME,r:b.radius};
+ for(const k of['m','r']){if(document.activeElement!==IN[k]){const t=fm(v[k]);if(IN[k].value!==t)IN[k].value=t}IN[k].disabled=!b.edit;R[k].querySelectorAll('button').forEach(x=>x.disabled=!b.edit)}
+ const nt=b.edit?'':'Mass and radius of this globe are fixed.';note.hidden=!nt;if(note.textContent!==nt)note.textContent=nt}
+function commit(){clearTimeout(cT);if(!pend||!id){pend=null;return}const p=pend,c=cur();pend=null;if(!c)return;
+ const dm=Math.abs(p.m/c.m-1)>1e-9,dr=Math.abs(p.r/c.r-1)>1e-9;if(!dm&&!dr){show();return}
+ try{SOL2.setMR(id,dm?p.m*ME:null,dr?p.r:null)}catch(e){console.warn('mass radius',e)}
+ try{const f=UI229.focus();if(f&&f.k==='planet'){const gm=document.getElementById('gravMass'),gr=document.getElementById('gravRadius');if(gm&&gr){gm.value=p.m.toFixed(4);gr.value=Math.round(p.r);gr.dispatchEvent(new Event('input'))}}}catch(e){}
+ show()}
+const later=()=>{clearTimeout(cT);cT=setTimeout(commit,450)};
+const clamp=(k,v)=>Math.max(LIM[k][0],Math.min(LIM[k][1],v));
+function step(k,d,n){if(!pend){const c=cur();if(!c)return;pend=c}let v=pend[k];for(let i=0;i<n;i++)v*=d>0?1.02:1/1.02;v=clamp(k,v);pend[k]=k==='r'?Math.max(1,Math.round(v)):+v.toPrecision(4);show()}
+/* hold to repeat (clock-based, so a slow frame rate does not stall it) */
+let hold=null;
+function stopHold(){if(!hold)return;clearInterval(hold.t);hold=null;later()}
+bd.addEventListener('pointerdown',e=>{const b=e.target.closest('.mr252 button[data-d]');if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();stopHold();id=idOf();const k=b.closest('.mr252').dataset.k,d=+b.dataset.d,t0=performance.now();
+ clearTimeout(cT);step(k,d,1);let done=1;hold={t:setInterval(()=>{const due=Math.min(80,Math.floor((performance.now()-t0-420)/70)+1);if(due>=done){step(k,d,due-done+1);done=due+1}},40)};
+ try{b.setPointerCapture(e.pointerId)}catch(err){}});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bd.addEventListener(ev,stopHold));
+bd.addEventListener('click',e=>{if(e.target.closest('.mr252'))e.stopPropagation()});
+bd.addEventListener('keydown',e=>{const b=e.target.closest('.mr252 button[data-d]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();id=idOf();step(b.closest('.mr252').dataset.k,+b.dataset.d,1);later()}});
+for(const k of['m','r']){const inp=IN[k];
+ inp.addEventListener('focus',()=>{id=idOf();setTimeout(()=>{try{inp.select()}catch(e){}},0)});
+ const take=()=>{const v=parseFloat(String(inp.value).replace(/,/g,''));if(!(v>0)){show();return}if(!pend){const c=cur();if(!c)return;pend=c}pend[k]=k==='r'?Math.max(1,Math.round(clamp(k,v))):clamp(k,v);commit()};
+ inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();take();inp.blur()}else if(e.key==='Escape'){e.preventDefault();inp.blur();show()}});
+ inp.addEventListener('keyup',e=>e.stopPropagation());
+ inp.addEventListener('change',take);inp.addEventListener('blur',()=>setTimeout(show,0))}
+setInterval(()=>{if(!card.classList.contains('open'))return;const n=idOf();if(n!==id){if(pend)commit();id=n}if(!hold)show()},250);
+}catch(e){console.warn('card mass v252',e)}})();
 </script>
 </body></html>
