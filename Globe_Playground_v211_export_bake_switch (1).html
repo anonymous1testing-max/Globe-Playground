@@ -12559,7 +12559,10 @@ sbTick=function(a,R){
   const u=SB.g.material.uniforms;u.rel.value.copy(toS);u.tm.value=performance.now()*.001;
   SB.gs=clampN(Math.asin(Math.min(1,rr/dc))/.00465,1,14);SB.fl=clampN((d0-SB.rad*6)/(SB.rad*24),0,1)}
  else{SB.g.visible=false;SB.gs=1e-6;SB.fl=0;try{SB.dir.copy(lightPf().applyQuaternion(P.quaternion))}catch(e){}}
- try{proxiesTick(a,R)}catch(e){err('proxies',e)}};
+ try{proxiesTick(a,R)}catch(e){err('proxies',e)}
+ /* v256: orbit lines, trails and the add-body ghost / grid are updated here, in the same frame as the bodies (they used their own
+    animation loop and were drawn one frame late: at a fast time speed every line slid off its body) */
+ try{ghostWork256()}catch(e){err('ghost',e)}try{olTick()}catch(e){err('orbits',e)}try{trTick()}catch(e){err('trails',e)}};
 // simulated time: one time speed moves the orbits too; the day of year follows the orbit angle
 // v230: the card's date and clock come from SYS.cal (days at the time speed), the seasons from the orbit (S.doy), so a planet whose year is
 // not 365 days still shows a date that moves with the time speed
@@ -12781,7 +12784,9 @@ function gridStart(){GR.N=AB.edit?(get(AB.par)&&!isStar(get(AB.par))?get(AB.par)
    if(!AB.view0)AB.view0={lat:st.lat,lon:st.lon,pt:st.pt};MN.look=null;try{CIN.hold=0}catch(e){}
    camTo(Math.asin(clampN(nt.y,-1,1)),Math.atan2(-nt.z,nt.x),-Math.PI/2,900,gridPlace);return}}
  gridPlace()}
-function ghostTick(tok){if(tok!==gTok||!AB.on||!ghost)return;requestAnimationFrame(()=>ghostTick(tok));try{
+/* v256: the ghost, its orbit and the grid are drawn in the app's own frame (after the bodies moved, before the picture), never a frame late */
+let GHT256=0;function ghostTick(tok){GHT256=tok}
+function ghostWork256(){const tok=GHT256;if(tok!==gTok||!AB.on||!ghost)return;try{
  const p=get(AB.par);if(!p)return;xf();const a=Math.min(st.alt,3e9)/* v233 matches the capped camera */,R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85;
  if(AB.gridInit){AB.gridInit=false;try{gridStart()}catch(e){err('grid start',e)}}if(AB.autoPhi&&(gN++%6===0))autoPhi(p,camP,lim);try{gridTick(camP,lim)}catch(e){err('grid',e)}
  const o=offs(),pos=[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]];const k=worldOf(pos,camP,lim,ghost.position);const dc=ghost.position.distanceTo(camP);
@@ -13043,7 +13048,7 @@ function olParent(b){let best=null,bh=Infinity;
   const H=len3(sub3(q.pos,pq.pos))*Math.cbrt(q.mass/(3*pq.mass)),lim=(b._olp===q.id?.6:.5)*H;if(d<lim&&H<bh){bh=H;best=q}}
  if(!best)best=olPull(b);if(best)b._olp=best.id;return best}
 function olColor(b){return b.type==='star'?0xffd890:b.type==='moon'?0x9fb4c8:b.type==='asteroid'?0x8a8f96:0x6fb4ff}
-function olTick(){requestAnimationFrame(olTick);try{
+function olTick(){try{
  const bc=document.body.classList,show=OL.on&&!bc.contains('uioff229')&&!bc.contains('cinp')&&!(typeof FALL!=='undefined'&&FALL.on);const seen=new Set();
  if(show&&SYS.bodies.length&&focusB()){xf();const a=Math.min(st.alt,3e9),R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85,w=new V3(),N=192;
   for(const b of SYS.bodies){if(!b.alive)continue;const p=olParent(b);if(!p)continue;
@@ -13059,11 +13064,10 @@ function olTick(){requestAnimationFrame(olTick);try{
    L.geometry.setDrawRange(0,n);L.geometry.attributes.position.needsUpdate=true;L.visible=n>1;seen.add(b.id)}}
  for(const [id,L] of OL.lines)if(!seen.has(id)){sc.remove(L);L.geometry.dispose();L.material.dispose();OL.lines.delete(id)}
 }catch(e){err('orbits',e)}}
-requestAnimationFrame(olTick);
 /* v254: orbit trails - a thin line fading behind each body, kept relative to the body it orbits (so a moon's trail circles its planet) */
 const TRL={on:true,m:new Map(),NP:240,STEP:Math.PI/180};try{TRL.on=localStorage.getItem('ls3d_trail254')!=='0'}catch(e){}
 function trDrop(id){const t=TRL.m.get(id);if(!t)return;try{sc.remove(t.line);t.line.geometry.dispose();t.line.material.dispose()}catch(e){}TRL.m.delete(id)}
-function trTick(){requestAnimationFrame(trTick);try{
+function trTick(){try{
  const bc=document.body.classList,show=TRL.on&&!bc.contains('uioff229')&&!bc.contains('cinp')&&!(typeof FALL!=='undefined'&&FALL.on);const seen=new Set();
  if(show&&SYS.bodies.length&&focusB()){xf();const a=Math.min(st.alt,3e9),R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85,w=new V3(),NP=TRL.NP;
   for(const b of SYS.bodies){if(!b.alive||isStar(b))continue;const p=olParent(b);if(!p)continue;const r=sub3(b.pos,p.pos),rr=len3(r);if(!(rr>0))continue;
@@ -13082,7 +13086,7 @@ function trTick(){requestAnimationFrame(trTick);try{
    t.line.geometry.setDrawRange(0,n+1);t.line.geometry.attributes.position.needsUpdate=true;t.line.geometry.attributes.color.needsUpdate=true;t.line.visible=n>1;seen.add(b.id)}}
  for(const id of [...TRL.m.keys()])if(!seen.has(id)){const t=TRL.m.get(id),b=get(id);if(!show&&b&&b.alive&&TRL.on){t.line.visible=false;continue}trDrop(id)}
 }catch(e){err('trails',e)}}
-requestAnimationFrame(trTick);
+
 /* the two switches in ☰ > Look > Orbits & trails */
 {const ol=document.getElementById('olOn254'),tr=document.getElementById('trOn254');
  if(ol){ol.checked=OL.on;ol.addEventListener('change',()=>{OL.on=ol.checked;try{localStorage.setItem('ls3d_orb233',OL.on?'1':'0')}catch(_){}try{olBtn()}catch(_){}})}
