@@ -526,10 +526,12 @@ const ATM246=(()=>{const K='ls3d_atm246',P0={earth:1,mars:.006,venus:92},SUM=r=>
 try{for(const k in ATM246.load())ATM246.apply(k)}catch(e){console.warn('atm v246',e)}
 /* v195: colour of the body's own sky (from its scattering coefficients, softened toward white like a hazy sky). Earth blue, Mars butterscotch, Venus amber. */
 const skyTint=b=>{const k=b&&b[1];if(!k)return[.55,.68,1];const m=Math.max(k[0],k[1],k[2])||1;return k.map(v=>{const c=v/m;return c+.45*(1-c)})};
-const D={mbr:1,gl:1,gs:1,flon:1,fl:1.3,hI:1.2,fov:60,mblur:1,sbmax:4,sbfar:1,hd:.6,hb:1,hcol:"#ffffff",cshadlen:14,artshow:1,artop:.7,artx:5,arty:20,artw:45,cshadow:1,cshadamt:.85,gmn:1,gminv:0,usat:1,ddim:0,nlay:10,ccolor:"#ffffff",spin:.5,cdr:1,tilt:23.44,doy:127,sea:1,seaSn:1,seaIc:1,seaVg:1,seaV:1,seaPt:.55,seaTs:3,seaSp:0,nsb:.2,nlb:1,gfx:3,res:1,spec:.5,spm:1,spopacity:1,spcolor:"#ffffff",edgeStrength:.35,edgeColor:"#bfe9ff",spfade:.55,wat:.75,volon:1,volh:1,vola:1,wdir:35,wcross:.55,wglit:1,wcl:.12,wmie:1,wgust:.5,wsteep:1.25,wfoam:1,wchop:.8,wclar:.6,bmp:1,bmm:1,trn:1,rfl:.95,body:'earth',tl:0,wbl:1.05,ice:200,sd:1.5,ar:1,sps:.5,dayH:24,xr:8192,xbk:0,xt:0,xf:0,seam:1,lat:.45,lon:-1.3,alt:9000,ai:1.6,ad:1,az:1.5,lhz:.6,ag:.86,ao:1.5,ah:1,tw:1,tsp:1,msp:1};
+const D={mbr:1,gl:1,gs:1,flon:1,fl:1.3,hI:1.2,fov:60,mblur:0,sbmax:4,sbfar:1,hd:.6,hb:1,hcol:"#ffffff",cshadlen:14,artshow:1,artop:.7,artx:5,arty:20,artw:45,cshadow:1,cshadamt:.85,gmn:1,gminv:0,usat:1,ddim:0,nlay:10,ccolor:"#ffffff",spin:.5,cdr:1,tilt:23.44,doy:127,sea:1,seaSn:1,seaIc:1,seaVg:1,seaV:1,seaPt:.55,seaTs:3,seaSp:0,nsb:.2,nlb:1,gfx:3,res:1,spec:.5,spm:1,spopacity:1,spcolor:"#ffffff",edgeStrength:.35,edgeColor:"#bfe9ff",spfade:.55,wat:.75,volon:1,volh:1,vola:1,wdir:35,wcross:.55,wglit:1,wcl:.12,wmie:1,wgust:.5,wsteep:1.25,wfoam:1,wchop:.8,wclar:.6,bmp:1,bmm:1,trn:1,rfl:.95,body:'earth',tl:0,wbl:1.05,ice:200,sd:1.5,ar:1,sps:.5,dayH:24,xr:8192,xbk:0,xt:0,xf:0,seam:1,lat:.45,lon:-1.3,alt:9000,ai:1.6,ad:1,az:1.5,lhz:.6,ag:.86,ao:1.5,ah:1,tw:1,tsp:1,msp:1};
 let nightTex=null,nightFile=null;let S=Object.assign({},D);try{Object.assign(S,JSON.parse(localStorage.getItem('ls3d')||'{}'))}catch(e){}if(S.wcl==null)S.wcl=.12;if(!(S.hd>=.15&&S.hd<=1.4))S.hd=.6;
 /* v146: a corrupt/partial saved value (null, NaN, Infinity) must never overwrite a default, or a slider/camera comes back broken after refresh */
 for(const k in D){const v=S[k];if(v==null||(typeof v==='number'&&!isFinite(v)))S[k]=D[k]}
+/* v255: motion blur made zooming smear; it is off by default now (one-time reset of old saves) */
+try{if(!localStorage.getItem('ls3d_mb255')){S.mblur=0;localStorage.setItem('ls3d_mb255','1')}}catch(e){}
 for(const k of['camhd','campt']){if(k in S&&!(typeof S[k]==='number'&&isFinite(S[k])))delete S[k]}
 /* v243: settings that belong to the app, not to a body (same list as the solar system's GLOBAL) */
 const G243=new Set(['body','ar','sps','trate','trateL','names','gfx','res','fov','mblur','mbr','gl','gs','flon','fl','hI','lat','lon','alt','camhd','campt','camsw','tw','tsp','msp','xr','xbk','xt','xf','pnop','pnin','q21','atp','rsDrop','asz','acp','aspd','aang','aslw','acm','asn','fsa','fdr','fvw','ftm','fts','fth','fvol','fcr','fsk','fsn','fhe','fsp','flt','fli','cvq','tvd','tlock','skyday','skyop']),isG243=k=>G243.has(k)||/^cin/.test(k);
@@ -1793,7 +1795,7 @@ cv.onpointermove=e=>{const o=pr.get(e.pointerId);if(!o)return;const dx=e.clientX
   if(gm==1)zoomTo(G.z0*Math.pow(G.d0/d,G.z0>1e6?3:1))/* v232 */;                       // zoom tracks the fingers 1:1 from where they landed
   else if(gm==2&&d>40)st.hd-=da*S.tw;
   pd=d}};
-cv.onwheel=e=>{const f=Math.exp(e.deltaY*.0015*(st.zt>1e6?3:1))/* v232 faster far out */;if(window.UWX&&UWX.by(f))return;zoomTo(st.zt*f)};
+cv.onwheel=e=>{const f=Math.exp(Math.max(-.35,Math.min(.35,e.deltaY*.0015))*(st.zt>1e6?3:1))/* v232 faster far out; v255: one notch never jumps more than ~40% */;if(window.UWX&&UWX.by(f))return;zoomTo(st.zt*f);st.zr=6/* v255: glide, not snap */};
 $('mb').onclick=()=>$('pn').classList.toggle('on');Object.keys(B).forEach(k=>{const o=document.createElement('option');o.value=o.text=k;$('body').add(o)});$('body').value=S.body;$('body').onchange=e=>{load(e.target.value);sv()};
 ['gfx','res'].forEach(k=>{$(k).value=S[k];$(k).onchange=e=>{S[k]=+e.target.value;apply(1);sv()}});/* v213 Performance mode: light terrain + ocean shader on the near-ground mesh, lighter 3D clouds, no god rays or cloud ground shadows */{const applyPerf=()=>{const fs=S.perf?GFS_LITE:GFS;for(const m of lv){if(m.material.fragmentShader!==fs){m.material.fragmentShader=fs;m.material.needsUpdate=true}}};const pf=$('perf');if(pf){pf.checked=!!S.perf;pf.onchange=()=>{S.perf=pf.checked?1:0;applyPerf();sv()}}try{applyPerf()}catch(e){console.warn('perf mode',e)}window.__perfApply=applyPerf}['spec','wat','bmp','bmm','rfl','wbl','ice','wdir','wfoam','wchop','wclar','wcross','wglit','wgust','wsteep','wcl','wmie','volh','vola'].forEach(k=>{$(k).value=S[k];$(k).oninput=e=>{S[k]=+e.target.value;uni()};$(k).onchange=sv});
 $('tl').value=S.tl;$('tl').onchange=e=>{S.tl=+e.target.value;setTL();sv()};
@@ -3068,7 +3070,8 @@ function flarePlanetMask(c,R0,s0,W,H){const v=cam.position.clone().sub(P.positio
  out.forEach((q,i)=>{q.applyMatrix4(cam.projectionMatrix);const X=cl((q.x*.5+.5)*W),Y=cl((1-(q.y*.5+.5))*H);if(i)c.lineTo(X,Y);else c.moveTo(X,Y)});c.closePath();
  c.globalCompositeOperation='destination-out';c.globalAlpha=s0;c.fillStyle='#000';c.fill()}
 function flareFrame(a){const W=innerWidth,H=innerHeight,dp=Math.min(devicePixelRatio||1,1.5),c=flT?flT.c:fc.getContext('2d');if(!flT&&(fW!==W||fH!==H)){fc.width=W*dp;fc.height=H*dp;fW=W;fH=H}
- const sd=SB.dir,fw=new V(0,0,-1).applyQuaternion(cam.quaternion);let I=0,sx=0,sy=0;const R0=B[S.body][0],tpv=P.position.clone().sub(cam.position),pdl=Math.max(tpv.length(),R0*1.0000001),pr=Math.asin(clamp(R0/pdl,0,1)),sep=Math.acos(clamp(tpv.dot(sd)/pdl,-1,1)),cv=tpv.dot(sd)<=0?1:sstep(pr-.002,pr+.006,sep);   /* v160: flare follows the Sun's CENTRE - gone once the planet's limb covers it */
+ const sd=SB.dir,fw=new V(0,0,-1).applyQuaternion(cam.quaternion);let I=0,sx=0,sy=0;const R0=B[S.body][0],tpv=P.position.clone().sub(cam.position),pdl=Math.max(tpv.length(),R0*1.0000001),pr=Math.asin(clamp(R0/pdl,0,1)),sep=Math.acos(clamp(tpv.dot(sd)/pdl,-1,1)),cv0=tpv.dot(sd)<=0?1:sstep(pr-.002,pr+.006,sep);   /* v160: flare follows the Sun's CENTRE - gone once the planet's limb covers it */
+ let cv=cv0;/* v255: moons and other planets in front of the Sun cover it too */try{for(const m of MN.items){if(!m.g||!m.g.visible||m.isSun||(m.nb&&window.SOL2&&SOL2.isStarItem&&SOL2.isStarItem(m)))continue;const tv=m.g.position.clone().sub(cam.position),dl=tv.length(),rr=m.g.scale.x;if(!(dl>rr)||tv.dot(sd)<=0)continue;const ar=Math.asin(clamp(rr/dl,0,1)),sp=Math.acos(clamp(tv.dot(sd)/dl,-1,1));cv*=sstep(ar-.002,ar+.006,sp);if(cv<.001)break}}catch(e){}
  if(S.flon&&fw.dot(sd)>0&&FL.vis>.0004){const q=cam.position.clone().addScaledVector(sd,100).project(cam);sx=(q.x*.5+.5)*W;sy=(1-(q.y*.5+.5))*H;I=S.fl*SB.fl*Math.pow(FL.vis,.55)*cv*(1-sstep(1,1.7,Math.max(Math.abs(q.x),Math.abs(q.y))))*sstep(8,70,a)*Math.pow(Math.min(1,1.5e8/Math.max((MN.cam&&MN.cam.id==='sun'&&MN.cam.mode!=='back')?MN.cam.d:st.alt,1.5e8)),.6)/* v232: the flare fades as you fly away from the Sun */}
  flT?c.setTransform(flT.s,0,0,flT.s,-flT.x,-flT.y):c.setTransform(dp,0,0,dp,0,0);if(I<.003){if(!flT&&fOn){c.clearRect(0,0,W,H);fOn=0}return}if(!flT){fOn=1;c.clearRect(0,0,W,H)}c.globalCompositeOperation='lighter';
  const u=Math.min(W,H),sc=.4+.6*FL.vis,al=k=>Math.min(1,I*k).toFixed(3),g=(x,y,rr,st)=>{const q=c.createRadialGradient(x,y,0,x,y,rr);st.forEach(z=>q.addColorStop(z[0],z[1]));c.fillStyle=q;c.beginPath();c.arc(x,y,rr,0,6.2832);c.fill()};
@@ -4622,13 +4625,14 @@ const MN_DIST=[1.2,2000],MN_RAD=[.005,40000],MN_PER=[.05,5000];     // distance 
 const mnFmtKm=x=>x<1?Math.round(x*1000)+' m':x>=1e6?(x/1e6).toFixed(2)+' M km':x>=1000?Math.round(x).toLocaleString()+' km':x.toFixed(x<10?1:0)+' km';
 const mnShader={
  vs:`uniform vec3 rel;varying vec3 vN,vP,vL;varying vec2 vUv;void main(){vL=normalize(position);vN=normalize(mat3(modelMatrix)*normal);vec3 w=rel+mat3(modelMatrix)*position;vP=w;vUv=uv;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*w,1.);}`,
- fs:`uniform vec3 pc,vdir;uniform float Rp,heat;uniform sampler2D map,bump,sp0,sp1,sp2;uniform vec3 sun,col,spc,cen;uniform float eAtm,hasMap,hasBump,bumpK,night,shine,atm,sa0,sa1,sa2,hasS0,hasS1,hasS2,spin;uniform vec2 tx;varying vec3 vN,vP,vL;varying vec2 vUv;
+ fs:`uniform vec3 pc,vdir;uniform float Rp,heat;uniform sampler2D map,bump,sp0,sp1,sp2;uniform vec3 sun,col,spc,cen;uniform float eAtm,hasMap,hasBump,bumpK,night,shine,atm,sa0,sa1,sa2,hasS0,hasS1,hasS2,spin;uniform vec2 tx;uniform vec3 rel;uniform vec4 oc0,oc1,oc2;uniform float kq,sa;varying vec3 vN,vP,vL;varying vec2 vUv;
+ float occ255(vec3 q,vec4 o,vec3 L){if(o.w<=0.)return 1.;vec3 d=q-o.xyz;float b=dot(d,L);if(b>=0.)return 1.;float pd=length(d-L*b),w=max(-b*sa,o.w*.02),dk=min(1.,o.w*o.w/max(w*w,1e-9));return 1.-dk*(1.-smoothstep(o.w-w,o.w+w,pd));}
  float mnOcc(vec3 vP,vec3 pc,float Rp){vec3 rd=normalize(vP);float bq=dot(rd,pc),cq=dot(pc,pc)-Rp*Rp,dq=bq*bq-cq;if(dq>0.&&cq>0.){float tq=bq-sqrt(dq);if(tq>0.&&tq<length(vP)*.9999)return 1.;}return 0.;}
  vec2 uvOf(vec3 d){float c=cos(spin),s=sin(spin);d=vec3(c*d.x+s*d.z,d.y,-s*d.x+c*d.z);float uq=atan(-d.z,d.x)/6.2831853+.5,uq2=fract(uq+.5)-.5;uq=fwidth(uq)<=fwidth(uq2)+1e-5?uq:uq2;return vec2(uq,asin(clamp(d.y,-1.,1.))/3.14159265+.5);}
  void main(){if(mnOcc(vP,pc,Rp)>.5)discard;vec3 d=normalize(vL),N=normalize(vN);vec2 uv=uvOf(d);vec3 alb=col;
   if(hasMap>.5)alb*=pow(texture2D(map,uv).rgb,vec3(2.2))*1.15;else alb=pow(alb,vec3(2.2));
   if(hasBump>.5){vec2 e=tx;float h0=texture2D(bump,uv).r,hx=texture2D(bump,uv+vec2(e.x,0.)).r,hy=texture2D(bump,uv+vec2(0.,e.y)).r;vec3 T1=normalize(cross(vec3(0.,1.,0.),N)+1e-5),B1=cross(N,T1);N=normalize(N-bumpK*((hx-h0)*T1+(hy-h0)*B1)*40.);}
-  vec3 L=normalize(sun),V=normalize(-vP);float ndl=dot(N,L);float lit=1.,eRd=0.;{vec3 oo=vP-pc;float bb=dot(oo,L);if(bb<0.){float q=length(oo-L*bb)/Rp;lit=smoothstep(.8,1.3,q);eRd=eAtm*(1.-smoothstep(1.,1.45,q))*(.10+.9*smoothstep(.25,1.,q));}}
+  vec3 L=normalize(sun),V=normalize(-vP);float ndl=dot(N,L);float lit=1.,eRd=0.;{vec3 qq=(vP-rel)/max(kq,1e-9);lit=occ255(qq,oc0,L)*occ255(qq,oc1,L)*occ255(qq,oc2,L);}{vec3 oo=vP-pc;float bb=dot(oo,L);if(bb<0.){float q=length(oo-L*bb)/Rp;lit*=smoothstep(.8,1.3,q);eRd=eAtm*(1.-smoothstep(1.,1.45,q))*(.10+.9*smoothstep(.25,1.,q));}}
   float day=smoothstep(-.02,.25,ndl)*clamp(lit+eRd*4.,0.,1.);float lam=max(ndl,0.)*lit;vec3 eRc=vec3(1.,.30,.09)*.30*eRd*max(ndl,0.);
   vec3 H=normalize(L+V);float sp=0.;
   if(hasS0>.5)sp+=sa0*dot(texture2D(sp0,uv).rgb,vec3(.3,.6,.1));if(hasS1>.5)sp+=sa1*dot(texture2D(sp1,uv).rgb,vec3(.3,.6,.1));if(hasS2>.5)sp+=sa2*dot(texture2D(sp2,uv).rgb,vec3(.3,.6,.1));
@@ -4648,7 +4652,7 @@ function mnSnap(m){const o=JSON.parse(JSON.stringify({col:m.col,bump:m.bump,nigh
 let _mnSv=0;function mnPersist(){try{localStorage.setItem(mnKey(),JSON.stringify(MN.items.map(m=>{const o={};for(const k in m){if(['g','surf','shells','glow','line','mat','tex','texBump','tSp','tCl','dirty','ang','spinA','w','pos','busy','cr'].includes(k))continue;o[k]=m[k]}return o})))}catch(e){}clearTimeout(_mnSv);_mnSv=setTimeout(()=>{try{sv()}catch(e){}},300)}
 function mnBuild(m){
  const g=new T.Group();g.frustumCulled=false;
- const mat=new T.ShaderMaterial({extensions:{derivatives:true},vertexShader:mnShader.vs,fragmentShader:mnShader.fs,uniforms:{rel:{value:new V()},pc:{value:new V()},Rp:{value:6371},map:{value:ph},bump:{value:ph},sp0:{value:ph},sp1:{value:ph},sp2:{value:ph},sun:{value:new V(1,0,0)},cen:{value:new V()},col:{value:new T.Color(m.col)},spc:{value:new T.Color(m.spc)},eAtm:{value:0},hasMap:{value:0},hasBump:{value:0},bumpK:{value:m.bump},night:{value:m.night},shine:{value:m.shine},atm:{value:m.atm},sa0:{value:1},sa1:{value:1},sa2:{value:1},hasS0:{value:0},hasS1:{value:0},hasS2:{value:0},spin:{value:0},heat:{value:0},vdir:{value:new V(0,0,-1)},tx:{value:new T.Vector2(1/2048,1/1024)}}});
+ const mat=new T.ShaderMaterial({extensions:{derivatives:true},vertexShader:mnShader.vs,fragmentShader:mnShader.fs,uniforms:{rel:{value:new V()},pc:{value:new V()},Rp:{value:6371},map:{value:ph},bump:{value:ph},sp0:{value:ph},sp1:{value:ph},sp2:{value:ph},oc0:{value:new T.Vector4()},oc1:{value:new T.Vector4()},oc2:{value:new T.Vector4()},kq:{value:1},sa:{value:0},sun:{value:new V(1,0,0)},cen:{value:new V()},col:{value:new T.Color(m.col)},spc:{value:new T.Color(m.spc)},eAtm:{value:0},hasMap:{value:0},hasBump:{value:0},bumpK:{value:m.bump},night:{value:m.night},shine:{value:m.shine},atm:{value:m.atm},sa0:{value:1},sa1:{value:1},sa2:{value:1},hasS0:{value:0},hasS1:{value:0},hasS2:{value:0},spin:{value:0},heat:{value:0},vdir:{value:new V(0,0,-1)},tx:{value:new T.Vector2(1/2048,1/1024)}}});
  const surf=new T.Mesh(new T.SphereGeometry(1,96,48),mat);surf.frustumCulled=false;surf.userData.moon=m.id;g.add(surf);
  const shells=[];for(let i=0;i<MN_CL;i++){const cm=new T.ShaderMaterial({extensions:{derivatives:true},transparent:true,depthWrite:false,side:T.FrontSide,uniforms:{rel:{value:new V()},pc:{value:new V()},Rp:{value:6371},cmap:{value:ph},sun:{value:new V(1,0,0)},cop:{value:0},ctint:{value:new T.Color(1,1,1)},coff:{value:0},night:{value:m.night}},
   vertexShader:`uniform vec3 rel;varying vec3 vN,vL,vP;void main(){vL=normalize(position);vN=normalize(mat3(modelMatrix)*normal);vP=rel+mat3(modelMatrix)*position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*vP,1.);}`,
@@ -4727,9 +4731,11 @@ function mnTick(dt,a,R){
   if(dist>lim){kk=lim/dist;toM.multiplyScalar(kk);wp=camP.clone().add(toM)}   // keep inside the far plane, same apparent size
   m.pos.copy(wp);m.g.position.copy(wp);const rEff=m.cr?mnCrRad(m):m.rad;m.g.scale.setScalar(Math.max(1e-6,rEff*kk,m.cr?toM.length()*.0035:0));m.g.quaternion.copy(P.quaternion);
   const rel=wp.clone().sub(camP),u=m.mat.uniforms;
-  u.eAtm.value=B[S.body][1]?1:0;u.sun.value.copy(U.sun.value);u.spin.value=m.spinA;u.heat.value=m.cr?(m.cr.heat||0):0;if(m.cr&&m.cr.dir)u.vdir.value.copy(m.cr.dir).applyQuaternion(P.quaternion);u.cen.value.copy(wp);u.rel.value.copy(rel);u.pc.value.copy(pcRel).multiplyScalar(kk);u.Rp.value=R*kk;
-  for(let i=0;i<MN_CL;i++){const s=m.shells[i],c=m.cl[i],vis=!!(m.tCl[i]&&c.op>.003);s.visible=vis;if(vis){s.scale.setScalar(1+c.h*(1+i*.6));const cu=s.material.uniforms;cu.sun.value.copy(U.sun.value);cu.rel.value.copy(rel);cu.pc.value.copy(pcRel).multiplyScalar(kk);cu.Rp.value=R*kk;cu.coff.value=(((MN.days||0)*c.spd*.02)%1)}}
-  m.glow.visible=m.atm>.003;if(m.glow.visible){m.glow.scale.setScalar(m.atmH>0?1+Math.max(.012,Math.min(.3,2.5*m.atmH/Math.max(m.rad||1,1))):1.08+Math.min(2,m.atm)*.07);const gu=m.glow.material.uniforms;gu.sun.value.copy(U.sun.value);gu.rel.value.copy(rel);gu.pc.value.copy(pcRel).multiplyScalar(kk);gu.Rp.value=R*kk}
+  let sh=null;try{sh=m.nb&&window.SOL2&&SOL2.shade255?SOL2.shade255(m.nb):null}catch(e){sh=null}const Ls=sh?sh.L:U.sun.value;/* v255: each body is lit from its own star */
+  u.oc0.value.fromArray(sh?sh.occ[0]:[0,0,0,0]);u.oc1.value.fromArray(sh?sh.occ[1]:[0,0,0,0]);u.oc2.value.fromArray(sh?sh.occ[2]:[0,0,0,0]);u.sa.value=sh?sh.alpha:0;u.kq.value=kk;
+  u.eAtm.value=B[S.body][1]?1:0;u.sun.value.copy(Ls);u.spin.value=m.spinA;u.heat.value=m.cr?(m.cr.heat||0):0;if(m.cr&&m.cr.dir)u.vdir.value.copy(m.cr.dir).applyQuaternion(P.quaternion);u.cen.value.copy(wp);u.rel.value.copy(rel);u.pc.value.copy(pcRel).multiplyScalar(kk);u.Rp.value=R*kk;
+  for(let i=0;i<MN_CL;i++){const s=m.shells[i],c=m.cl[i],vis=!!(m.tCl[i]&&c.op>.003);s.visible=vis;if(vis){s.scale.setScalar(1+c.h*(1+i*.6));const cu=s.material.uniforms;cu.sun.value.copy(Ls);cu.rel.value.copy(rel);cu.pc.value.copy(pcRel).multiplyScalar(kk);cu.Rp.value=R*kk;cu.coff.value=(((MN.days||0)*c.spd*.02)%1)}}
+  m.glow.visible=m.atm>.003;if(m.glow.visible){m.glow.scale.setScalar(m.atmH>0?1+Math.max(.012,Math.min(.3,2.5*m.atmH/Math.max(m.rad||1,1))):1.08+Math.min(2,m.atm)*.07);const gu=m.glow.material.uniforms;gu.sun.value.copy(Ls);gu.rel.value.copy(rel);gu.pc.value.copy(pcRel).multiplyScalar(kk);gu.Rp.value=R*kk}
   m.line.visible=!!m.trail&&dK<far*8;
   if(m.line.visible){m.line.position.copy(P.position);m.line.quaternion.copy(P.quaternion).multiply(_mnQ.setFromAxisAngle(_mnE1.set(1,0,0),-inc));const lk=Math.min(1,far*.85/Math.max(dK,1));m.line.scale.setScalar(dK*lk)}
  }}
@@ -12395,6 +12401,16 @@ function pickRef(silent,th){const F=focusB();if(!F)return null;const cur=get(SYS
 function doyNow(){const F=focusB(),ref=get(SYS.refId);if(!F||!ref||ref===F)return null;const d=sub3(ref.pos,F.pos),lam=Math.atan2(-d[2],d[0]);return((80+lam/TAU*365)%365+365)%365}
 // direction to the light in the planet-fixed frame (used for U.sun). No star left: the light points away from the camera = night everywhere you look.
 const _lp=new V3();
+// v255: light for a body other than the globe: the direction to ITS brightest star (a planet between you and the Sun shows a crescent),
+// and up to 3 bodies between it and that star (their shadows: eclipses / transits), all in the scene frame
+const _sh255={L:new V3(),occ:[[0,0,0,0],[0,0,0,0],[0,0,0,0]],alpha:0};
+function shade255(id){const b=get(id);if(!b||!b.alive||isStar(b))return null;const s=brightest(b,b);if(!s)return null;xf();
+ const q=P.quaternion,d=sub3(s.pos,b.pos),ds=len3(d);if(!(ds>0))return null;toPf(d,_sh255.L).normalize().applyQuaternion(q);
+ const c=[];for(const o of SYS.bodies){if(o===b||!o.alive||isStar(o)||o.main)continue;const r=sub3(o.pos,b.pos),al=(r[0]*d[0]+r[1]*d[1]+r[2]*d[2])/ds;if(!(al>0&&al<ds))continue;
+  const pp=Math.sqrt(Math.max(0,r[0]*r[0]+r[1]*r[1]+r[2]*r[2]-al*al)),reach=o.radius+b.radius+al*s.radius/ds;if(pp<reach)c.push({o,r,k:pp/reach})}
+ c.sort((x,y)=>x.k-y.k);const t=new V3();
+ for(let i=0;i<3;i++){const e=c[i],O=_sh255.occ[i];if(!e){O[3]=0;continue}toPf(e.r,t).applyQuaternion(q);O[0]=t.x;O[1]=t.y;O[2]=t.z;O[3]=e.o.radius}
+ _sh255.alpha=s.radius/ds;return _sh255}
 function lightPf(){xf();const F=focusB();let ref=get(SYS.refId);if(!ref||!isStar(ref))ref=pickRef(true);
  if(!F||!ref){const cl=Math.cos(st.lat),sl=Math.sin(st.lat),co=Math.cos(st.lon),so=Math.sin(st.lon);return new V3(-cl*co,-sl,cl*so)}
  return toPf(sub3(ref.pos,F.pos),new V3()).normalize()}
@@ -12853,6 +12869,7 @@ addEventListener('pointerup',dragEnd,true);addEventListener('pointercancel',drag
 const texKey=id=>'sol2tex:'+SYS.sys+':'+id;
 function plainCanvas(col){const c=document.createElement('canvas');c.width=4;c.height=2;const g=c.getContext('2d');g.fillStyle=/^#[0-9a-f]{6}$/i.test(col||'')?col:'#8a8a8a';g.fillRect(0,0,4,2);return c}
 async function proxyBlob(b){let bl=null;try{bl=await dbop('get',texKey(b.id))}catch(e){}if(bl instanceof Blob)return bl;if(b.type==='star')return null;
+ if(b.id==='home'){try{const u=typeof URLS!=='undefined'&&URLS[SYS.sys];if(u){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);const rs=await fetch(u,{signal:ac.signal});clearTimeout(tm);if(rs.ok){const raw=await rs.blob();const im=await createImageBitmap(raw);const c=document.createElement('canvas');c.width=Math.min(1024,im.width);c.height=Math.max(2,Math.round(c.width*im.height/im.width));c.getContext('2d').drawImage(im,0,0,c.width,c.height);im.close&&im.close();bl=await new Promise(res=>c.toBlob(res,'image/jpeg',.9));if(bl){await dbop('put',texKey(b.id),bl);return bl}}}}catch(e){}}/* v255 */
  try{const c=b.id==='home'?plainCanvas(B[SYS.sys]&&B[SYS.sys][4]):texCanvas(b.preset||'rocky');bl=await new Promise(res=>c.toBlob(res,'image/jpeg',.9));if(bl)await dbop('put',texKey(b.id),bl)}catch(e){}return bl}
 async function makeProxy(b,blob){
  if(blob instanceof Blob){try{await dbop('put',texKey(b.id),blob)}catch(e){}}
@@ -13125,7 +13142,9 @@ function buildS(nb,k){const base=nb.settings&&typeof nb.settings==='object'?JSON
  Object.assign(n,nb.cam&&nb.cam.alt>0?nb.cam:defCam(nb));return n}
 const nf2=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,40)));
 // a small copy of the globe's current surface for its proxy
-async function globeBlob(){try{const im=bt&&bt.img,w=im&&(im.naturalWidth||im.width),h=im&&(im.naturalHeight||im.height);if(!(w>8&&h>4))return null;
+async function globeBlob(){/* v255: the planet's own LOOK (its Customize colours), not the raw upload, so it keeps its colours as a proxy */
+ try{if(typeof bakeLook==='function'){const cv=await Promise.race([bakeLook(1024,{surf:1,ss:1,yield:false}),new Promise(r=>setTimeout(()=>r(null),6000))]);if(cv&&cv.width>8){const bl=await new Promise(r=>{try{cv.toBlob(r,'image/jpeg',.9)}catch(e){r(null)}});if(bl)return bl}}}catch(e){}
+ try{const im=bt&&bt.img,w=im&&(im.naturalWidth||im.width),h=im&&(im.naturalHeight||im.height);if(!(w>8&&h>4))return null;
  const c=document.createElement('canvas');c.width=Math.min(1024,w);c.height=Math.max(2,Math.round(c.width*h/w));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
  return await new Promise(r=>{try{c.toBlob(r,'image/jpeg',.88)}catch(e){r(null)}})}catch(e){return null}}
 function leaveSync(F){F.settings=snapS();try{F.cam=camSave()}catch(e){}if(+S.dayH>0)F.spinH=+S.dayH;F.tilt=+S.tilt||0;
@@ -13235,7 +13254,7 @@ window.SOL2={version:230,openAlter,canAlter,mr:id=>{const b=get(id);return b&&b.
  setFocused:(id,o)=>focusBody(id,o),focusBody,custom,openStar,closeStar,sunLook,
  hudName:()=>{const F=focusB();return F&&F.id!=='home'?bodyName(F):S.body},typeName:()=>{const F=focusB();return F&&F.id!=='home'?TNAME[F.type]:null},sysKey:()=>SYS.sys,bkey:id=>bkey(get(id)),busy:()=>!!SW.busy,
  makeProxy,dropProxy(id){const b=get(id);if(!b||!b.mn)return;const m=MN.items.find(x=>x.id===b.mn);b.mn=null;b.noProxy=1;if(m){NOWRAP=1;try{mnRemove(m.id)}finally{NOWRAP=0}}},
- lightStar:()=>get(SYS.refId),lightPf,toPf:v=>{xf();return toPf(v,new V3())},fromPf:p=>{xf();return fromPf(p)},
+ lightStar:()=>get(SYS.refId),lightPf,shade255,toPf:v=>{xf();return toPf(v,new V3())},fromPf:p=>{xf();return fromPf(p)},
  relPf:id=>{const b=get(id),F=focusB();if(!b||!F)return null;xf();return toPf(sub3(b.pos,F.pos),new V3())},
  advance:s=>{if(s>0)SYS.cal+=s/86400;const d=advance(s);pickRef(false);const y=doyNow();if(y!=null){S.doy=y;try{seaUni()}catch(e){}}return d},
  cal:()=>SYS.cal,   // v230: the card's calendar (days)
