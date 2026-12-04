@@ -5859,19 +5859,33 @@ function skipMul(hs){
  const A0=hasAtm()?B[S.body][2]:0,lo=A0?A0*.8:6,hi=A0?A0*1.9:40,M=Math.max(A0?8:14,hs/(A0?50:30));
  return 1+(M-1)*sstep(lo,hi,hs);
 }
+/* v265: speed of sound (km/s) by body, colder (slower) up in the stratosphere; drag climbs through the sound barrier like a real skydiver/capsule */
+const SOS265={earth:.343,mars:.24,venus:.41,titan:.19,jupiter:1.1,saturn:.8,uranus:.6,neptune:.6};
+function sos265(h){const a0=SOS265[S.body]||.3,H=Math.max(AU.Hr.value,1)*1.4;return a0*(1-.14*clamp(h/H,0,1))}
+function machK265(M){const x=clamp((M-.8)/.3,0,1),y=clamp((M-1.2)/2,0,1);return 1+.7*x*x*(3-2*x)-.3*y*y*(3-2*y)}
+F.tb=[0,0,0];F.tbt=0;F.gl=1;F.mach=0;
 function phys(dtp){
  const n=Math.min(240,Math.max(1,Math.ceil(dtp/.04))),h=dtp/n,c=(GS.earth/1000)/Math.pow(VT[S.fdr|0]||VT[0],2);
+ let gs=0;
  for(let i=0;i<n;i++){
-  const hs=st.alt+st.h0,rho=rhoAt(hs),sp=Math.sqrt(F.vE*F.vE+F.vN*F.vN+F.vU*F.vU),dg=1+c*rho*sp*h,g=gAt(hs);
-  F.vE=(F.vE+F.aE*h)/dg;F.vN=(F.vN+F.aN*h)/dg;F.vU=(F.vU+(F.aU-g)*h)/dg;
+  const hs=st.alt+st.h0,rho=rhoAt(hs),sp=Math.sqrt(F.vE*F.vE+F.vN*F.vN+F.vU*F.vU),M=sp/sos265(hs),dg=1+c*rho*sp*h*machK265(M),g=gAt(hs);
+  // turbulence: smooth random gusts, stronger in thick air and at speed (kept tiny so terminal velocity stays honest)
+  F.tbt+=h;if(F.tbt>.35){F.tbt=0;for(let k=0;k<3;k++)F.tb[k]=F.tb[k]*.6+(Math.random()-.5)*.8}
+  const tk=Math.min(1,rho)*Math.min(1,sp/.05)*g*.18;
+  const vE0=F.vE,vN0=F.vN,vU0=F.vU;
+  F.vE=(F.vE+(F.aE+F.tb[0]*tk)*h)/dg;F.vN=(F.vN+(F.aN+F.tb[1]*tk)*h)/dg;F.vU=(F.vU+(F.aU+F.tb[2]*tk*.5-g)*h)/dg;
+  // felt load = everything except gravity, in g
+  gs=Math.hypot((F.vE-vE0)/h,(F.vN-vN0)/h,(F.vU-vU0)/h+g)/((GS.earth||9.81)/1000);F.mach=M;
   const na=st.alt+F.vU*h;
-  if(na<=EYE){land(Math.max(0,-F.vU));return true}
+  if(na<=EYE){F.gl=gs;land(Math.max(0,-F.vU));return true}
   st.alt=Math.min(na,B[S.body][0]*11);mv(F.vE*h,F.vN*h);
  }
+ F.gl+=(gs-F.gl)*Math.min(1,dtp*3);
  return false;
 }
 function land(vi){
- F.state='landed';F.tl=0;F.vImp=vi;F.vE=F.vN=F.vU=0;F.aE=F.aN=F.aU=0;st.alt=EYE;st.zt=EYE;
+ const vh=Math.hypot(F.vE,F.vN);
+ F.state='landed';F.tl=0;F.vImp=Math.hypot(vi,vh*.6);F.sE=F.vE;F.sN=F.vN;F.vE=F.vN=F.vU=0;F.aE=F.aN=F.aU=0;st.alt=EYE;st.zt=EYE;
  F.water=waterAt(st.lat,st.lon);
  const I=clamp(vi/.12,.2,1.5);F.kick=I;F.load=0;F.mist=0;
  fxInit();if(F.water){fxSplash(I);audSplash(I)}else{fxDust(I);audThud(I)}
@@ -5894,11 +5908,12 @@ F.step=function(dt){
   F.sp=sp;
  }else{
   F.te=1;F.tl+=dt;F.load=0;F.heat*=Math.exp(-dt*4);F.kick*=Math.exp(-dt*3.2);
+  {const vh=Math.hypot(F.sE||0,F.sN||0);if(vh>1e-5){const g=gAt(0),dec=F.water?(.0006+vh*1.8):(.6*g),k=Math.max(0,vh-dec*dt)/vh;F.sE*=k;F.sN*=k;mv(F.sE*dt,F.sN*dt)}}
   const I=Math.min(1,F.kick+.0);
   if(F.water)st.alt=Math.max(.0009,EYE-.0009*Math.min(1,F.tl*2.5)*(.5+.5*Math.sin(F.tl*2.2)));
   else st.alt=Math.max(.0009,EYE-.0008*Math.min(1,F.vImp/.1)*Math.exp(-F.tl*5)*Math.abs(Math.cos(F.tl*12)));
   st.zt=st.alt;st.zr=12;F.wHd*=Math.exp(-dt*3);st.hd+=F.wHd*dt;F.sp=0;
-  if(F.tl>(F.water?3.3:2.6))F.end(true);
+  if(F.tl>(F.water?3.3:2.6)&&Math.hypot(F.sE||0,F.sN||0)<.002)F.end(true);
  }
  // camera buffeting
  const A1=.004*F.load+.012*F.heat+.075*F.kick,sk=A1*.55;
@@ -6018,7 +6033,7 @@ function syncBar(){
 F.start=function(){
  if(F.on)return;
  const R=B[S.body][0],cur=st.alt,opt=S.fsa|0;let a0=START[opt];if(!a0)a0=Math.max(100,Math.min(cur,R*3));
- F.on=true;F.state='fall';F.vE=F.vN=F.vU=0;F.aE=F.aN=F.aU=0;F.wHd=0;F.heat=0;F.kick=0;F.cov=-1;F.ph=0;F.tlast=0;F.covT=0;
+ F.on=true;F.state='fall';F.vE=F.vN=F.vU=0;F.sE=F.sN=0;F.gl=0;F.mach=0;F.aE=F.aN=F.aU=0;F.wHd=0;F.heat=0;F.kick=0;F.cov=-1;F.ph=0;F.tlast=0;F.covT=0;
  pr.clear();fp.clear();Object.keys(hl).forEach(k=>hl[k]=0);tgt=0;st.pv=[0,0];
  st.alt=a0;st.zt=a0;st.zr=12;st.pt=[-1.45,-.9,-.2][S.fvw|0]||-1.45;
  fxInit();$('pn').classList.remove('on');$('fbar').classList.add('on');
@@ -6039,7 +6054,7 @@ F.end=function(keep){
 F.hud=function(){
  if(F.state==='landed')return 'LANDED  '+(F.vImp*1000).toFixed(0)+' m/s impact'+(F.water?'  (water)':'');
  const sp=F.sp||0;
- return 'FALL  '+(sp>=1?sp.toFixed(2)+' km/s':(sp*1000).toFixed(0)+' m/s')+'  ×'+(F.te>=10?F.te.toFixed(0):F.te.toFixed(1))+(F.load>.05?'  wind '+Math.round(clamp(F.load,0,1)*100)+'%':'')+(F.inCloud>.3?'  ☁':'');
+ return 'FALL  '+(sp>=1?sp.toFixed(2)+' km/s':(sp*1000).toFixed(0)+' m/s')+'  ×'+(F.te>=10?F.te.toFixed(0):F.te.toFixed(1))+(F.mach>.6&&hasAtm()?'  Mach '+F.mach.toFixed(F.mach<10?2:0):'')+'  '+(F.gl||0).toFixed(1)+' g'+(F.load>.05?'  wind '+Math.round(clamp(F.load,0,1)*100)+'%':'')+(F.inCloud>.3?'  ☁':'');
 };
 
 // ---------- touch: flick = throw the camera, or drag = look ----------
