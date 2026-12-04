@@ -4725,7 +4725,7 @@ function mnTick(dt,a,R){
  for(const m of MN.items){
   if(m.cr){try{mnCrashStep(m,dt,R)}catch(e){console.warn('moon impact',e);try{mnCrashRestore(m)}catch(_){m.cr=null}}}
   if(m.cr&&m.cr.ph==='dead'){m.g.visible=false;m.line.visible=false;continue}
-  const dK=mnDistKm(m),o=mnOrbit(m),dir=o.pf.clone().applyQuaternion(P.quaternion),inc=m.inc*Math.PI/180;
+  const o=mnOrbit(m),dK=mnDistKm(m),dir=o.pf.clone().applyQuaternion(P.quaternion),inc=m.inc*Math.PI/180;
   m.spinA=m.spin>0?((MN.days||0)*24/m.spin)*MN_TAU:o.th+Math.PI;   // 0 = locked: same face to the planet
   let wp=P.position.clone().addScaledVector(dir,dK);
   const toM=wp.clone().sub(camP),dist=toM.length(),lim=far*.9;let kk=1;
@@ -4753,7 +4753,7 @@ function mnCam(dt){
  let goalP,goalF;
  if(c.mode==='back'){goalP=MN.saved.pos;goalF=MN.saved.fwd}
  else{
-  const dK=mnDistKm(m),o=mnOrbit(m),pfM=o.pf.clone().multiplyScalar(dK);
+  const o=mnOrbit(m),dK=mnDistKm(m),pfM=o.pf.clone().multiplyScalar(dK);/* v258: mnOrbit places the body for this frame first, so the distance is not one step old (at a fast time speed the camera fell behind the planet) */
   if(hl.zi)mnZoomBy(Math.exp(-dt*1.6));if(hl.zo)mnZoomBy(Math.exp(dt*1.6));if(hl.tl)c.yaw-=dt*1.1*S.tsp;if(hl.tr)c.yaw+=dt*1.1*S.tsp;
   c.d=clamp(c.d,m.rad+mnMinAlt(m),Math.max(m.rad*80,dK*1.6,3e9))/* v244: the closest approach is a height above the surface (0.4% of the radius), not 3% of the radius, so big planets can be approached like small ones *//* v235: zoom out up to ~20 AU while following any body */;
   const az0=Math.atan2(-pfM.z,-pfM.x);let az=az0+c.yaw;try{if(window.SOL2&&SOL2.toPf){const rf=SOL2.toPf([1,0,0]),bi=Math.atan2(rf.z,rf.x);if(c.off236==null)c.off236=az0-bi;az=bi+c.off236+c.yaw}}catch(e){}/* v236: the camera holds still against the stars instead of swinging round with the planet's orbit */const el=clamp(c.pitch,-1.45,1.45);let cd=new V(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az));
