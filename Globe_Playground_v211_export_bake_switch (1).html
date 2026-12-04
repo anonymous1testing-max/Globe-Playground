@@ -2315,15 +2315,18 @@ let gxBusy=0;async function globeExport(auto){if(gxBusy)return false;gxBusy=1;le
   gp(90,'Saving your file',name);await nf();if(auto!=='cloud')await dl(blob,name);window.__lastGlobe={blob,name};if(entries.length||!want.size){bkMeta.t=Date.now();bkMeta.n=0;bkSave()}okx=!!(entries.length||!want.size);gp(100,entries.length?'Your saved globe is ready':'Saved settings only',name);await new Promise(r2=>setTimeout(r2,800));const mb=(off/1048576);if(msg)msg.textContent=entries.length?((auto?'Auto backup: ':'')+(missing.length?'⚠ PARTIAL: ':'')+(rebuilt?'('+rebuilt+' recovered from the live globe) ':'')+'Saved '+entries.length+(want.size>entries.length?' of '+want.size:'')+' texture/map file'+(entries.length===1?'':'s')+' ('+(mb>=1?mb.toFixed(1)+' MB':(off/1024).toFixed(0)+' KB')+') plus all settings into '+name+'. Keep it somewhere safe.'):'⚠ No textures or maps were found in this browser, so only your settings were saved ('+name+'). If you expected your globe here, it is not in this browser storage right now. Do not clear anything, and open the page from the same place you uploaded it.'}
  catch(e){if(e!=='cancel'&&e!=='incomplete'&&e!=='empty'&&msg)msg.textContent='Could not build the file on this device ('+(e&&e.message||e)+'). Try again after closing other tabs.'}
  finally{cp.classList.remove('on');gxBusy=0;updGlobeStatus()}return okx}
-async function globeImport(file){const msg=$('globeMsg'),cp=$('cp');const gp=(p,a,b)=>{$('cb').style.width=p+'%';$('ct').textContent=a;$('cs').textContent=b||''};
+/* v260: opt.planet = restore only the planet from the file; the solar system (other bodies, their textures, orbits, trails) stays as it is */
+const SYSK260=k=>/^ls3d_(sol2|orb233|trail254)/.test(k),SYSB260=k=>/^sol2tex:/.test(k);
+async function globeImport(file,opt){opt=opt||{};const PL=!!opt.planet;const msg=$('globeMsg'),cp=$('cp');const gp=(p,a,b)=>{$('cb').style.width=p+'%';$('ct').textContent=a;$('cs').textContent=b||''};
  try{const head=new DataView(await file.slice(0,12).arrayBuffer());let mg='';for(let i=0;i<8;i++)mg+=String.fromCharCode(head.getUint8(i));if(mg!==GMAGIC)throw new Error('This is not a saved globe file');const hl=head.getUint32(8,true),hdr=JSON.parse(await file.slice(12,12+hl).text()),base=12+hl;if(!hdr||!Array.isArray(hdr.blobs))throw new Error('The file is damaged');
   for(const b of hdr.blobs){if(base+b.o+b.s>file.size)throw new Error('The file looks cut off, download it again')}
-  if(!confirm('Restore your saved globe from "'+file.name+'"?\n\nThis replaces what is currently in this browser (textures, layers, clouds, slots and settings) with the saved version.'))return;
+  if(PL)hdr.blobs=hdr.blobs.filter(b=>!SYSB260(b.k));if(PL&&hdr.ls){const l2={};Object.keys(hdr.ls).forEach(k=>{if(!SYSK260(k))l2[k]=hdr.ls[k]});try{Object.keys(localStorage).forEach(k=>{if(SYSK260(k))l2[k]=localStorage.getItem(k)})}catch(e){}hdr.ls=l2}
+  if(!confirm(PL?'Load the saved planet from "'+file.name+'" onto '+(opt.name||'this planet')+'?\n\nIts textures, layers, clouds and settings replace the planet\'s current look. Your solar system (other bodies and orbits) stays as it is.':'Restore your saved system from "'+file.name+'"?\n\nThis replaces everything in this browser (the planet, every body, orbits, textures, layers, clouds, slots and settings) with the saved version.'))return;
   window.__imp=1;cp.classList.add('on');$('cx').onclick=()=>{};gp(3,'Restoring your saved globe','');await nf();
   const keep=new Set(hdr.blobs.map(b=>b.k));let i=0;for(const b of hdr.blobs){const part=file.slice(base+b.o,base+b.o+b.s,b.t||'');let val=part;if(b.n){try{val=new File([part],b.n,{type:b.t||''})}catch(e){val=part}}await dbop('put',b.k,val);i++;if(i%2===0){gp(5+85*i/hdr.blobs.length,'Restoring textures, layers and clouds',i+' of '+hdr.blobs.length);await nf()}}
-  const cur=(await dbKeys())||[];for(const k of cur){if(!keep.has(k)&&!/^(tmp|cache|debug|__)/.test(k))await dbop('delete',k)}
-  try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('ls3d')===0&&['ls3d_backup','ls3d_keys'].indexOf(k)<0)localStorage.removeItem(k)});Object.keys(hdr.ls||{}).forEach(k=>{if(k.indexOf('ls3d')===0)localStorage.setItem(k,hdr.ls[k])})}catch(e){}
-  try{await dbopRaw('put','__restore_ls',new Blob([JSON.stringify(hdr.ls||{})],{type:'application/json'}))}catch(e){}keyset=new Set(hdr.blobs.map(b=>b.k));keysSave();bkMeta.t=Date.now();bkMeta.n=0;bkSave();try{localStorage.removeItem('ls3d_lost');localStorage.setItem('ls3d_restored',hdr.blobs.length+'|'+Object.keys(hdr.ls||{}).length)}catch(e){}
+  const cur=(await dbKeys())||[];for(const k of cur){if(PL&&SYSB260(k)){keep.add(k);continue}if(!keep.has(k)&&!/^(tmp|cache|debug|__)/.test(k))await dbop('delete',k)}
+  try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('ls3d')===0&&['ls3d_backup','ls3d_keys'].indexOf(k)<0&&!(PL&&SYSK260(k)))localStorage.removeItem(k)});Object.keys(hdr.ls||{}).forEach(k=>{if(k.indexOf('ls3d')===0)localStorage.setItem(k,hdr.ls[k])})}catch(e){}
+  try{await dbopRaw('put','__restore_ls',new Blob([JSON.stringify(hdr.ls||{})],{type:'application/json'}))}catch(e){}keyset=PL?keep:new Set(hdr.blobs.map(b=>b.k));keysSave();bkMeta.t=Date.now();bkMeta.n=0;bkSave();try{localStorage.removeItem('ls3d_lost');localStorage.setItem('ls3d_restored',hdr.blobs.length+'|'+Object.keys(hdr.ls||{}).length)}catch(e){}
   gp(100,'Your globe is back','Reloading…');await new Promise(r2=>setTimeout(r2,700));location.reload()}
  catch(e){window.__imp=0;cp.classList.remove('on');if(msg)msg.textContent='Could not restore: '+(e&&e.message||e)}}
 /* ===== Planet textures: export as global image + file-size sliders ===== */
@@ -12993,7 +12996,9 @@ const SB9={id:null,open:null,t:0,rod:[]};
 const sbx=document.createElement('div');sbx.id='set249';sbx.hidden=true;sbx.setAttribute('role','dialog');sbx.setAttribute('aria-label','Settings');document.body.appendChild(sbx);
 const IC9={atm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="8.6" stroke-dasharray="2.2 2.4"/></svg>',
  tilt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M8 2.6l8 18.8"/><path d="M5.2 9.6c2.6 1.6 11 1.6 13.6-1"/></svg>',
- rot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 13.2A7.6 7.6 0 1 1 17 6.3"/><path d="M17.8 2.6l-.6 3.9 3.9.5"/></svg>'};
+ rot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.4 13.2A7.6 7.6 0 1 1 17 6.3"/><path d="M17.8 2.6l-.6 3.9 3.9.5"/></svg>',
+ /* v260: load a saved planet = a down arrow dropping into an open planet (same white line style) */
+ load:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.2 11.6A5.6 5.6 0 1 1 7.8 11.6"/><ellipse cx="12" cy="15.6" rx="9.4" ry="2.6" transform="rotate(-14 12 15.6)"/><path d="M12 2v9.4"/><path d="M9 8.6l3 3 3-3"/></svg>'};
 function canSet(id){const b=get(id);return!!(b&&b.alive&&b.type!=='star')}
 const tiltOf=b=>b.main?(+S.tilt||0):(+b.tilt||0),dayOf9=b=>b.main?(+S.dayH||24):(b.tidal?0:(+b.spinH||24));
 function fmtDay(h){if(!(h>0))return'Locked';return h<48?(h<10?h.toFixed(1):Math.round(h))+' h':(h/24<100?(h/24).toFixed(1):Math.round(h/24))+' days'}
@@ -13006,10 +13011,28 @@ function sbRender(){const b=get(SB9.id);if(!b){closeSet();return}const air=b.mai
  if(SB9.open==='tilt')h+='<div class="s9">'+stp('tilt',tiltOf(b).toFixed(1),'°','Axis tilt in degrees')+'<small>Tap the number to type it · 0° upright · 23.4° Earth · 98° Uranus · over 90° spins backwards</small></div>';
  const d=dayOf9(b);h+=row('rot',IC9.rot,'Rotation',fmtDay(d));
  if(SB9.open==='rot'){const ud=d>=48;h+='<div class="s9">'+stp('rot',d>0?(ud?+(d/24).toFixed(d/24<100?1:0):+d.toFixed(d<10?1:0)):'locked',d>0?(ud?' days':' h'):'','Rotation period')+'<small>One turn, from 1 hour to 400 days'+(b.tidal&&!b.main?' · now locked to its parent (same face); change it to spin freely':'')+'</small></div>'}
+ h+='<div class="sp9"></div>'+row('load',IC9.load,'Load saved planet','<span class="lv9">From file</span>');
  sbx.innerHTML=h}
 function sbSave(b){if(b.main){try{sv()}catch(e){}if(b.settings&&typeof b.settings==='object'){b.settings.tilt=+S.tilt;b.settings.dayH=+S.dayH}}SYS.dirty=1;clearTimeout(SB9.t);SB9.t=setTimeout(()=>{try{saveNow()}catch(e){}},250)}
 sbx.addEventListener('click',e=>{if(e.target.closest('[data-a9]')||e.target.closest('.st9 label'))return;const r=e.target.closest('[data-k9]');if(!r)return;e.stopPropagation();const k=r.dataset.k9;
- if(k==='x'){closeSet();return}if(k==='atm'){const id=SB9.id;closeSet();openAtm(id);return}SB9.open=SB9.open===k?null:k;sbRender()});
+ if(k==='x'){closeSet();return}if(k==='atm'){const id=SB9.id;closeSet();openAtm(id);return}if(k==='load'){loadSaved260(SB9.id);return}SB9.open=SB9.open===k?null:k;sbRender()});
+/* v260: Load saved planet: put a saved globe file back on THIS body only. On the main planet the file's planet (textures, layers, clouds, settings)
+   is restored and the rest of the system is kept; on any other body the file's surface becomes that body's surface. */
+let lf260=null;
+function loadSaved260(id){const b=get(id);if(!b)return;if(!lf260){lf260=document.createElement('input');lf260.type='file';lf260.hidden=true;document.body.appendChild(lf260)}
+ lf260.value='';lf260.onchange=()=>{const f=lf260.files[0];if(!f)return;const b2=get(id);if(!b2)return;
+  if(b2.main){closeSet();try{globeImport(f,{planet:true,name:bodyName(b2)})}catch(e){err('load planet',e)}}else loadOnBody260(f,b2)};lf260.click()}
+async function loadOnBody260(file,b){try{
+ const head=new DataView(await file.slice(0,12).arrayBuffer());let mg='';for(let i=0;i<8;i++)mg+=String.fromCharCode(head.getUint8(i));if(mg!=='LSGLOBE1')throw new Error('This is not a saved planet file');
+ const hl=head.getUint32(8,true),hdr=JSON.parse(await file.slice(12,12+hl).text()),base=12+hl;if(!hdr||!Array.isArray(hdr.blobs))throw new Error('The file is damaged');
+ let body=null;try{body=JSON.parse((hdr.ls||{}).ls3d||'{}').body}catch(e){}
+ const isImg=x=>/^image\//.test(x.t||'')||/\.(jpe?g|png|webp)$/i.test(x.n||'');
+ const ent=hdr.blobs.find(x=>body&&x.k===body)||hdr.blobs.find(x=>x.k.indexOf(':')<0&&isImg(x));if(!ent)throw new Error('No planet surface found in this file');
+ if(!confirm('Put the saved planet from "'+file.name+'" on '+bodyName(b)+'?\n\nIts surface replaces '+bodyName(b)+'\'s texture. Orbit, size and the rest of the system stay as they are.'))return;
+ const blob=file.slice(base+ent.o,base+ent.o+ent.s,ent.t||'image/jpeg');await dbop('put',texKey(b.id),blob);
+ const m=MN.items.find(x=>x.nb===b.id);if(m){const t=await mnTex(blob);if(m.tex)try{m.tex.dispose()}catch(e){}m.tex=t;m.mat.uniforms.map.value=t;m.mat.uniforms.hasMap.value=1;m.hasTex=1}
+ b.preset=null;SYS.dirty=1;try{saveNow()}catch(e){}try{toast('✓ '+bodyName(b)+' now has the saved planet\'s surface',4000)}catch(e){}}
+ catch(e){try{toast('Could not load the planet: '+(e&&e.message||e),6000)}catch(_){}}}
 function keepView9(fn){/* v251: the globe view is tied to the planet; changing its tilt would only swing the sky. Keep the camera still against the stars instead, so the planet itself leans */
  if(MN.cam){fn();return}xf();const cl=Math.cos(st.lat),sl=Math.sin(st.lat),co=Math.cos(st.lon),so=Math.sin(st.lon),ch=Math.cos(st.hd),sh=Math.sin(st.hd);
  const n=new V3(cl*co,sl,-cl*so),e=new V3(-so,0,-co),no=new V3(-sl*co,cl,sl*so),f=no.clone().multiplyScalar(ch).addScaledVector(e,sh),ns=fromPf(n),fs=fromPf(f);
@@ -13306,7 +13329,7 @@ function setMR(id,mass,rad){const b=get(id);if(!canMR(id))return false;
  if(b.main){let ok=false;try{ok=PHYS.set(S.body,mass!=null?mass/MEARTH:null,rad!=null?rad:null)}catch(e){err('mass radius',e)}if(!ok)return false;refreshHome()}
  else{if(mass>0)b.mass=mass;if(rad>0)b.radius=rad;const k='x_'+b.id;if(XB[k]){XB[k]=xbEntry(b);xbSave()}}
  SYS.dirty=1;saveNow();return true}
-window.SOL2={version:230,axis260:()=>{xf();return toPf([0,1,0],new V3()).normalize()},openAlter,canAlter,mr:id=>{const b=get(id);return b&&b.alive?{mass:b.mass,radius:b.radius,main:!!b.main,star:isStar(b),edit:canMR(id)}:null},setMR,openAtm,canAtm,closeAtm,openSet,canSet,closeSet,orbitParent:id=>{const b=get(id),p=b&&olParent(b);return p?p.id:null},
+window.SOL2={version:230,name260:id=>{const b=get(id);return b?bodyName(b):''},axis260:()=>{xf();return toPf([0,1,0],new V3()).normalize()},openAlter,canAlter,mr:id=>{const b=get(id);return b&&b.alive?{mass:b.mass,radius:b.radius,main:!!b.main,star:isStar(b),edit:canMR(id)}:null},setMR,openAtm,canAtm,closeAtm,openSet,canSet,closeSet,orbitParent:id=>{const b=get(id),p=b&&olParent(b);return p?p.id:null},
  list:()=>SYS.bodies.filter(b=>b.alive),get,isStarItem:m=>!!(m&&m.nb&&isStar(get(m.nb))),isStar:m=>!!(m&&m.nb&&isStar(get(m.nb))),
  bodyOf:m=>m&&m.isSun?get('sun'):(m&&m.nb?get(m.nb):null),proxyOf:id=>{const b=get(id);if(!b)return null;if(b.id==='sun')return SB;return b.mn?MN.items.find(x=>x.id===b.mn)||null:null},
  name:id=>bodyName(get(id)),
@@ -13459,9 +13482,56 @@ setInterval(upd,300);upd();
 (function(){try{const dl=document.getElementById('globeDl'),up=document.getElementById('globeUp');if(!dl||!up)return;const hd=(()=>{const st=[...document.querySelectorAll('strong')].find(x=>x.textContent.trim()==='Your saved globe');return st})();
  function upd(){let n=0;try{n=SOL2.list().filter(b=>b.id!=='home'&&b.id!=='sun').length}catch(e){}const sys=n>0,w=sys?'system':'globe';
   const t1='Download your saved '+w,t2='Import saved '+w,t3='Your saved '+w;if(dl.textContent!==t1)dl.textContent=t1;if(up.textContent!==t2)up.textContent=t2;if(hd&&hd.textContent!==t3)hd.textContent=t3;
-  const tip=sys?'Saves every body in your system (stars, planets, moons) with their own settings and textures':'';if(dl.title!==tip)dl.title=tip}
+  const tip=sys?'Saves every body in your system (stars, planets, moons) with their own settings and textures':'Add another body to save a system. To keep a single planet, use 💾 Save to device.';if(dl.title!==tip)dl.title=tip;
+  /* v260: a system needs more than one planet: greyed out until there is another body; Import moved to the 💾 box */if(dl.disabled!==!sys)dl.disabled=!sys;if(up.style.display!=='none')up.style.display='none'}
  setInterval(upd,2000);setTimeout(upd,1500);
 }catch(e){console.warn('saved system v242',e)}})();
+</script>
+<style id="save-v260">
+#globeDl:disabled{opacity:.4;filter:grayscale(1);cursor:not-allowed}#globeUp{display:none!important}
+#sv260{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(max(5px,env(safe-area-inset-bottom)) + 27px);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0;background:#0a1020cc;border:1px solid #6a8;color:#fff;font-size:20px;line-height:1;z-index:6;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#sv260:active{filter:brightness(1.3)}#sv260.pd260{right:calc(max(10px,env(safe-area-inset-right)) + 56px)}
+body.uioff229 #sv260,body.cinp #sv260,body.addb230 #sv260,body.menuopen #sv260,body.driving #sv260,body.wpc #sv260,body.addp #sv260{display:none!important}
+#svp260{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 96px);transform:translateX(-50%);width:min(360px,calc(100vw - 24px));z-index:40;padding:14px;border-radius:16px;background:rgba(58,62,72,.72);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 34px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:14px system-ui,sans-serif}
+#svp260[hidden]{display:none}
+#svp260 .h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#svp260 .h b{font-size:16px}
+#svp260 .x{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:16px;cursor:pointer}
+#svp260 .card{padding:12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+#svp260 .nm{font-weight:650;font-size:15px}
+#svp260 .sub{margin-top:4px;font-size:12.5px;opacity:.78;line-height:1.35}
+#svp260 .row{display:flex;gap:8px;margin-top:12px}
+#svp260 .row button,#svp260 .imp{flex:1;min-height:42px;border-radius:11px;font:650 14px system-ui,sans-serif;color:#fff;cursor:pointer}
+#svp260 .del{background:rgba(255,80,80,.12);border:1px solid rgba(255,120,120,.55)}
+#svp260 .dev{background:rgba(60,120,220,.7);border:1px solid rgba(150,200,255,.6)}
+#svp260 .imp{display:block;width:100%;margin-top:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22)}
+#svp260 .hint{margin:6px 2px 0;font-size:12px;opacity:.7;line-height:1.35}
+</style>
+<script id="save-v260-js">
+/* v260: 💾 at the bottom right opens a clear grey box with the saved system: Delete or Save to device, and Import saved system (restores
+   everything: every body, orbits, positions, sliders and settings). Loading one planet lives in that planet's sliders box (Load saved planet). */
+(function(){try{
+ const btn=document.createElement('button');btn.id='sv260';btn.type='button';btn.title='Saved system';btn.setAttribute('aria-label','Saved system');btn.textContent='💾';document.body.appendChild(btn);
+ const pn=document.createElement('div');pn.id='svp260';pn.hidden=true;pn.setAttribute('role','dialog');pn.setAttribute('aria-label','Saved system');document.body.appendChild(pn);
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ function info(){let main='Your planet',n=1;try{const L=SOL2.list().filter(b=>b.id!=='sun');n=L.length;const h=L.find(b=>b.id==='home')||L[0];const nm=h&&SOL2.name260?SOL2.name260(h.id):'';if(nm)main=nm}catch(e){}
+  let last='never';try{if(bkMeta&&bkMeta.t)last=new Date(bkMeta.t).toLocaleString()}catch(e){}return{main,n,last}}
+ function render(){const I=info();
+  pn.innerHTML='<div class="h"><b>Saved system</b><button type="button" class="x" data-a="x" aria-label="Close">✕</button></div>'+
+   '<div class="card"><div class="nm">'+esc(I.main)+(I.n>1?' · '+I.n+' bodies':'')+'</div><div class="sub">Saved in this browser as you go'+(I.n>1?' (every body, orbit and setting)':'')+'.<br>Last saved to device: '+esc(I.last)+'</div>'+
+   '<div class="row"><button type="button" class="del" data-a="del">Delete</button><button type="button" class="dev" data-a="dev">Save to device</button></div></div>'+
+   '<button type="button" class="imp" data-a="imp">Import saved system</button><p class="hint">Import restores everything from a saved file: every body, orbit and position, sliders, buttons and settings. To put a saved planet on one body only, open that planet\'s sliders box and tap Load saved planet.</p>'}
+ function open(){render();pn.hidden=false}function close(){pn.hidden=true}
+ /* sits in the bottom-right corner; when the arrow pad's zoom column is there it moves just left of it */
+ setInterval(()=>{const z=document.getElementById('zm');let on=false;try{on=!!(z&&getComputedStyle(z).display!=='none'&&getComputedStyle(z).visibility!=='hidden'&&z.getBoundingClientRect().height>0)}catch(e){}btn.classList.toggle('pd260',on)},800);
+ btn.addEventListener('click',e=>{e.stopPropagation();if(pn.hidden)open();else close()});
+ pn.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;e.stopPropagation();const k=a.dataset.a;
+  if(k==='x')close();
+  else if(k==='dev'){close();try{globeExport()}catch(err){console.warn(err)}}
+  else if(k==='del'){close();const r=document.getElementById('resetData');if(r)r.click()}
+  else if(k==='imp'){close();const f=document.getElementById('globeFile');if(f){f.value='';f.click()}}});
+ document.addEventListener('pointerdown',e=>{if(!pn.hidden&&!pn.contains(e.target)&&e.target!==btn)close()},true);
+}catch(e){console.warn('save v260',e)}})();
 </script>
 <style id="phone-v244">
 /* v244: Alter mode hides the Surface toggle (textures are changed in Customize) */
@@ -13524,7 +13594,7 @@ body.addb230 #toast{top:auto!important;bottom:calc(max(14px,env(safe-area-inset-
 #set249 .h9 span{flex:1;font-weight:650;font-size:14px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #set249 .x9{width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:13px;cursor:pointer}
 #set249 .r9{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 10px;border:0;border-radius:11px;background:none;color:#fff;font:inherit;text-align:left;cursor:pointer}
-#set249 .r9 svg{width:26px;height:26px;flex:none}
+#set249 .r9 svg{width:26px;height:26px;flex:none}#set249 .sp9{height:1px;margin:4px 10px;background:rgba(255,255,255,.12)}#set249 .lv9{font-style:normal;opacity:.75}
 #set249 .r9 b{flex:1;font-weight:550}
 #set249 .r9 i{font-style:normal;font-size:12.5px;color:#b9cde6;font-variant-numeric:tabular-nums}
 #set249 .r9:active,#set249 .r9.on{background:rgba(255,255,255,.1)}
