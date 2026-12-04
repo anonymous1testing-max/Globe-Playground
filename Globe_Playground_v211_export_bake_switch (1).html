@@ -12559,7 +12559,10 @@ sbTick=function(a,R){
   const u=SB.g.material.uniforms;u.rel.value.copy(toS);u.tm.value=performance.now()*.001;
   SB.gs=clampN(Math.asin(Math.min(1,rr/dc))/.00465,1,14);SB.fl=clampN((d0-SB.rad*6)/(SB.rad*24),0,1)}
  else{SB.g.visible=false;SB.gs=1e-6;SB.fl=0;try{SB.dir.copy(lightPf().applyQuaternion(P.quaternion))}catch(e){}}
- try{proxiesTick(a,R)}catch(e){err('proxies',e)}};
+ try{proxiesTick(a,R)}catch(e){err('proxies',e)}
+ /* v256: orbit lines, trails and the add-body ghost / grid are updated here, in the same frame as the bodies (they used their own
+    animation loop and were drawn one frame late: at a fast time speed every line slid off its body) */
+ try{ghostWork256()}catch(e){err('ghost',e)}try{olTick()}catch(e){err('orbits',e)}try{trTick()}catch(e){err('trails',e)}};
 // simulated time: one time speed moves the orbits too; the day of year follows the orbit angle
 // v230: the card's date and clock come from SYS.cal (days at the time speed), the seasons from the orbit (S.doy), so a planet whose year is
 // not 365 days still shows a date that moves with the time speed
@@ -12629,7 +12632,7 @@ panel.innerHTML='<div class="hd"><b>Add body</b><button type="button" class="mn"
  '<div class="sl"><span>Eccentricity</span><input type="range" min="0" max="900" data-k="e"><output data-o="e"></output></div>'+
  '<div class="sl"><span>Inclination</span><input type="range" min="0" max="900" data-k="i"><output data-o="i"></output></div>'+
  '<div class="sl"><span>Distance</span><input type="range" min="0" max="1000" data-k="d"><output data-o="d"></output></div>'+
- '<p class="note per"></p><button type="button" class="ok" data-a="orb">OK · set the velocity for this orbit</button>'+
+ '<p class="note per"></p><button type="button" class="ok" data-a="orb">Set a stable orbit</button>'+
  '<div class="sl"><span>Velocity</span><input type="range" min="0" max="1000" data-k="v"><output data-o="v"></output></div>'+
  '<p class="note vin"></p><p class="hint">Drag the body on the screen to place it around its parent (fold the panel with ▾ to see more), or use Distance.</p></div>'+
  '<div class="ft"><button type="button" data-a="cx">Cancel</button><button type="button" class="go" data-a="go">🚀 Launch</button></div>';
@@ -12658,6 +12661,11 @@ function vdir(){if(AB.aim)return AB.aim.slice();/* v241: Adjust direction */cons
 function orbitV(){return Math.sqrt(mu()*(1+AB.ecc)/AB.dist)}
 function setVel(v){AB.vel=clampN(v,VEL[0],VEL[1]);Q('[data-k=v]').value=ul(AB.vel,VEL[0],VEL[1])}
 function applyOrbit(){AB.aim=null;setVel(orbitV());AB.follow=true}
+/* v256: a STABLE orbit around the parent: well inside the region its gravity owns (Hill sphere of a heavier neighbour), periapsis clear of the
+   surface, apoapsis inside that region too; then the velocity for that orbit. Used by the Orbit helper toggle and its button. */
+function stableOrbit(){const p=get(AB.par);if(!p)return;const [lo]=dRange(),cap=hillCap(p);let e=clampN(AB.ecc||0,0,.9);
+ if(isFinite(cap)){const lim=.9*cap;if(AB.dist*(1+e)/(1-e)>lim){if(AB.dist<lim*.98)e=Math.max(0,Math.min(e,(lim/AB.dist-1)/(lim/AB.dist+1)));else{e=0;AB.dist=Math.max(lo*1.05,Math.min(defDist(),lim*.6))}}}
+ if(AB.dist<lo*1.05)AB.dist=lo*1.05;AB.ecc=e;applyOrbit()}
 function setPreset(k,keepMass){const p=PRE[AB.type].find(x=>x.k===k)||PRE[AB.type][0];AB.pre=p.k;AB.file=null;if(!AB.edit){AB.air=airPre(p);AB.tilt=+p.tilt||0}
  if(!keepMass){AB.mass=AB.type==='star'?p.m*MSUN:p.m*MEARTH;AB.rad=p.r;AB.temp=p.t||TSUN}
  if(AB.type!=='star'){if(gtex){gtex.dispose();gtex=null}gtex=new THREE.CanvasTexture(texCanvas(AB.pre));if(ghost){ghost.material.map=gtex;ghost.material.color.set(0xffffff);ghost.material.needsUpdate=true}}
@@ -12714,11 +12722,13 @@ function axisTick(){if(!axL.length||!ghost)return;const t=(+AB.tilt||0)*Math.PI/
    (inside half the planet's Hill sphere: that planet, else its star). */
 const GR={N:null,E:0,mesh:null,f:0};const GL=10,GSEG=16;
 function wposOf(inert,out){const F=focusB();return toPf(sub3(inert,F.pos),out).applyQuaternion(P.quaternion).add(P.position)}
+/* v256: the grid centres on the body you are following (a star too), else on the planet nearest the camera */
+function gridCentre(){try{const c=MN.cam;if(c&&c.mode!=='back'){if(c.id==='sun'){const s=get('sun');if(s&&s.alive)return s}const m=mnBody(c.id),b=m&&m.nb&&get(m.nb);if(b&&b.alive&&b.id!==AB.edit)return b}}catch(e){}return nearestPlanet()}
 function nearestPlanet(){let best=null,bd=Infinity;const w=new V3();for(const b of SYS.bodies){if(!b.alive||isStar(b)||b.id===AB.edit)continue;const d=wposOf(b.pos,w).distanceTo(cam.position)-b.radius;if(d<bd){bd=d;best=b}}return best||focusB()}
 const nice253=x=>{const e=Math.pow(10,Math.floor(Math.log10(x))),f=x/e;return(f<=1.01?1:f<=2.01?2:f<=5.01?5:10)*e};/* rounds up */
 function gridMake(){if(GR.mesh)return;const nv=2*(2*GL+1)*GSEG*2,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(nv*3),3));
  const col=new Float32Array(nv*3);let k=0;
- for(let dir=0;dir<2;dir++)for(let i=-GL;i<=GL;i++)for(let j=0;j<GSEG;j++)for(let e=0;e<2;e++){const u=-1+2*(j+e)/GSEG,v=i/GL,r=Math.min(1,Math.hypot(u,v)),f=Math.pow(Math.max(0,1-r),1.2)*(i===0?1:.7);col[k++]=.5*f;col[k++]=.8*f;col[k++]=1.15*f}
+ for(let dir=0;dir<2;dir++)for(let i=-GL;i<=GL;i++)for(let j=0;j<GSEG;j++)for(let e=0;e<2;e++){const u=-1+2*(j+e)/GSEG,v=i/GL,r=Math.min(1,Math.hypot(u,v)),f=Math.pow(Math.max(0,1-r),.7)*(i===0?1.25:.85)/* v256: brighter, reaches the edges */;col[k++]=.42*f;col[k++]=.95*f;col[k++]=1.25*f}
  g.setAttribute('color',new THREE.BufferAttribute(col,3));
  GR.mesh=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));GR.mesh.frustumCulled=false;GR.mesh.renderOrder=20;sc.add(GR.mesh)}
 function gridDrop(){if(!GR.mesh)return;try{sc.remove(GR.mesh);GR.mesh.geometry.dispose();GR.mesh.material.dispose()}catch(e){}GR.mesh=null;GR.N=null;GR.E=0}
@@ -12732,8 +12742,13 @@ function gridTick(camP,lim){const N=GR.N;if(!N||!N.alive){if(GR.mesh)GR.mesh.vis
 function gridHit(x,y){const N=GR.N;if(!N)return null;xf();const ray=mnRay(x,y),c=wposOf(N.pos,new V3()),nrm=toPf([0,1,0],new V3()).applyQuaternion(P.quaternion).normalize(),den=ray.direction.dot(nrm);
  if(Math.abs(den)<.03)return null;const t=c.clone().sub(ray.origin).dot(nrm)/den;if(!(t>0))return null;
  const hit=ray.origin.clone().addScaledVector(ray.direction,t).sub(P.position).applyQuaternion(P.quaternion.clone().invert()),F=focusB(),r=fromPf(hit);return[r[0]+F.pos[0],N.pos[1],r[2]+F.pos[2]]}
-function parentAt(pos,N){if(AB.type==='star')return get(defPar('star'));if(AB.type==='moon')return N;
- const pq=olPull(N);if(pq){const H=len3(sub3(N.pos,pq.pos))*Math.cbrt(N.mass/(3*pq.mass));if(len3(sub3(pos,N.pos))<.5*H)return N}return get(defPar(AB.type))||N}
+function parentAt(pos,N){if(AB.type==='star')return get(defPar('star'));
+ /* v256: the body whose gravity owns that spot: the smallest planet whose half Hill sphere holds it, else the star pulling hardest there */
+ let best=null,bh=Infinity;for(const q of SYS.bodies){if(!q.alive||isStar(q)||q.id===AB.edit)continue;const pq=olPull(q);if(!pq)continue;
+  const H=len3(sub3(q.pos,pq.pos))*Math.cbrt(q.mass/(3*pq.mass));if(len3(sub3(pos,q.pos))<.5*H&&H<bh){bh=H;best=q}}
+ if(best)return best;if(AB.type==='moon')return N&&!isStar(N)?N:nearestPlanet();
+ let sb=null,sa=0;for(const q of SYS.bodies){if(!q.alive||!isStar(q))continue;const d=len3(sub3(pos,q.pos));if(!(d>0))continue;const ac=q.mass/(d*d);if(ac>sa){sa=ac;sb=q}}
+ return sb||get(defPar(AB.type))||N}
 /* v254: moving a body keeps its velocity (speed and angle to the orbit, turning with it), as in reality: moved closer to
    its star it is too fast for a circle there and swings out on an ellipse; moved farther out it is too slow and falls in.
    A new parent gets the same absolute velocity, expressed relative to that parent. */
@@ -12759,7 +12774,7 @@ function gridPlace(){const N=GR.N;if(!N||AB.edit||!AB.on)return;const W=innerWid
  for(const [fx,fy] of [[.74,.3],[.74,.5],[.5,.22],[.74,.7],[.5,.8],[.26,.3],[.26,.7],[.88,.5]]){const x=fx*W,y=fy*H;if(Math.hypot(x-sx,y-sy)<sr*1.35)continue;if(!panel.classList.contains('min')&&x>pr.left-10&&x<pr.right+10&&y>pr.top-10&&y<pr.bottom+10)continue;if(placeAt(x,y,true,true))return}
  const p=parentAt(N.pos,N);AB.par=(p&&p!==N?p:N).id;const d=Math.max(N.radius*5,GR.E*.4),pos=[N.pos[0]+d,N.pos[1],N.pos[2]];if(get(AB.par)===N){AB.dist=d;AB.phi=0;AB.yoff=0}
  else{const dd=sub3(pos,get(AB.par).pos);AB.dist=Math.hypot(dd[0],dd[2]);AB.phi=Math.atan2(-dd[2],dd[0]);AB.yoff=dd[1]}AB.autoPhi=false;buildPar();if(AB.follow)setVel(orbitV());syncSliders()}
-function gridStart(){GR.N=AB.edit?(get(AB.par)&&!isStar(get(AB.par))?get(AB.par):nearestPlanet()):nearestPlanet();GR.E=0;if(AB.edit)return;
+function gridStart(){GR.N=AB.edit?(get(AB.par)&&!isStar(get(AB.par))?get(AB.par):gridCentre()):gridCentre();GR.E=0;if(AB.edit)return;
  const N=GR.N;if(!N)return;
  /* the nearest planet is this globe: centre it and look at its orbit plane from ~40 degrees above, so the grid lies open (Cancel puts the camera back) */
  if(N===focusB()&&!MN.cam){xf();const nN=toPf([0,1,0],new V3()).normalize(),cl=Math.cos(st.lat),n=new V3(cl*Math.cos(st.lon),Math.sin(st.lat),-cl*Math.sin(st.lon)),dn=n.dot(nN),el=Math.asin(Math.min(1,Math.abs(dn))),pc=Math.abs(st.pt+Math.PI/2);
@@ -12769,7 +12784,9 @@ function gridStart(){GR.N=AB.edit?(get(AB.par)&&!isStar(get(AB.par))?get(AB.par)
    if(!AB.view0)AB.view0={lat:st.lat,lon:st.lon,pt:st.pt};MN.look=null;try{CIN.hold=0}catch(e){}
    camTo(Math.asin(clampN(nt.y,-1,1)),Math.atan2(-nt.z,nt.x),-Math.PI/2,900,gridPlace);return}}
  gridPlace()}
-function ghostTick(tok){if(tok!==gTok||!AB.on||!ghost)return;requestAnimationFrame(()=>ghostTick(tok));try{
+/* v256: the ghost, its orbit and the grid are drawn in the app's own frame (after the bodies moved, before the picture), never a frame late */
+let GHT256=0;function ghostTick(tok){GHT256=tok}
+function ghostWork256(){const tok=GHT256;if(tok!==gTok||!AB.on||!ghost)return;try{
  const p=get(AB.par);if(!p)return;xf();const a=Math.min(st.alt,3e9)/* v233 matches the capped camera */,R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85;
  if(AB.gridInit){AB.gridInit=false;try{gridStart()}catch(e){err('grid start',e)}}if(AB.autoPhi&&(gN++%6===0))autoPhi(p,camP,lim);try{gridTick(camP,lim)}catch(e){err('grid',e)}
  const o=offs(),pos=[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]];const k=worldOf(pos,camP,lim,ghost.position);const dc=ghost.position.distanceTo(camP);
@@ -12826,16 +12843,17 @@ const aimUp241=e=>{const ad=AB.aimDrag;if(ad&&e.pointerId===ad.id&&!e.__p230)AB.
 panel.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
  const g=b.parentElement&&b.parentElement.dataset.g;
  if(g==='type'){setType(b.dataset.v);return}
- if(g==='dir'){AB.retro=+b.dataset.v;if(AB.follow)applyOrbit();syncSliders();return}
+ if(g==='dir'){AB.retro=+b.dataset.v;applyOrbit()/* v256: the helper always sets the orbit */;syncSliders();return}
  if(g==='lock'){AB.lock=+b.dataset.v;syncSliders();return}
  if(b.dataset.p){if(b.dataset.p==='__up'){Q('.file').click();return}const keep=false;setPreset(b.dataset.p,keep);AB.dist=clampN(AB.dist,...dRange());if(AB.follow)applyOrbit();syncSliders();return}
  const a=b.dataset.a;if(a==='cx')closeAdd(false);else if(a==='min'){panel.classList.toggle('min');b.textContent=panel.classList.contains('min')?'▴':'▾'}
- else if(a==='orb'){applyOrbit();syncSliders();note('✔ Velocity set for this orbit: '+fmtSig(AB.vel,3)+' km/s',2500)}
+ else if(a==='orb'){stableOrbit();syncSliders();note('✔ Stable orbit around '+bodyName(get(AB.par))+': '+fmtSig(AB.vel,3)+' km/s',2500)}
  else if(a==='go')await launch()});
 panel.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;const R=RANGE[AB.type],M=AB.type==='star'?MSUN:MEARTH,v=+t.value;
  if(k==='m')AB.mass=lg(v,R.m[0],R.m[1])*M;else if(k==='r')AB.rad=lg(v,R.r[0],R.r[1]);else if(k==='t'){AB.temp=lg(v,2000,40000);if(ghost)ghost.material.color.setRGB(...kRGB(AB.temp))}
  else if(k==='e')AB.ecc=v/1000;else if(k==='i')AB.inc=v/10*Math.PI/180;else if(k==='d'){AB.dist=lg(v,...dRange())}else if(k==='v'){AB.vel=lg(v,VEL[0],VEL[1]);AB.follow=false}
- if(k!=='v'&&AB.follow)setVel(orbitV());info()});
+ if(k==='e'||k==='i'||k==='d')applyOrbit();/* v256: the Orbit helper sliders always reshape the orbit (also after a drag and in Alter) */
+ else if(k!=='v'&&AB.follow)setVel(orbitV());info()});
 Q('.par').addEventListener('change',e=>{AB.par=e.target.value;AB.autoPhi=true;AB.dist=defDist();AB.phi=defPhi();applyOrbit();syncSliders();frameParent()});
 Q('.nm').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();e.target.blur()}});Q('.nm').addEventListener('keyup',e=>e.stopPropagation());
 Q('.file').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{
@@ -13030,7 +13048,7 @@ function olParent(b){let best=null,bh=Infinity;
   const H=len3(sub3(q.pos,pq.pos))*Math.cbrt(q.mass/(3*pq.mass)),lim=(b._olp===q.id?.6:.5)*H;if(d<lim&&H<bh){bh=H;best=q}}
  if(!best)best=olPull(b);if(best)b._olp=best.id;return best}
 function olColor(b){return b.type==='star'?0xffd890:b.type==='moon'?0x9fb4c8:b.type==='asteroid'?0x8a8f96:0x6fb4ff}
-function olTick(){requestAnimationFrame(olTick);try{
+function olTick(){try{
  const bc=document.body.classList,show=OL.on&&!bc.contains('uioff229')&&!bc.contains('cinp')&&!(typeof FALL!=='undefined'&&FALL.on);const seen=new Set();
  if(show&&SYS.bodies.length&&focusB()){xf();const a=Math.min(st.alt,3e9),R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85,w=new V3(),N=192;
   for(const b of SYS.bodies){if(!b.alive)continue;const p=olParent(b);if(!p)continue;
@@ -13046,11 +13064,10 @@ function olTick(){requestAnimationFrame(olTick);try{
    L.geometry.setDrawRange(0,n);L.geometry.attributes.position.needsUpdate=true;L.visible=n>1;seen.add(b.id)}}
  for(const [id,L] of OL.lines)if(!seen.has(id)){sc.remove(L);L.geometry.dispose();L.material.dispose();OL.lines.delete(id)}
 }catch(e){err('orbits',e)}}
-requestAnimationFrame(olTick);
 /* v254: orbit trails - a thin line fading behind each body, kept relative to the body it orbits (so a moon's trail circles its planet) */
 const TRL={on:true,m:new Map(),NP:240,STEP:Math.PI/180};try{TRL.on=localStorage.getItem('ls3d_trail254')!=='0'}catch(e){}
 function trDrop(id){const t=TRL.m.get(id);if(!t)return;try{sc.remove(t.line);t.line.geometry.dispose();t.line.material.dispose()}catch(e){}TRL.m.delete(id)}
-function trTick(){requestAnimationFrame(trTick);try{
+function trTick(){try{
  const bc=document.body.classList,show=TRL.on&&!bc.contains('uioff229')&&!bc.contains('cinp')&&!(typeof FALL!=='undefined'&&FALL.on);const seen=new Set();
  if(show&&SYS.bodies.length&&focusB()){xf();const a=Math.min(st.alt,3e9),R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85,w=new V3(),NP=TRL.NP;
   for(const b of SYS.bodies){if(!b.alive||isStar(b))continue;const p=olParent(b);if(!p)continue;const r=sub3(b.pos,p.pos),rr=len3(r);if(!(rr>0))continue;
@@ -13069,7 +13086,7 @@ function trTick(){requestAnimationFrame(trTick);try{
    t.line.geometry.setDrawRange(0,n+1);t.line.geometry.attributes.position.needsUpdate=true;t.line.geometry.attributes.color.needsUpdate=true;t.line.visible=n>1;seen.add(b.id)}}
  for(const id of [...TRL.m.keys()])if(!seen.has(id)){const t=TRL.m.get(id),b=get(id);if(!show&&b&&b.alive&&TRL.on){t.line.visible=false;continue}trDrop(id)}
 }catch(e){err('trails',e)}}
-requestAnimationFrame(trTick);
+
 /* the two switches in ☰ > Look > Orbits & trails */
 {const ol=document.getElementById('olOn254'),tr=document.getElementById('trOn254');
  if(ol){ol.checked=OL.on;ol.addEventListener('change',()=>{OL.on=ol.checked;try{localStorage.setItem('ls3d_orb233',OL.on?'1':'0')}catch(_){}try{olBtn()}catch(_){}})}
@@ -13376,6 +13393,9 @@ setInterval(upd,300);upd();
  const nameRow=bd.querySelector('.row .nm');fold('Surface',lbl('surface'),nameRow?nameRow.closest('.row'):null);
  const vel=bd.querySelector('input[data-k="v"]');fold('Orbit helper',lbl('orbit helper'),vel?vel.closest('.sl'):null);
  const hint=bd.querySelector('.hint');if(hint)hint.textContent='Drag the body on the screen to place it.';
+ /* v256: opening the Orbit helper puts the body on a stable orbit right away */
+ const otg=[...bd.querySelectorAll('button.tg240')].find(b=>/orbit helper/i.test(b.textContent)),ob=bd.querySelector('[data-a=orb]');
+ if(otg&&ob)otg.addEventListener('click',()=>{if(otg.getAttribute('aria-expanded')==='true')ob.click()});
 }catch(e){console.warn('add body compact v240',e)}})();
 </script>
 <style id="adjust-v241">
