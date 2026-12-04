@@ -13782,6 +13782,17 @@ for(const k of['m','r']){const inp=IN[k];
 setInterval(()=>{if(!card.classList.contains('open'))return;const n=idOf();if(n!==id){if(pend)commit();id=n}if(!hold)show()},250);
 }catch(e){console.warn('card mass v252',e)}})();
 </script>
+<style id="phone-v265">/* v265: phones: slightly bigger touch targets, right-hand buttons stacked in one even column above Save */
+@media (max-width:600px),(pointer:coarse) and (max-width:900px){
+ #addPlanetBtn,#addPlanetBtn.b230,#ctlBtn231,#wpcGo,#mb{width:50px!important;height:50px!important;background-size:26px 26px!important;background-repeat:no-repeat!important;background-position:center!important}
+ #sv260{width:50px!important;height:50px!important;font-size:22px!important}
+ #astfab{width:50px!important;height:50px!important;bottom:calc(max(5px,env(safe-area-inset-bottom)) + 89px)!important}
+ #addPlanetBtn{bottom:calc(max(5px,env(safe-area-inset-bottom)) + 151px)!important}
+ #fbtn230{width:40px!important;height:40px!important;background-size:20px 20px!important}
+ #tbar236 .ar{width:44px!important;height:44px!important;border-radius:22px!important}
+ #uiPill229{height:30px!important;min-width:76px!important;border-radius:15px!important;font-size:13px!important;line-height:28px!important}
+ #card229 .hd{min-height:56px}
+}</style>
 <style id="temp-v264">#card229 .t264{flex:0 0 auto;margin:0 4px 0 6px;padding:3px 8px;border-radius:11px;font:600 12.5px/1.1 system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.09);white-space:nowrap;font-variant-numeric:tabular-nums}#card229 .t264:empty{display:none}#card229 .hd.h264 .tx{padding-right:2px}#card229 .hd.h264 .t264{margin-right:50px}</style>
 <script id="temp-v264-js">
 /* v264: live surface temperature (°F) in the info card; the globe's own heat dries and then burns its plants */
