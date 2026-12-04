@@ -13759,4 +13759,43 @@ for(const k of['m','r']){const inp=IN[k];
 setInterval(()=>{if(!card.classList.contains('open'))return;const n=idOf();if(n!==id){if(pend)commit();id=n}if(!hold)show()},250);
 }catch(e){console.warn('card mass v252',e)}})();
 </script>
+<script id="back-v263">
+/* v263: the phone's Back button works inside the app: each press closes the top panel (or ends follow / playback / UI-off);
+   only when nothing is left does it say "Press back again to leave". Chrome skips history entries made without a tap,
+   so the guard entry is (re)made on the next tap or key press. */
+(function(){try{
+ let guarded=false;
+ const vis=el=>{if(!el||el.hidden)return false;const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)return false;const r=el.getBoundingClientRect();return r.width>2&&r.height>2};
+ const zOf=el=>{let z=0;for(let e=el;e&&e!==document.body;e=e.parentElement){const v=parseInt(getComputedStyle(e).zIndex,10);if(v>z)z=v}return z};
+ const SEL='[role=dialog],.p230,#pn.on,#mapedit.on,#svp260,#set249,#ab230,#card229.open,#chip229.on';
+ const CLOSE='[aria-label="Close"],[aria-label^="Close"],[data-a="x"],.x9,[data-a="close"]';
+ function closeTop(){
+  const L=[...document.querySelectorAll(SEL)].filter(vis);if(!L.length)return false;
+  L.sort((a,b)=>zOf(b)-zOf(a)||(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?1:-1));
+  for(const el of L){
+   if(el.id==='card229'){try{UI229.setOpen(false)}catch(e){}if(!el.classList.contains('open'))return true;continue}
+   if(el.id==='chip229'){el.classList.remove('on');return true}
+   const x=[...el.querySelectorAll(CLOSE)].find(vis);
+   if(x){x.click();return true}
+   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+   if(!vis(el))return true;
+   if(el.id==='pn'){el.classList.remove('on');return true}
+   if(el.getAttribute('role')==='dialog'||el.id==='svp260'||el.classList.contains('p230')){el.hidden=true;return true}
+  }
+  return false}
+ function endMode(){
+  try{if(window.CIN&&(CIN.playing||CIN.recording)&&typeof cinStop==='function'){cinStop();return true}}catch(e){}
+  try{if(typeof OKP!=='undefined'&&OKP&&typeof okStop==='function'){okStop();return true}}catch(e){}
+  try{if(typeof MN!=='undefined'&&MN.cam&&typeof mnEnd==='function'){mnEnd(true);return true}}catch(e){}
+  try{if(document.body.classList.contains('uioff229')&&window.UI229&&UI229.setUi){UI229.setUi(true);return true}}catch(e){}
+  return false}
+ function say(m){try{if(typeof toast==='function'){toast(m,2200);return}}catch(e){}}
+ function guard(){if(guarded)return;try{history.pushState({gp263:1},'');guarded=true}catch(e){}}
+ addEventListener('pointerdown',guard,true);addEventListener('keydown',guard,true);
+ addEventListener('popstate',()=>{guarded=false;let done=false;try{done=closeTop()||endMode()}catch(e){console.warn('back',e)}
+  if(done){guard();return}
+  say('Press back again to leave')/* no new guard: the next Back leaves (a tap first puts the guard back) */});
+ window.BACK263={closeTop,endMode};
+}catch(e){console.warn('back v263',e)}})();
+</script>
 </body></html>
