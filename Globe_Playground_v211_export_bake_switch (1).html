@@ -2275,7 +2275,7 @@ async function oDir(){try{if(!navigator.storage||!navigator.storage.getDirectory
 async function oPut(k,v){try{const d=await oDir();if(!d)return;const fh=await d.getFileHandle(encodeURIComponent(k),{create:true}),w=await fh.createWritable();await w.write(v);await w.close()}catch(e){}}
 async function oGet(k){try{const d=await oDir();if(!d)return null;const fh=await d.getFileHandle(encodeURIComponent(k));return await fh.getFile()}catch(e){return null}}
 async function oDel(k){try{const d=await oDir();if(!d)return;await d.removeEntry(encodeURIComponent(k))}catch(e){}}
-async function oKeys(){try{const d=await oDir();if(!d)return null;const a=[];for await(const [n] of d.entries())a.push(decodeURIComponent(n));return a}catch(e){return null}}
+async function oKeys(){try{const d=await oDir();if(!d)return null;const a=[];for await(const [n] of d.entries()){if(/\.crswap$/i.test(n))continue;/* v266: Chrome's temporary write file, not a texture */a.push(decodeURIComponent(n))}return a}catch(e){return null}}
 function vaultSync(m,k,v){k=String(k);if(/^(tmp|cache|debug)/.test(k))return;if(m==='put'&&!(v instanceof Blob))return;vq=vq.then(async()=>{try{if(m==='put'){await vPut(k,v);await cPut(k,v);await oPut(k,v)}else{await vDel(k);await cDel(k);await oDel(k)}}catch(e){}}).catch(()=>{})}
 function vaultCollect(){const ls={};try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('ls3d')===0&&['ls3d_backup','ls3d_keys','ls3d_lost','ls3d_probe','ls3d_restored'].indexOf(k)<0)ls[k]=localStorage.getItem(k)})}catch(e){}return ls}
 function vaultSetSettings(ls){vaultSync('put','__ls',new Blob([JSON.stringify(ls)],{type:'application/json'}));return vq}
@@ -2307,7 +2307,7 @@ async function idbGetLong(k){for(let t=0;t<3;t++){const d=await getDB();if(d){co
 async function idbKeysLong(){for(let t=0;t<4;t++){const d=await getDB();if(d){const r=await new Promise(res=>{const to=setTimeout(()=>res(null),60000);try{const q=d.transaction('t','readonly').objectStore('t').getAllKeys();q.onsuccess=()=>{clearTimeout(to);res(q.result.map(String))};q.onerror=()=>{clearTimeout(to);res(null)}}catch(e){clearTimeout(to);res(null)}});if(r)return r;idbP=null}await sleepMs(1500)}return null}
 async function blobOK(b){try{if(!(b instanceof Blob)||!b.size)return false;await b.slice(0,1).arrayBuffer();if(b.size>1)await b.slice(b.size-1).arrayBuffer();if(b.size>2e6){const m=b.size>>1;await b.slice(m,m+1).arrayBuffer()}return true}catch(e){return false}}
 let gxBusy=0;async function globeExport(auto){if(gxBusy)return false;gxBusy=1;let okx=false;const msg=$('globeMsg'),cp=$('cp');let cancel=false;const gp=(p,a,b)=>{$('cb').style.width=p+'%';$('ct').textContent=a;$('cs').textContent=b||''};cp.classList.add('on');$('cx').onclick=()=>{cancel=true;cp.classList.remove('on')};
- try{gp(3,'Building your saved globe','');await nf();let keys=(await idbKeysLong())||[];for(const k of mem.keys())if(!keys.includes(k))keys.push(k);for(const k of liveB.keys())if(!keys.includes(k))keys.push(k);for(const f of [vKeys,cKeys,oKeys]){try{(await f()||[]).forEach(k=>{if(!keys.includes(k))keys.push(k)})}catch(e){}}keys=keys.filter(k=>!/^(tmp|cache|debug|__)/.test(k));const want=new Set([...keyset].filter(k=>!/^(tmp|cache|debug|__)/.test(k)));keys.forEach(k=>want.add(k));
+ try{gp(3,'Building your saved globe','');await nf();let keys=(await idbKeysLong())||[];for(const k of mem.keys())if(!keys.includes(k))keys.push(k);for(const k of liveB.keys())if(!keys.includes(k))keys.push(k);for(const f of [vKeys,cKeys,oKeys]){try{(await f()||[]).forEach(k=>{if(!keys.includes(k))keys.push(k)})}catch(e){}}keys=keys.filter(k=>!/^(tmp|cache|debug|__)/.test(k)&&!/\.crswap$/i.test(k));const want=new Set([...keyset].filter(k=>!/^(tmp|cache|debug|__)/.test(k)));keys.forEach(k=>want.add(k));
   const blobs=[],entries=[];let off=0;for(let i=0;i<keys.length;i++){if(cancel)throw'cancel';let v=liveB.get(keys[i]);if(!(v instanceof Blob))v=await idbGetLong(keys[i]);if(!(v instanceof Blob)){for(const g of [vGet,cGet,oGet]){try{const w=await g(keys[i]);if(w instanceof Blob){v=w;break}}catch(e){}}}if(v instanceof Blob&&!(await blobOK(v))){liveB.delete(keys[i]);v=null;for(const g of [vGet,cGet,oGet]){try{const w=await g(keys[i]);if(w instanceof Blob&&await blobOK(w)){v=w;break}}catch(e){}}}if(v instanceof Blob){if(window.gxShrink){gp(5+75*i/Math.max(1,keys.length),'Shrinking textures',(i+1)+' of '+keys.length);v=await window.gxShrink(keys[i],v,auto)}entries.push({k:keys[i],n:v.name||'',t:v.type||'',s:v.size,o:off});blobs.push(v);off+=v.size}if(i%3===0){gp(5+75*i/Math.max(1,keys.length),'Collecting textures, layers and clouds',(i+1)+' of '+keys.length);await nf()}}
   let rebuilt=0;try{const have0=new Set(entries.map(e=>e.k)),nB=S.body,add=async(k,src,isBlob)=>{if(have0.has(k)||cancel)return;try{const b=isBlob?src:await imageBlob(src);if(b instanceof Blob&&b.size&&await blobOK(b)){entries.push({k,n:b.name||'',t:b.type||'',s:b.size,o:off});blobs.push(b);off+=b.size;have0.add(k);want.add(k);rebuilt++}}catch(e){}};
    gp(82,'Checking what is on screen','');
@@ -3134,7 +3134,10 @@ function flareFrame(a){const W=innerWidth,H=innerHeight,dp=Math.min(devicePixelR
 // the access token lives in this tab's sessionStorage only (it survives a refresh, is gone when the tab closes, and expires within the hour); only a "was signed in" flag is kept long-term. The Client ID is public by design (no secret anywhere).
 /* v146: the Client ID can now be pasted into Settings & data (saved in this browser) instead of editing the page source */
 const GD_PLACEHOLDER='PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com',GD_SS='ls3d_gd_tok',GD_FLAG='ls3d_gd_in';
-let GOOGLE_CLIENT_ID=(()=>{try{return localStorage.getItem('ls3d_gcid')||GD_PLACEHOLDER}catch(e){return GD_PLACEHOLDER}})();
+/* v266: the Client ID is built into the page (GD_BUILTIN) so it survives Android wiping the browser. A ?gcid= link or the box in Settings can override it */
+const GD_BUILTIN='';
+let GOOGLE_CLIENT_ID=(()=>{let q='';try{q=new URLSearchParams(location.search).get('gcid')||''}catch(e){}if(q&&/^[\w\-.]+\.apps\.googleusercontent\.com$/.test(q)){try{localStorage.setItem('ls3d_gcid',q)}catch(e){}return q}try{return localStorage.getItem('ls3d_gcid')||GD_BUILTIN||GD_PLACEHOLDER}catch(e){return GD_BUILTIN||GD_PLACEHOLDER}})();
+const gdOriginOk=()=>location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const GD_SCOPE='https://www.googleapis.com/auth/drive.appdata',GD_NAME='globe-playground-backup.globe';
 let gdTok='',gdExp=0,gdBusy=0;
 function gdStore(){try{if(gdTok){sessionStorage.setItem(GD_SS,JSON.stringify({t:gdTok,e:gdExp}));localStorage.setItem(GD_FLAG,'1')}else sessionStorage.removeItem(GD_SS)}catch(e){}}
@@ -3144,6 +3147,7 @@ function cloudOn(){try{return localStorage.getItem('ls3d_cloud')==='1'}catch(e){
 function gdLib(){return window.google&&google.accounts&&google.accounts.oauth2?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('Could not load Google sign-in (offline, or the page is not on https)'));document.head.appendChild(s)})}
 async function gdToken(interactive){
  if(gdTok&&Date.now()<gdExp-60000)return gdTok;
+ if(!gdOriginOk())throw new Error('Google sign-in only works when this page is opened from its https web address, not from a file on the phone');
  if(/^PASTE_YOUR/.test(GOOGLE_CLIENT_ID))throw new Error('No Google Client ID is set in the page yet');
  await gdLib();
  return new Promise((res,rej)=>{try{const c=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:GD_SCOPE,
@@ -3165,6 +3169,8 @@ async function cloudBackup(quiet){
   if(quiet&&!(gdTok&&Date.now()<gdExp-60000))return;
   const t=await gdToken(!quiet);
   if(!quiet)gdMsg('☁ Building your globe…');
+  /* v266: wait for an auto backup / download that is already building instead of failing */
+  for(let i=0;i<240&&typeof gxBusy!=='undefined'&&gxBusy;i++)await new Promise(r=>setTimeout(r,500));
   window.__lastGlobe=null;const ok=await globeExport('cloud');const g=window.__lastGlobe;
   if(!ok||!g||!g.blob)throw new Error('Could not build the backup, so nothing was uploaded');
   await gdUpload(t,g.blob,(a,b)=>gdMsg('☁ Uploading '+gdMB(a)+' of '+gdMB(b)+'…'));
@@ -3184,7 +3190,7 @@ async function cloudRestore(){
 $('cloudSign').onclick=async()=>{if(gdTok)return gdSignOut();try{await gdToken(true);gdMsg('Signed in. Tap "Back up now" or leave Drive backup on.')}catch(e){gdMsg('⚠ '+((e&&e.message)||e))}};
 $('cloudNow').onclick=()=>cloudBackup(false);
 $('cloudGet').onclick=cloudRestore;
-{const ci=$('cloudCid');if(ci){ci.value=/^PASTE_YOUR/.test(GOOGLE_CLIENT_ID)?'':GOOGLE_CLIENT_ID;ci.onchange=()=>{const v=ci.value.trim();if(v&&!/^[\w\-.]+\.apps\.googleusercontent\.com$/.test(v)){gdMsg('⚠ That does not look like a Google Client ID (it ends with .apps.googleusercontent.com)');return}try{if(v)localStorage.setItem('ls3d_gcid',v);else localStorage.removeItem('ls3d_gcid')}catch(e){}if(gdTok)gdSignOut();GOOGLE_CLIENT_ID=v||GD_PLACEHOLDER;gdMsg(v?'Client ID saved. Tap "Sign in with Google".':'Client ID cleared.')}}}
+{const ci=$('cloudCid');if(ci){ci.value=/^PASTE_YOUR/.test(GOOGLE_CLIENT_ID)?'':GOOGLE_CLIENT_ID;if(GD_BUILTIN&&GOOGLE_CLIENT_ID===GD_BUILTIN)ci.placeholder='Built into this page';ci.onchange=()=>{const v=ci.value.trim();if(v&&!/^[\w\-.]+\.apps\.googleusercontent\.com$/.test(v)){gdMsg('⚠ That does not look like a Google Client ID (it ends with .apps.googleusercontent.com)');return}try{if(v)localStorage.setItem('ls3d_gcid',v);else localStorage.removeItem('ls3d_gcid')}catch(e){}if(gdTok)gdSignOut();GOOGLE_CLIENT_ID=v||GD_BUILTIN||GD_PLACEHOLDER;gdMsg(v?'Client ID saved. Tap "Sign in with Google".':'Client ID cleared.')}}}
 /* v146: stay signed in across a refresh. The token is restored from this tab's sessionStorage above; if it is gone or expired, quietly ask Google for a new one (no popup when you are already signed in to Google). Browsers may block that without a tap, so the first tap anywhere retries it. */
 async function gdResume(){if(gdTok||/^PASTE_YOUR/.test(GOOGLE_CLIENT_ID))return;let was=false;try{was=localStorage.getItem(GD_FLAG)==='1'}catch(e){}if(!was)return;
  const go=async()=>{try{await Promise.race([gdToken(false),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),9000))]);gdMsg('☁ Signed in to Google Drive again.');return true}catch(e){return false}};
