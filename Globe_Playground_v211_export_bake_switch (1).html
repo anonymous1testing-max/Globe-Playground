@@ -3135,7 +3135,7 @@ function flareFrame(a){const W=innerWidth,H=innerHeight,dp=Math.min(devicePixelR
 /* v146: the Client ID can now be pasted into Settings & data (saved in this browser) instead of editing the page source */
 const GD_PLACEHOLDER='PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com',GD_SS='ls3d_gd_tok',GD_FLAG='ls3d_gd_in';
 /* v266: the Client ID is built into the page (GD_BUILTIN) so it survives Android wiping the browser. A ?gcid= link or the box in Settings can override it */
-const GD_BUILTIN='';
+const GD_BUILTIN='444732853157-2kijc59ctcedn5fiolbaq6cko8hk8ahm.apps.googleusercontent.com';
 let GOOGLE_CLIENT_ID=(()=>{let q='';try{q=new URLSearchParams(location.search).get('gcid')||''}catch(e){}if(q&&/^[\w\-.]+\.apps\.googleusercontent\.com$/.test(q)){try{localStorage.setItem('ls3d_gcid',q)}catch(e){}return q}try{return localStorage.getItem('ls3d_gcid')||GD_BUILTIN||GD_PLACEHOLDER}catch(e){return GD_BUILTIN||GD_PLACEHOLDER}})();
 const gdOriginOk=()=>location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const GD_SCOPE='https://www.googleapis.com/auth/drive.appdata',GD_NAME='globe-playground-backup.globe';
