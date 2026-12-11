@@ -152,6 +152,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 .box .bf .btn{flex:1;justify-content:center}
 .err{color:var(--red)!important}
 .box .bh,.box .bf,.prog{flex:none}
+.log{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media (max-width:700px){.ai:not(.low){touch-action:none;overscroll-behavior:contain}.ai:not(.low) .log{touch-action:pan-y}}
+body.se-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 @media (max-width:700px){.ai{position:fixed;z-index:50;padding:12px max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom))}.box{max-height:82vh}.ai.low .box{max-height:40vh}}
 @media (prefers-reduced-motion:reduce){.scan .laser,.scan .ring,.log .zz canvas{animation:none}}
 </style>
@@ -948,11 +951,16 @@ function call(msg, transfer, onMsg){
 
 /* ---------- the AI box ---------- */
 const sleep = ms => new Promise(r => setTimeout(r, skip ? 0 : ms));
-let closeT = 0;
+let closeT = 0, lockY = null;
+function lockPage(on){
+  if(on && lockY === null){ lockY = window.scrollY; document.body.style.top = -lockY + 'px'; document.body.classList.add('se-lock'); }
+  else if(!on && lockY !== null){ document.body.classList.remove('se-lock'); document.body.style.top = ''; window.scrollTo(0, lockY); lockY = null; }
+}
 function boxOpen(title, low){ clearTimeout(closeT); skip = false;
   const narrow = matchMedia('(max-width:700px)').matches, host = narrow ? document.body : $('stage'); if($('ai').parentNode !== host) host.appendChild($('ai'));
+  lockPage(false); if(narrow && !low) lockPage(true);
   if(narrow && low) window.scrollTo(0, $('stage').getBoundingClientRect().top + window.scrollY - 76); $('ai').classList.remove('hide'); $('ai').classList.toggle('low', !!low); $('aiT').textContent = title; $('aiS').textContent = 'working…'; $('aiLog').innerHTML = ''; $('aiF').classList.add('hide'); prog(0); $('aiSkip').classList.remove('hide'); }
-function boxClose(){ $('ai').classList.add('hide'); }
+function boxClose(){ $('ai').classList.add('hide'); lockPage(false); }
 function prog(p){ $('aiP').style.width = Math.round(p*100) + '%'; }
 function line(txt, cls){ const d = document.createElement('div'); d.className = 'l ' + (cls || ''); d.innerHTML = '<i>' + (cls === 'st' ? '◌' : '›') + '</i><span></span>'; d.querySelector('span').textContent = txt; $('aiLog').appendChild(d); $('aiLog').scrollTop = 1e9; return d; }
 function done(d, txt){ d.classList.remove('st'); d.querySelector('i').textContent = '✓'; if(txt) d.querySelector('span').textContent = txt; }
@@ -964,7 +972,7 @@ async function type(txt, cls){ const p = document.createElement('div'); p.classN
 $('aiSkip').onclick = () => { skip = true; };
 $('aiClose').onclick = boxClose;
 $('aiGo').onclick = () => { boxClose(); enhance(); };
-function fail(msg){ busy = false; $('ai').classList.remove('hide', 'low'); $('aiS').textContent = 'stopped'; line(msg).classList.add('err'); $('aiF').classList.remove('hide'); $('aiGo').classList.add('hide'); $('go').disabled = !src; }
+function fail(msg){ busy = false; $('ai').classList.remove('hide', 'low'); if(matchMedia('(max-width:700px)').matches) lockPage(true); $('aiS').textContent = 'stopped'; line(msg).classList.add('err'); $('aiF').classList.remove('hide'); $('aiGo').classList.add('hide'); $('go').disabled = !src; }
 
 /* ---------- load ---------- */
 $('file').onchange = e => { const f = e.target.files[0]; if(f) load(f); e.target.value = ''; };
