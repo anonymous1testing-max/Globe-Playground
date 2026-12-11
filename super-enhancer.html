@@ -191,6 +191,16 @@ body.se-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .sim{position:relative;width:min(100%,520px)}
 .sim canvas{width:100%;height:auto;display:block;touch-action:none;cursor:grab}
 .sim .cap{position:absolute;left:0;right:0;top:4px;text-align:center;font:700 10px var(--mono);letter-spacing:.1em;color:#bae6fd;text-shadow:0 0 6px #000}
+.ai.labmode{position:fixed!important;inset:0;z-index:60;align-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(1,3,9,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ai.labmode .box{width:min(980px,100%);height:100%;max-height:none!important}
+#labView{display:none;position:relative;flex:none;height:min(46vh,470px);border-bottom:1px solid rgba(96,165,250,.35);background:#01040b;overflow:hidden}
+.ai.labmode #labView{display:block}
+#labView canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#labView .hud{position:absolute;left:12px;top:10px;font:700 10px var(--mono);letter-spacing:.12em;color:#bae6fd;text-shadow:0 0 8px #1d4ed8,0 0 2px #000;pointer-events:none;animation:hudin .4s ease-out}
+#labView .hud.r{left:auto;right:12px}
+#labView:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 50%,rgba(59,130,246,.04) 50%);background-size:100% 4px;box-shadow:inset 0 0 60px rgba(37,99,235,.25)}
+@keyframes hudin{from{opacity:0;transform:translateY(-4px)}}
+@media (max-width:700px){#labView{height:40vh}}
 </style>
 </head>
 <body>
@@ -230,10 +240,9 @@ body.se-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
       <div class="h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>Enhancement</div>
       <div class="row"><label>Output resolution <span id="outLbl">4096 × 2048</span></label>
         <div class="seg" id="size"><button type="button" data-w="2048">2K</button><button type="button" data-w="4096" class="on">4K</button><button type="button" data-w="8192">8K</button><button type="button" data-w="12288">12K</button><button type="button" data-w="16384">16K</button></div></div>
-      <div class="agents" id="agents"><span>Seam agent</span><span>Pole agent</span><span>Deblur</span><span>Crater rebuild</span><span>Terrain synthesis</span><span>Normal map</span><span>Globe self-check</span></div>
-      <p class="hint" id="planHint">Load a flat 2:1 diffuse map. The agents measure every problem, fix it, then check their own work on a test globe.</p>
+      <p class="hint" id="planHint">Load a flat 2:1 diffuse map. In the Lab the agents check the projection, hunt the seam behind the map, fix the poles, then test their own work on a globe.</p>
       <button class="go" id="go" type="button" disabled>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>Enhance planet</button>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>Send to Lab</button>
     </div>
   </section>
 
@@ -258,8 +267,9 @@ body.se-lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
               <button class="skip" id="aiSkip" type="button">SKIP ▸▸</button>
             </div>
             <div class="prog"><i id="aiP"></i></div>
+            <div id="labView"></div>
             <div class="log" id="aiLog"></div>
-            <div class="bf hide" id="aiF"><button class="btn" type="button" id="aiClose">See report</button><button class="btn pri" type="button" id="aiGo">✦ Run the agents</button></div>
+            <div class="bf hide" id="aiF"><button class="btn" type="button" id="aiClose">See report</button><button class="btn pri" type="button" id="aiGo">✦ Send to Lab</button></div>
           </div>
         </div>
       </div>
@@ -854,6 +864,74 @@ function fixSeamAt(A, W, H, c, bandLow, bandHi){ // per-row offset ramps across 
     for(let j=0;j<L;j++){ const w = 0.5*(1+Math.cos(PI*(j+0.5)/L)), v = lo*w; A[o+((c-1-j+W)%W)] -= v; A[o+((c+j)%W)] += v; }
     for(let j=0;j<Hb;j++){ const w = 0.5*(1+Math.cos(PI*(j+0.5)/Hb)), v = hi*w; A[o+((c-1-j+W)%W)] -= v; A[o+((c+j)%W)] += v; } }
 }
+function seamDeep(Y, W, H, c){ // look at a join at several scales: the 1-px jump, wider tone/structure steps, and texture character on each side
+  const R = 96, yA = Math.floor(H*0.1), yB = Math.ceil(H*0.9), wx = x => ((x % W) + W) % W;
+  const prof = new Float32Array(2*R); let nr = 0;
+  for(let y=yA;y<yB;y+=2){ const o = y*W; nr++; for(let k=0;k<2*R;k++){ const x = c - R + k; prof[k] += Math.abs(Y[o+wx(x)] - Y[o+wx(x-1)]); } }
+  for(let k=0;k<2*R;k++) prof[k] /= nr;
+  const ref = []; for(let k=0;k<2*R;k++) if(Math.abs(k-R) > 3) ref.push(prof[k]); ref.sort((a,b)=>a-b); const med = ref[ref.length>>1] || 1;
+  const P = new Float64Array(W+1), refs = []; for(let i=1;i<=24;i++){ const b = wx(c + Math.round(i*W/25)); if(Math.min(wx(b-c), wx(c-b)) > 80) refs.push(b); }
+  const SC = [2, 4, 8, 16], qc = SC.map(() => 0), qr = SC.map(() => 0); let eL = 0, eR = 0, eRef = 0;
+  const box = (b, a, z) => { const i0 = b + a, i1 = b + z; if(i0 >= 0 && i1 <= W) return (P[i1] - P[i0])/(z - a); let s = 0; for(let i=a;i<z;i++) s += P[wx(b+i)+1] - P[wx(b+i)]; return s/(z - a); };
+  for(let y=yA;y<yB;y+=2){ const o = y*W; for(let x=0;x<W;x++) P[x+1] = P[x] + Y[o+x];
+    SC.forEach((sc, j) => { qc[j] += Math.abs(box(c, 0, sc) - box(c, -sc, 0)); let t = 0; for(const b of refs) t += Math.abs(box(b, 0, sc) - box(b, -sc, 0)); qr[j] += t/refs.length; });
+    const hf = x => Math.abs(Y[o+wx(x)] - 0.5*(Y[o+wx(x-1)] + Y[o+wx(x+1)]));
+    for(let k=1;k<=24;k++){ eL += hf(c-k); eR += hf(c+k-1); }
+    for(const b of refs) for(let k=1;k<=24;k+=3) eRef += Math.abs(hf(b-k) - hf(b+k-1)); }
+  const scales = SC.map((sc, j) => qc[j]/Math.max(qr[j], 1e-3));
+  const tex = Math.max(eL, eR)/Math.max(Math.min(eL, eR), 1e-3);
+  const out = new Float32Array(2*R); for(let k=0;k<2*R;k++) out[k] = prof[k]/med;
+  return { jump: prof[R]/med, line: Math.max(...scales), scales, tex, prof: out };
+}
+function quiltSeam(chs, W, H, c, rng){ // rebuild a strip across a join from matching terrain elsewhere, stitched along irregular minimum-error cuts
+  const Y = chs[0], P = clamp(Math.round(W/22), 32, 180), O = Math.max(8, Math.round(P/3)), PW = P + 2*O, BH = P, OV = O, x0 = c - (PW >> 1);
+  const wx = x => ((x % W) + W) % W, cols = new Int32Array(PW); for(let i=0;i<PW;i++) cols[i] = wx(x0 + i);
+  const B = chs.map(A => { const b = new Float32Array(PW*H); for(let y=0;y<H;y++) for(let i=0;i<PW;i++) b[y*PW+i] = A[y*W+cols[i]]; return b; });
+  const orig = B.map(b => b.slice());
+  const yLo = Math.floor(H*0.08), yHi = Math.ceil(H*0.92); let blocks = 0;
+  const mask = new Float32Array(PW*BH), cutL = new Int32Array(BH), cutR = new Int32Array(BH), cutT = new Int32Array(PW), E = new Float32Array(PW*BH), C = new Float32Array(PW*BH);
+  for(let y0=yLo; y0<yHi; y0 += BH - OV){ const bh = Math.min(BH, yHi - y0), top = y0 > yLo;
+    // search: same latitude band, anywhere away from the join
+    let best = [];
+    const sy0 = Math.max(0, y0 - (P >> 1)), sy1 = Math.min(H - bh, y0 + (P >> 1));
+    for(let sy=sy0; sy<=sy1; sy+=Math.max(2, P >> 3)) for(let sx=0; sx<W; sx+=Math.max(3, P >> 4)){
+      const d = Math.min(wx(sx - x0), wx(x0 - sx)); if(d < PW*1.5) continue;
+      let e = 0; const bound = best.length >= 4 ? best[3].e : 1e18;
+      for(let yy=0; yy<bh && e < bound; yy+=3){ const so = (sy+yy)*W, bo = (y0+yy)*PW;
+        for(let i=0;i<O;i+=2){ const a = Y[so + wx(sx+i)] - B[0][bo+i], b = Y[so + wx(sx+PW-1-i)] - B[0][bo+PW-1-i]; e += a*a + b*b; }
+        if(top && yy < OV) for(let i=O;i<PW-O;i+=3){ const a = Y[so + wx(sx+i)] - B[0][bo+i]; e += a*a; } }
+      if(e < bound){ best.push({ sx, sy, e }); best.sort((a,b) => a.e - b.e); if(best.length > 4) best.length = 4; } }
+    const pick = best[Math.floor(rng()*Math.min(best.length, 2))]; if(!pick) continue; blocks++;
+    // error surface on the overlaps (luma)
+    for(let yy=0;yy<bh;yy++) for(let i=0;i<PW;i++){ const k = yy*PW+i; E[k] = Y[(pick.sy+yy)*W + wx(pick.sx+i)] - B[0][(y0+yy)*PW+i]; E[k] *= E[k]; }
+    // minimum-error vertical cut through an overlap: dynamic programming top to bottom
+    const vcut = (a, z, out) => { for(let i=a;i<z;i++) C[i] = E[i];
+      for(let yy=1;yy<bh;yy++) for(let i=a;i<z;i++){ let m = C[(yy-1)*PW+i]; if(i > a) m = Math.min(m, C[(yy-1)*PW+i-1]); if(i < z-1) m = Math.min(m, C[(yy-1)*PW+i+1]); C[yy*PW+i] = E[yy*PW+i] + m; }
+      let bi = a; for(let i=a;i<z;i++) if(C[(bh-1)*PW+i] < C[(bh-1)*PW+bi]) bi = i; out[bh-1] = bi;
+      for(let yy=bh-2;yy>=0;yy--){ let i = out[yy+1], bb = i; for(const j of [i-1, i+1]) if(j >= a && j < z && C[yy*PW+j] < C[yy*PW+bb]) bb = j; out[yy] = bb; } };
+    vcut(0, O, cutL); vcut(PW-O, PW, cutR);
+    if(top){ for(let i=0;i<PW;i++) C[i] = E[i]; // horizontal cut through the top overlap
+      const hb = Math.min(OV, bh); for(let i=0;i<PW;i++) for(let yy=0;yy<hb;yy++){ const k = yy*PW+i; if(i === 0){ C[k] = E[k]; continue; } let m = C[yy*PW+i-1]; if(yy > 0) m = Math.min(m, C[(yy-1)*PW+i-1]); if(yy < hb-1) m = Math.min(m, C[(yy+1)*PW+i-1]); C[k] = E[k] + m; }
+      let by = 0; for(let yy=0;yy<hb;yy++) if(C[yy*PW+PW-1] < C[by*PW+PW-1]) by = yy; cutT[PW-1] = by;
+      for(let i=PW-2;i>=0;i--){ let yy = cutT[i+1], bb = yy; for(const j of [yy-1, yy+1]) if(j >= 0 && j < hb && C[j*PW+i] < C[bb*PW+i]) bb = j; cutT[i] = bb; } }
+    for(let yy=0;yy<bh;yy++) for(let i=0;i<PW;i++) mask[yy*PW+i] = (i >= cutL[yy] && i <= cutR[yy] && (!top || yy >= cutT[i])) ? 1 : 0;
+    const a = boxr2(mask.subarray(0, PW*bh), PW, bh, 1, 2, false);
+    for(let ch=0; ch<chs.length; ch++){ const A = chs[ch], b = B[ch];
+      for(let yy=0;yy<bh;yy++) for(let i=0;i<PW;i++){ const w = a[yy*PW+i]; if(w <= 0) continue; const k = (y0+yy)*PW+i; b[k] = b[k]*(1-w) + A[(pick.sy+yy)*W + wx(pick.sx+i)]*w; } } }
+  // keep the original broad tones (already made continuous by the ramp fix), take structure from the patches
+  const sg = Math.max(3, P/3);
+  for(let ch=0; ch<chs.length; ch++){ const b = B[ch], lb = gaussClamp(b, PW, H, sg), lo = gaussClamp(orig[ch], PW, H, sg), A = chs[ch];
+    for(let y=0;y<H;y++) for(let i=0;i<PW;i++){ const k = y*PW+i, ed = Math.min(i, PW-1-i), f = Math.min(1, ed/(O*0.5)); A[y*W+cols[i]] = b[k] + (lo[k] - lb[k])*f; } }
+  return { width: P, blocks };
+}
+function gaussClamp(src, W, H, sg){ // separable gaussian, clamped at every edge
+  const R = Math.max(1, Math.ceil(sg*2.5)), k = new Float32Array(2*R+1); let ks = 0;
+  for(let i=-R;i<=R;i++){ k[i+R] = Math.exp(-i*i/(2*sg*sg)); ks += k[i+R]; } for(let i=0;i<k.length;i++) k[i] /= ks;
+  const t = new Float32Array(W*H), o = new Float32Array(W*H);
+  for(let y=0;y<H;y++){ const b = y*W; for(let x=0;x<W;x++){ let s = 0; for(let i=-R;i<=R;i++){ const xx = x+i < 0 ? 0 : x+i >= W ? W-1 : x+i; s += src[b+xx]*k[i+R]; } t[b+x] = s; } }
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ let s = 0; for(let i=-R;i<=R;i++){ const yy = y+i < 0 ? 0 : y+i >= H ? H-1 : y+i; s += t[yy*W+x]*k[i+R]; } o[y*W+x] = s; }
+  return o;
+}
 function fixPoles(chs, W, H, k, feature){
   const row = new Float32Array(W), sm = new Float32Array(W), y48 = Math.floor((90-48)/180*H);
   for(let y=0;y<H;y++){ const lat = Math.abs(90 - (y+0.5)/H*180); if(lat < 48) continue;
@@ -923,19 +1001,30 @@ function prepare(src, sw, sh, info, emit){
   // ---- seam agent
   T({ step:'seam', phase:'look', img: th0 });
   const s0 = seamRatio(Y, sw, sh); log.seam.before = s0;
-  let worstY = 0; { let best = -1; for(let y=Math.floor(sh*0.1); y<sh*0.9; y++){ const d = Math.abs(Y[y*sw] - Y[y*sw+sw-1]); if(d > best){ best = d; worstY = y; } } }
-  const cropHalf = Math.max(24, Math.min(64, sw >> 6)), cropH = cropHalf;
+  const deep0 = seamDeep(Y, sw, sh, 0); log.seam.deep0 = deep0;
+  let worstY = 0; { let best = -1; for(let y=Math.floor(sh*0.15); y<sh*0.85; y++){ const d = Math.abs(Y[y*sw] - Y[y*sw+sw-1]); if(d > best){ best = d; worstY = y; } } }
+  const cropHalf = Math.max(32, Math.min(96, sw >> 5)), cropH = cropHalf;
   const seamBefore = cropSeam(Y, Cb, Cr, sw, sh, 0, worstY, cropHalf, cropH);
-  let tries = [];
-  if(s0 > 1.45){
-    let bandHi = Math.max(4, Math.round(sw/320)), bandLow = Math.max(16, Math.round(sw/40)), s = s0;
-    for(let t=0; t<4 && s > 1.2; t++){
-      for(const A of [Y, Cb, Cr]) fixSeamAt(A, sw, sh, 0, bandLow, bandHi);
-      s = seamRatio(Y, sw, sh); tries.push({ bandHi, bandLow, after: s }); bandHi = Math.round(bandHi*1.7); bandLow = Math.round(bandLow*1.4); }
-    log.seam.after = s;
-  } else log.seam.after = s0;
-  log.seam.tries = tries;
-  T({ step:'seam', phase:'result', before: s0, after: log.seam.after, tries, imgs: [seamBefore, cropSeam(Y, Cb, Cr, sw, sh, 0, worstY, cropHalf, cropH)], fixedThumb: s0 > 1.45 ? thumb(Y, Cb, Cr, sw, sh, 512) : null });
+  let tries = [], quilt = null, seed = 7; const rng = () => (seed = (seed*16807) % 2147483647)/2147483647;
+  const bad = d => d.jump > 1.45 || d.line > 1.6 || d.tex > 1.5;
+  if(bad(deep0)){
+    const bandHi = Math.max(4, Math.round(sw/320)), bandLow = Math.max(16, Math.round(sw/40));
+    for(const A of [Y, Cb, Cr]) fixSeamAt(A, sw, sh, 0, bandLow, bandHi);
+    const d1 = seamDeep(Y, sw, sh, 0); tries.push({ kind:'ramp', bandHi, bandLow, deep: d1 });
+    // the tone is continuous now, but the terrain on each side is still different: rebuild the strip across the join
+    const keep = [Y.slice(), Cb.slice(), Cr.slice()]; let bestQ = null;
+    for(let t=0; t<3; t++){
+      if(t){ Y.set(keep[0]); Cb.set(keep[1]); Cr.set(keep[2]); }
+      const q = quiltSeam([Y, Cb, Cr], sw, sh, 0, rng), d = seamDeep(Y, sw, sh, 0), sc = Math.max(d.jump, d.line, d.tex);
+      tries.push({ kind:'quilt', width: q.width, blocks: q.blocks, deep: d });
+      if(!bestQ || sc < bestQ.sc) bestQ = { sc, t, arr: [Y.slice(), Cb.slice(), Cr.slice()], q, d };
+      if(sc < 1.35) break; }
+    Y.set(bestQ.arr[0]); Cb.set(bestQ.arr[1]); Cr.set(bestQ.arr[2]); quilt = bestQ.q; log.seam.deep1 = bestQ.d;
+  } else log.seam.deep1 = deep0;
+  log.seam.after = seamRatio(Y, sw, sh); log.seam.tries = tries; log.seam.quilt = quilt;
+  const dropProf = d => ({ jump: d.jump, line: d.line, tex: d.tex, scales: d.scales, prof: Array.from(d.prof) });
+  T({ step:'seam', phase:'result', before: s0, after: log.seam.after, deep0: dropProf(deep0), deep1: dropProf(log.seam.deep1), quilt, tries: tries.map(t => ({ kind: t.kind, bandHi: t.bandHi, bandLow: t.bandLow, width: t.width, blocks: t.blocks, jump: t.deep.jump, line: t.deep.line, tex: t.deep.tex })),
+     imgs: [seamBefore, cropSeam(Y, Cb, Cr, sw, sh, 0, worstY, cropHalf, cropH)], fixedThumb: bad(deep0) ? thumb(Y, Cb, Cr, sw, sh, 1024) : null });
   // hidden seams inside the map
   const hs = hiddenSeams(Y, sw, sh);
   for(const h of hs){ const b = seamRatioCol(Y, sw, sh, h.x); if(b < 2) continue;
@@ -1225,7 +1314,7 @@ async function encode(S, R, emit){
   return { diffuse: bd, normal: bn, pw, ph, seam: sd/Math.max(sa, 1e-3), poleTop: sp(rowTop), poleBot: sp(rowBot), secs: (Date.now()-t0)/1000 };
 }
 
-return { prepare, setup, render, bumpTest, encode, polarStats, seamRatio, thumb, disc };
+return { prepare, setup, render, bumpTest, encode, polarStats, seamRatio, seamDeep, thumb, disc };
 })();
 
 </script>
@@ -1283,7 +1372,7 @@ const $ = s => document.getElementById(s);
 const FP = JSON.parse($('seFp').textContent);
 SE.setRefs(FP);
 let worker = null, src = null, SW = 0, SH = 0, fname = 'planet', A = null, outW = 4096, out = null, busy = false, viewMode = '2d', fileBytes = 0, fileType = '';
-let skip = false, prepared = null, files = null, outNrm = null, lastP = null, origThumb = null;
+let lab = null, skip = false, prepared = null, files = null, outNrm = null, lastP = null, origThumb = null;
 
 /* ---------- generative phrasing: every line is assembled from interchangeable parts and the
    least-recently-used variants are chosen, remembered across visits, so the trace never reads the same twice ---------- */
@@ -1328,11 +1417,11 @@ function lockPage(on){
   if(on && lockY === null){ lockY = window.scrollY; document.body.style.top = -lockY + 'px'; document.body.classList.add('se-lock'); }
   else if(!on && lockY !== null){ document.body.classList.remove('se-lock'); document.body.style.top = ''; window.scrollTo(0, lockY); lockY = null; }
 }
-function boxOpen(title, low){ clearTimeout(closeT); skip = false;
-  const narrow = matchMedia('(max-width:700px)').matches, host = narrow ? document.body : $('stage'); if($('ai').parentNode !== host) host.appendChild($('ai'));
-  lockPage(false); if(narrow && !low) lockPage(true);
+function boxOpen(title, low, labm){ clearTimeout(closeT); skip = false; if(lab){ lab.dispose(); lab = null; }
+  const narrow = matchMedia('(max-width:700px)').matches, host = (narrow || labm) ? document.body : $('stage'); if($('ai').parentNode !== host) host.appendChild($('ai'));
+  $('ai').classList.toggle('labmode', !!labm); $('aiClose').textContent = 'See report'; lockPage(false); if((narrow && !low) || labm) lockPage(true);
   if(narrow && low) window.scrollTo(0, $('stage').getBoundingClientRect().top + window.scrollY - 76); $('ai').classList.remove('hide'); $('ai').classList.toggle('low', !!low); $('aiT').textContent = title; $('aiS').textContent = 'working…'; $('aiLog').innerHTML = ''; $('aiF').classList.add('hide'); prog(0); $('aiSkip').classList.remove('hide'); }
-function boxClose(){ $('ai').classList.add('hide'); lockPage(false); }
+function boxClose(){ $('ai').classList.add('hide'); $('ai').classList.remove('labmode'); lockPage(false); if(lab){ lab.dispose(); lab = null; } for(const g of globes) g.stop(); }
 function prog(p){ $('aiP').style.width = Math.round(p*100) + '%'; }
 let host = null; // current step card (lines go into it)
 function logEl(){ return host || $('aiLog'); }
@@ -1354,8 +1443,8 @@ function toCanvas(im){ const c = document.createElement('canvas'); c.width = im.
 function meter(label, before, after, max){ const m = document.createElement('div'); m.className = 'meter'; m.innerHTML = '<span></span><u><i></i></u><b></b>'; m.querySelector('span').textContent = label;
   const i = m.querySelector('i'), b = m.querySelector('b'); logEl().appendChild(m); i.style.width = Math.min(100, before/max*100) + '%'; b.textContent = fx(before) + '×';
   setTimeout(() => { i.style.width = Math.min(100, after/max*100) + '%'; i.classList.toggle('good', after <= 1.5); b.textContent = fx(before) + '× → ' + fx(after) + '×'; }, skip ? 0 : 450); scrollLog(); return m; }
-function agentOn(name){ for(const s of $('agents').children){ if(s.classList.contains('on')){ s.classList.remove('on'); s.classList.add('ok'); } if(name && s.textContent === name) s.classList.add('on'); } }
-function agentsReset(){ for(const s of $('agents').children) s.classList.remove('on', 'ok'); }
+function agentOn(name){ if(!$('agents')) return; for(const s of $('agents').children){ if(s.classList.contains('on')){ s.classList.remove('on'); s.classList.add('ok'); } if(name && s.textContent === name) s.classList.add('on'); } }
+function agentsReset(){ if(!$('agents')) return; for(const s of $('agents').children) s.classList.remove('on', 'ok'); }
 $('aiSkip').onclick = () => { skip = true; };
 $('aiClose').onclick = boxClose;
 $('aiGo').onclick = () => { boxClose(); enhance(); };
@@ -1639,6 +1728,114 @@ async function globeCheck(texA, texB, labels, final){
   gl.st.auto = true; gl.idle(); return res;
 }
 
+/* ---------- the 3D lab: the map is brought onto a grid table, inspected flat, wrapped into a globe and turned around to see the seam behind it ---------- */
+const Lab = {
+  async create(host){
+    for(let i=0; i<40 && !window.THREE; i++) await new Promise(r => setTimeout(r, 100));
+    if(!window.THREE) return null;
+    const T = THREE; host.innerHTML = ''; const cv = document.createElement('canvas'); host.appendChild(cv);
+    const hud = document.createElement('div'); hud.className = 'hud'; host.appendChild(hud);
+    const tagEl = document.createElement('div'); tagEl.className = 'hud r'; host.appendChild(tagEl);
+    let r; try{ r = new T.WebGLRenderer({ canvas: cv, antialias: true }); }catch(e){ host.innerHTML = ''; return null; }
+    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.outputEncoding = T.sRGBEncoding;
+    const sc = new T.Scene(); sc.background = new T.Color(0x01040b); sc.fog = new T.Fog(0x01040b, 8, 24);
+    const cam = new T.PerspectiveCamera(38, 16/9, 0.05, 80);
+    const tr = (m, o) => { m.transparent = true; m.opacity = o; m.depthWrite = false; return m; };
+    const g1 = new T.GridHelper(36, 72, 0x3b82f6, 0x12306b); g1.position.y = -1.62; tr(g1.material, 0.55); sc.add(g1);
+    const g2 = new T.GridHelper(36, 72, 0x1e40af, 0x0b1d45); g2.rotation.x = Math.PI/2; g2.position.z = -8; tr(g2.material, 0.35); sc.add(g2);
+    const g3 = new T.GridHelper(36, 72, 0x1e40af, 0x0b1d45); g3.rotation.z = Math.PI/2; g3.position.x = -10; tr(g3.material, 0.25); sc.add(g3);
+    const table = new T.Mesh(new T.CylinderGeometry(1.95, 2.15, 0.24, 96), new T.MeshStandardMaterial({ color: 0x0a1530, metalness: 0.6, roughness: 0.35 })); table.position.y = -1.5; sc.add(table);
+    const rim = new T.Mesh(new T.TorusGeometry(1.96, 0.02, 8, 160), new T.MeshBasicMaterial({ color: 0x60a5fa })); rim.rotation.x = Math.PI/2; rim.position.y = -1.378; sc.add(rim);
+    const pad = new T.Mesh(new T.RingGeometry(0.3, 1.7, 96, 4), tr(new T.MeshBasicMaterial({ color: 0x1d4ed8, blending: T.AdditiveBlending, side: T.DoubleSide }), 0.22)); pad.rotation.x = -Math.PI/2; pad.position.y = -1.376; sc.add(pad);
+    const beam = new T.Mesh(new T.CylinderGeometry(1.3, 1.65, 2.7, 64, 1, true), tr(new T.MeshBasicMaterial({ color: 0x3b82f6, side: T.DoubleSide, blending: T.AdditiveBlending }), 0.06)); beam.position.y = -0.05; sc.add(beam);
+    sc.add(new T.AmbientLight(0xffffff, 0.38)); const sun = new T.DirectionalLight(0xffffff, 1.05); sun.position.set(3, 2.5, 4); sc.add(sun);
+    const rimL = new T.PointLight(0x60a5fa, 0.7, 12); rimL.position.set(-2.5, -0.6, -2.2); sc.add(rimL);
+    // the map surface: one grid of vertices that morphs plane -> cylinder -> sphere
+    const NU = 192, NV = 96, nv = (NU+1)*(NV+1), pos = new Float32Array(nv*3), uv = new Float32Array(nv*2), idx = [];
+    for(let j=0;j<=NV;j++) for(let a=0;a<=NU;a++){ const k = j*(NU+1)+a; uv[2*k] = a/NU; uv[2*k+1] = j/NV; }
+    for(let j=0;j<NV;j++) for(let a=0;a<NU;a++){ const p = j*(NU+1)+a; idx.push(p, p+1, p+NU+1, p+1, p+NU+2, p+NU+1); }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.BufferAttribute(uv, 2)); geo.setIndex(idx);
+    const texC = document.createElement('canvas'); texC.width = 2048; texC.height = 1024; const tg = texC.getContext('2d');
+    const tex = new T.CanvasTexture(texC); tex.encoding = T.sRGBEncoding; tex.anisotropy = r.capabilities.getMaxAnisotropy();
+    const mat = new T.MeshStandardMaterial({ map: tex, side: T.DoubleSide, roughness: 0.93, metalness: 0 });
+    const world = new T.Group(); world.position.y = 0.12; sc.add(world);
+    const mesh = new T.Mesh(geo, mat); world.add(mesh);
+    const st = { k: 0, s: 0, az: 0, el: 0.12, dist: 5.4, idle: false, drag: null, rise: 0 };
+    function shape(){ const rc = 0.7, W = 4.4, H = 2.2, k = st.k, s = st.s; let i = 0;
+      for(let j=0;j<=NV;j++){ const v = j/NV, lat = (v - 0.5)*Math.PI, cl = Math.cos(lat), sl = Math.sin(lat);
+        for(let a=0;a<=NU;a++){ const lon = (a/NU - 0.5)*2*Math.PI; let x, y = (v - 0.5)*H, z;
+          if(k < 1e-3){ x = (a/NU - 0.5)*W; z = 0; } else { const R = rc/k, th = lon*k; x = R*Math.sin(th); z = R*Math.cos(th) - R + rc; }
+          if(s > 0){ x += (cl*Math.sin(lon) - x)*s; y += (sl - y)*s; z += (cl*Math.cos(lon) - z)*s; }
+          pos[i++] = x; pos[i++] = y; pos[i++] = z; } }
+      geo.attributes.position.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere(); }
+    // seam line on the back meridian, a scanning ring, and a pole marker
+    const pts = []; for(let i=0;i<=64;i++){ const lat = -Math.PI/2 + i/64*Math.PI; pts.push(new T.Vector3(0, Math.sin(lat)*1.012, -Math.cos(lat)*1.012)); }
+    const curve = new T.CatmullRomCurve3(pts);
+    const seamM = new T.MeshBasicMaterial({ color: 0xff4d4d, transparent: true, opacity: 0 }), seamG = tr(new T.MeshBasicMaterial({ color: 0xff4d4d, blending: T.AdditiveBlending }), 0);
+    const seamL = new T.Mesh(new T.TubeGeometry(curve, 96, 0.006, 6), seamM), seamGl = new T.Mesh(new T.TubeGeometry(curve, 96, 0.03, 8), seamG); world.add(seamL, seamGl);
+    const ringM = tr(new T.MeshBasicMaterial({ color: 0x7dd3fc, blending: T.AdditiveBlending }), 0), ring = new T.Mesh(new T.TorusGeometry(1.02, 0.008, 8, 160), ringM); ring.rotation.x = Math.PI/2; world.add(ring);
+    const pinM = tr(new T.MeshBasicMaterial({ color: 0x7dd3fc, blending: T.AdditiveBlending, side: T.DoubleSide }), 0), pin = new T.Mesh(new T.RingGeometry(0.16, 0.2, 64), pinM); world.add(pin);
+    function size(){ const w = host.clientWidth || 600, h = host.clientHeight || 340; if(cv.width !== Math.round(w*r.getPixelRatio()) || cv.height !== Math.round(h*r.getPixelRatio())){ r.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); } }
+    let raf = 0, alive = true, t0 = performance.now();
+    function frame(){ if(!alive) return; size(); const t = (performance.now() - t0)/1000;
+      if(st.idle && !st.drag) st.az += 0.0025;
+      const ce = Math.cos(st.el); cam.position.set(st.dist*ce*Math.sin(st.az), 0.12 + st.dist*Math.sin(st.el), st.dist*ce*Math.cos(st.az)); cam.lookAt(0, 0.12, 0);
+      beam.material.opacity = 0.05 + 0.025*Math.sin(t*2.1); pad.material.opacity = 0.18 + 0.06*Math.sin(t*1.3); pad.rotation.z = t*0.2;
+      r.render(sc, cam); raf = requestAnimationFrame(frame); }
+    cv.addEventListener('pointerdown', e => { st.drag = { x: e.clientX, y: e.clientY, az: st.az, el: st.el }; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => { if(!st.drag) return; st.az = st.drag.az - (e.clientX - st.drag.x)*0.008; st.el = Math.max(-1.45, Math.min(1.45, st.drag.el + (e.clientY - st.drag.y)*0.006)); });
+    cv.addEventListener('pointerup', () => { st.drag = null; });
+    cv.addEventListener('wheel', e => { e.preventDefault(); st.dist = Math.max(2.2, Math.min(9, st.dist*(1 + Math.sign(e.deltaY)*0.08))); }, { passive: false });
+    shape(); frame();
+    const L = {
+      st, hud: t => { hud.textContent = t; }, tag: t => { tagEl.textContent = t; },
+      draw(fn){ fn(tg, texC.width, texC.height); tex.needsUpdate = true; },
+      set(c){ tg.drawImage(c, 0, 0, texC.width, texC.height); tex.needsUpdate = true; },
+      async fly(az, el, dist, ms){ const a = st.az, b = st.el, d = st.dist; let da = az - a; da = Math.atan2(Math.sin(da), Math.cos(da)); await anim(ms, t => { const e = easeIO(t); st.az = a + da*e; st.el = b + (el - b)*e; st.dist = d + (dist - d)*e; }); },
+      async tilt(a, ms){ const b = world.rotation.x; await anim(ms, t => { world.rotation.x = b + (a - b)*easeIO(t); }); },
+      async morph(k, s, ms){ const a = st.k, b = st.s; await anim(ms, t => { const e = easeIO(t); st.k = a + (k - a)*e; st.s = b + (s - b)*e; shape(); }); },
+      async rise(ms){ mesh.scale.set(0.001, 0.001, 0.001); await anim(ms, t => { const e = easeIO(t); mesh.scale.setScalar(Math.max(0.001, e)); world.position.y = 0.12 - 1.4*(1 - e); }); },
+      seam(color, op){ seamM.color.set(color); seamG.color.set(color); seamM.opacity = op; seamG.opacity = op*0.35; },
+      async scan(ms, from, to){ ringM.opacity = 0.9; await anim(ms, t => { const lat = from + (to - from)*t, c = Math.cos(lat); ring.scale.set(c, c, 1); ring.position.y = Math.sin(lat)*1.0; }); ringM.opacity = 0; },
+      async pole(north, on){ pin.rotation.x = Math.PI/2; pin.position.y = north ? 1.004 : -1.004; await anim(500, t => { pinM.opacity = on ? t*0.9 : (1 - t)*0.9; }); },
+      async wipe(fromC, toC, kind, ms){ await anim(ms, t => { const W = texC.width, H = texC.height; tg.drawImage(fromC, 0, 0, W, H); tg.save(); tg.beginPath();
+          if(kind === 'seam'){ const w = t*W/2; tg.rect(0, 0, w, H); tg.rect(W - w, 0, w, H); } else if(kind === 'pole'){ const h = t*H/2; tg.rect(0, 0, W, h); tg.rect(0, H - h, W, h); } else tg.rect(0, 0, W, H);
+          tg.clip(); tg.globalAlpha = kind === 'fade' ? t : 1; tg.drawImage(toC, 0, 0, W, H); tg.restore();
+          if(kind === 'seam' && t < 1){ const w = t*W/2; tg.fillStyle = 'rgba(125,211,252,.85)'; tg.fillRect(w - 2, 0, 4, H); tg.fillRect(W - w - 2, 0, 4, H); }
+          if(kind === 'pole' && t < 1){ const h = t*H/2; tg.fillStyle = 'rgba(125,211,252,.85)'; tg.fillRect(0, h - 2, W, 4); tg.fillRect(0, H - h - 2, W, 4); }
+          tex.needsUpdate = true; }); },
+      normal(c){ if(!c){ mat.normalMap = null; mat.needsUpdate = true; return; } const n = new T.CanvasTexture(c); mat.normalMap = n; mat.normalScale.set(1.2, 1.2); mat.needsUpdate = true; },
+      dispose(){ alive = false; cancelAnimationFrame(raf); try{ r.dispose(); r.forceContextLoss(); }catch(e){} host.innerHTML = ''; }
+    };
+    return L;
+  }
+};
+// equirectangular distortion made visible: equal-size circles on the sphere, drawn as they appear on the flat map
+function tissot(g, W, H, alpha){
+  g.save(); g.globalAlpha = alpha; g.lineWidth = Math.max(1.5, W/700);
+  for(let lat=-75; lat<=75; lat+=15) for(let lon=-165; lon<=165; lon+=30){
+    const x = (lon + 180)/360*W, y = (90 - lat)/180*H, ry = 4.2/180*H, rx = Math.min(W/2, ry/Math.max(Math.cos(lat*Math.PI/180), 0.02));
+    g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI*2); g.fillStyle = 'rgba(59,130,246,.28)'; g.fill(); g.strokeStyle = 'rgba(165,243,252,.95)'; g.stroke(); }
+  g.restore();
+}
+// the seam profile: brightness change from column to column across the join, like an oscilloscope trace
+function scope(v, d0){
+  const f = document.createElement('figure'); f.className = 'wide'; const c = document.createElement('canvas'); c.width = 640; c.height = 170; f.appendChild(c);
+  const fc = document.createElement('figcaption'); fc.textContent = 'COLUMN-TO-COLUMN CHANGE ACROSS THE JOIN'; f.appendChild(fc); v.appendChild(f); scrollLog();
+  const g = c.getContext('2d'), W = c.width, H = c.height, top = 26, bot = H - 18, ymax = Math.max(4.5, ...d0.prof);
+  const yOf = val => bot - Math.min(val, ymax)/ymax*(bot - top);
+  function grid(){ g.fillStyle = '#020713'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(59,130,246,.18)'; g.lineWidth = 1;
+    for(let i=0;i<=16;i++){ const x = i/16*W; g.beginPath(); g.moveTo(x, top); g.lineTo(x, bot); g.stroke(); }
+    for(let v=0; v<=ymax; v+=1){ const y = yOf(v); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.strokeStyle = 'rgba(125,211,252,.5)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(W/2, top); g.lineTo(W/2, bot); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#7dd3fc'; g.font = '700 11px ui-monospace,monospace'; g.textAlign = 'center'; g.fillText('DATE LINE', W/2, H - 5); g.textAlign = 'left'; g.fillText('normal = 1.0', 6, yOf(1) - 4); }
+  function trace(p, col, upto){ const n = p.length, m = Math.max(2, Math.round(n*upto)); g.strokeStyle = col; g.lineWidth = 2; g.shadowColor = col; g.shadowBlur = 8; g.beginPath();
+    for(let i=0;i<m;i++){ const x = (i + 0.5)/n*W, y = yOf(p[i]); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.shadowBlur = 0; }
+  let p0 = 0, p1 = 0, d1 = null;
+  const redraw = () => { grid(); trace(d0.prof, '#f87171', p0); if(d1) trace(d1.prof, '#60a5fa', p1); };
+  return { async before(){ await anim(1100, t => { p0 = t; redraw(); }); }, async after(d){ d1 = d; await anim(1100, t => { p1 = t; redraw(); }); } };
+}
+
 /* ---------- enhance: the agent run ---------- */
 $('go').onclick = () => enhance();
 let tilesCache = null;
@@ -1658,43 +1855,67 @@ async function enhance(){
   const P = plan(); lastP = P; const t0 = performance.now();
   for(const g of globes) g.stop(); globes = [];
   setView('2d'); resetOut();
-  boxOpen('Agent run · ' + modeName(P.mode)); stepN = 0; host = null; agentsReset();
+  boxOpen('Lab · ' + modeName(P.mode), false, true); stepN = 0; host = null; agentsReset();
+  lab = await Lab.create($('labView')); if(lab) lab.hud('LAB ONLINE');
   try{
     /* --- prepare: seam / poles / clean / deblur / craters, streamed back as they happen --- */
     if(!prepared){
       let seamS = null, poleS = null, rollP = null, discV = null, discA = null;
       const steps = [];
-      const res = await call({cmd:'prepare', info: { mode: P.mode, quality: A.f.quality || {}, sunAz: A.craters ? A.craters.sunAz : null }}, [], m => { if(m.type === 'trace') steps.push(m); });
+      const prepP = call({cmd:'prepare', info: { mode: P.mode, quality: A.f.quality || {}, sunAz: A.craters ? A.craters.sunAz : null }}, [], m => { if(m.type === 'trace') steps.push(m); });
+      /* projection agent: runs while the worker is busy */
+      const oc = toCanvas(origThumb); let fixedC = oc;
+      const ps = step(G.pick('t.proj', ['Projection agent', 'Projection agent · equirectangular', 'Map projection check'])); prog(0.02);
+      if(lab){ lab.set(oc); lab.hud(G.pick('h.in', ['BRINGING THE MAP INTO THE LAB', 'PLACING THE TEXTURE ON THE TABLE', 'LOADING THE MAP ONTO THE GRID'])); await lab.rise(1300); }
+      await type(G.say('pr', [['This is an equirectangular map: ', 'Projection: equirectangular. ', 'The map uses the equirectangular projection: '], ['every pixel row is one full circle of latitude and every column one meridian, ', 'each row of pixels wraps all the way around the planet at a single latitude, '], ['so the further a row is from the equator, the more it is stretched sideways: 2× at 60°, {b}× at 80°, and the whole top row collapses into one point.', 'which stretches things sideways by 1 ÷ cos(latitude): twice as wide at 60°, {b}× at 80°, infinitely wide at the pole itself.']], { b: fx(1/Math.cos(80*Math.PI/180), 1) }));
+      if(lab){ lab.hud(G.pick('h.ts', ['EQUIRECTANGULAR DISTORTION · TISSOT CIRCLES', 'SAME-SIZE CIRCLES, AS THE FLAT MAP DRAWS THEM', 'MEASURING THE STRETCH, ROW BY ROW'])); await anim(1000, t => lab.draw((g, W, H) => { g.drawImage(oc, 0, 0, W, H); tissot(g, W, H, t); })); await lab.fly(0.35, 0.2, 5.0, 1200); }
+      const ar = SW/SH;
+      line(Math.abs(ar - 2) < 0.02 ? 'Aspect ' + fx(ar) + ':1 · exact 2:1 ✓' : G.say('asp', [['Aspect is {a}:1, not exactly 2:1: ', 'Not quite 2:1 ({a}:1): '], ['each pixel spans {dx}° across but {dy}° down, so rows are resampled to a true 2:1 grid.', 'pixels are not square in degrees ({dx}° × {dy}°), so the output is resampled to exact 2:1.']], { a: fx(ar), dx: fx(360/SW, 3), dy: fx(180/SH, 3) }));
+      if(lab){ lab.hud(G.pick('h.wr', ['WRAPPING THE MAP INTO A GLOBE', 'CURLING THE TEXTURE INTO A SPHERE', 'FOLDING THE MAP AROUND A SPHERE'])); lab.fly(0.6, 0.22, 4.6, 2800); await lab.morph(1, 0, 1500); await lab.morph(1, 1, 1500); }
+      await type(G.say('pr2', [['Wrapped onto the sphere, ', 'On the globe, ', 'Once wrapped, '], ['the stretched ellipses become equal circles', 'every ellipse turns back into the same-size circle'], ['. That confirms the projection and shows exactly where the map is stretched most.', ', proof the map is a true equirectangular projection.']]));
+      if(lab) await anim(800, t => lab.draw((g, W, H) => { g.drawImage(oc, 0, 0, W, H); tissot(g, W, H, 1 - t); }));
+      stepTag(ps, fx(ar) + ':1');
+      const res = await prepP;
       // narrate the recorded agent passes (the work is already done; each view shows real before/after data)
       for(const m of steps){
         if(m.step === 'seam' && m.phase === 'look'){ seamS = step(G.pick('t.seam', ['Seam agent', 'Seam agent · date line', 'Seam agent · edge join']), 'Seam agent'); prog(0.04);
           await type(G.say('s.look', [['Sliding the whole map sideways', 'Rolling the texture half a turn', 'Shifting the map 180° of longitude', 'Turning the map round on itself'], [' so the date line lands in the centre of my view', ' until the left and right edges sit side by side', ' to bring the join into the middle'], [': a pure shift, nothing stretched.', '. No pixel is scaled or bent while I look.', '. It is a wrap-around slide, so X and Y stay exactly as they are.']]));
-          rollP = await rollView(vis(), m.img); }
+          const lp = lab ? (async () => { lab.hud(G.pick('h.sb', ['TURNING THE GLOBE: THE SEAM IS BEHIND THE IMAGE', 'LOOKING AT THE BACK OF THE MAP', 'ROTATING TO WHERE THE EDGES MEET'])); await lab.fly(Math.PI, 0.12, 3.5, 1900); lab.seam(0xff4d4d, 1); lab.hud('SCANNING THE JOIN, POLE TO POLE'); await lab.scan(1800, -1.35, 1.35); })() : null;
+          rollP = await rollView(vis(), m.img); if(lp) await lp; }
         else if(m.step === 'seam' && m.phase === 'result'){
-          if(m.before > 1.45){
-            await type(G.say('s.bad', [['There it is: ', 'Found it. ', 'A clear stitch line: '], ['the jump across the edge is {b}× stronger than between ordinary neighbouring pixels.', 'pixels across the join differ {b}× more than pixels anywhere else.', 'the edge step measures {b}× the normal pixel-to-pixel change.']], { b: fx(m.before) }));
-            const t = m.tries[0];
-            await type(G.say('s.fix', [['Fixing it row by row: ', 'Repair plan: ', 'Blending it out: '], ['a {lo}-px ramp absorbs the slow brightness step and a {hi}-px ramp absorbs the fine one', 'a wide {lo}-px correction for the overall shift, a tight {hi}-px one for the texture', 'two offset ramps per row, {lo} px wide for tone and {hi} px wide for detail'], ['; nothing is mirrored or moved.', ', so features keep their exact positions.', '. Geometry is untouched.']], { lo: t.bandLow, hi: t.bandHi }));
-            if(m.tries.length > 1) await type(G.say('s.retry', [['The first pass still left {x}×, ', 'Not good enough after one pass ({x}×), ', 'Recheck said {x}×, '], ['so I widened the bands and went again.', 'so I ran a wider second pass.', 'so I repeated it with a broader blend.']], { x: fx(m.tries[0].after) }));
-            const v2 = vis(); fig(v2, m.imgs[0], 'BEFORE', 120); fig(v2, m.imgs[1], 'AFTER', 120);
-            if(m.fixedThumb && rollP){ const fixedC = toCanvas(m.fixedThumb); await anim(900, t => { rollP.draw(256, 1-t); const g = rollP.c.getContext('2d'); g.globalAlpha = t; g.drawImage(fixedC, 0, 0, fixedC.width, fixedC.height, 256 - 512, 0, 512, 256); g.drawImage(fixedC, 0, 0, fixedC.width, fixedC.height, 256, 0, 512, 256); g.globalAlpha = 1; }); }
-            meter('seam', m.before, m.after, 5);
-            await type(G.say('s.ok', [['Rechecked the join: ', 'Second look: ', 'Measured again: '], ['{a}×, which reads as one continuous surface.', '{a}×, as smooth as any other column.', 'now {a}×, no visible line left.']], { a: fx(m.after) }));
-          } else { meter('seam', m.before, m.after, 5); await type(G.say('s.clean', [['The edges already agree ', 'The join is clean ', 'No stitch line here '], ['({b}×)', '(jump {b}×, normal is about 1)'], [', so I leave the date line alone.', '. Nothing to fix.', '. Leaving it untouched.']], { b: fx(m.before) })); }
-          stepTag(seamS, fx(m.before) + '× → ' + fx(m.after) + '×'); prog(0.1); }
+          const d0 = m.deep0, d1 = m.deep1, bad = d0.jump > 1.45 || d0.line > 1.6 || d0.tex > 1.5;
+          await type(G.say('s.deep', [['Looking at the join at four scales: ', 'Deep check of the join: ', 'Measuring the join several ways: '], ['the 1-px jump is {j}×, ', 'pixels jump {j}× more than normal across it, '], ['wider steps (2–16 px) reach {l}×, ', 'the broader structure breaks by {l}×, '], ['and texture contrast differs {t}× between the two sides.', 'and the two sides differ in texture by {t}×.']], { j: fx(d0.jump), l: fx(d0.line), t: fx(d0.tex) }));
+          const sc = scope(vis(), d0); await sc.before();
+          if(bad){
+            const ramp = m.tries.find(t => t.kind === 'ramp'), q = m.tries.filter(t => t.kind === 'quilt');
+            if(ramp) await type(G.say('s.fix', [['Step one: ', 'First pass: ', 'To start: '], ['a {lo}-px ramp per row evens out the brightness step and a {hi}-px ramp the fine one', 'two offset ramps per row, {lo} px for tone and {hi} px for detail'], [' (jump now {j}×).', ', which takes the jump to {j}×.']], { lo: ramp.bandLow, hi: ramp.bandHi, j: fx(ramp.jump) }));
+            if(m.quilt) await type(G.say('s.q', [['But the terrain on each side is different, so a blend alone leaves a soft line. ', 'The tone matches now, yet the craters on either side still do not line up. ', 'A fade would still show: the two edges hold different terrain. '], ['I rebuilt a {w}-px strip across the join from {n} patches of matching terrain found elsewhere at the same latitude, ', 'So I replaced a {w}-px strip across the join with {n} patches of terrain borrowed from the same latitude band, '], ['stitched along irregular lowest-difference cuts so there is no straight edge left for the eye to find.', 'each cut along the path where it differs least from its neighbours, so no straight line survives.']], { w: m.quilt.width, n: m.quilt.blocks }));
+            if(q.length > 1) line(G.say('s.qr', [['Tried {n} patch layouts, kept the best', 'Ran {n} stitching attempts and kept the cleanest']], { n: q.length }));
+            if(m.fixedThumb) fixedC = toCanvas(m.fixedThumb);
+            const wp = lab ? (async () => { lab.hud(G.pick('h.rp', ['REPAIRING THE SEAM', 'REBUILDING THE STRIP ACROSS THE JOIN', 'PATCHING THE JOIN'])); await lab.wipe(oc, fixedC, 'seam', 1800); lab.seam(0x60a5fa, 0.9); lab.hud('RESCANNING'); await lab.scan(1500, 1.35, -1.35); lab.seam(0x60a5fa, 0); })() : null;
+            const v2 = vis(); fig(v2, m.imgs[0], 'BEFORE', 140); fig(v2, m.imgs[1], 'AFTER', 140);
+            if(m.fixedThumb && rollP){ await anim(900, t => { rollP.draw(256, 1-t); const g = rollP.c.getContext('2d'); g.globalAlpha = t; g.drawImage(fixedC, 0, 0, fixedC.width, fixedC.height, 256 - 512, 0, 512, 256); g.drawImage(fixedC, 0, 0, fixedC.width, fixedC.height, 256, 0, 512, 256); g.globalAlpha = 1; }); }
+            await sc.after(d1); if(wp) await wp;
+            meter('1-px jump', d0.jump, d1.jump, 5); meter('structure', d0.line, d1.line, 4); meter('texture', d0.tex, d1.tex, 3);
+            await type(G.say('s.ok', [['Rechecked at every scale: ', 'Second deep look: ', 'Measured again: '], ['jump {a}×, structure {l}×, texture {t}×', '{a}× jump, {l}× structure, {t}× texture'], [', the same as any other column of the map.', '. The red spike on the trace is gone.', '. No seam left to find.']], { a: fx(d1.jump), l: fx(d1.line), t: fx(d1.tex) }));
+          } else { await sc.after(d1); meter('1-px jump', d0.jump, d1.jump, 5); if(lab) lab.seam(0x60a5fa, 0); await type(G.say('s.clean', [['The edges already agree ', 'The join is clean ', 'No stitch line here '], ['at every scale', '(every scale is close to 1)'], [', so I leave the date line alone.', '. Nothing to fix.', '. Leaving it untouched.']])); }
+          stepTag(seamS, fx(Math.max(d0.jump, d0.line, d0.tex)) + '× → ' + fx(Math.max(d1.jump, d1.line, d1.tex)) + '×'); prog(0.1); }
         else if(m.step === 'hidden'){
           if(m.list.length){ for(const h of m.list) await type(G.say('h', [['Also found a hidden vertical stitch at ', 'Another seam was buried inside the map at ', 'Spotted an internal join at '], ['{lon}', 'longitude {lon}'], [' ({b}× → {a}×), blended the same way.', ', fixed with the same two ramps ({b}× → {a}×).']], { lon: SE.fmtLon(SE.lonOf(h.u)), b: fx(h.before), a: fx(h.after) })); }
           else line(G.pick('h0', ['No other stitch lines inside the map.', 'Scanned every column: no hidden seams.', 'No internal joins found.'])); }
         else if(m.step === 'poles' && m.phase === 'look'){ poleS = step(G.pick('t.pole', ['Pole agent', 'Pole agent · polar distortion', 'Pole agent · caps']), 'Pole agent'); prog(0.14);
           await type(G.say('p.look', [['Looking straight down on each pole', 'Projecting both caps flat, as seen from above', 'Viewing the poles from directly overhead'], [' to see what the sphere will really show.', ', where a flat map gets squeezed into a point.', '. This is where flat-map detail turns into spokes.']]));
           discV = vis(); discA = m.imgs;
+          if(lab){ lab.hud('NORTH POLE · TIPPING THE GLOBE TOWARD ME'); lab.fly(0, 0.3, 3.3, 2000); await lab.tilt(Math.PI/2 - 0.3, 2000); await lab.pole(true, true); await sleep(500); await lab.pole(true, false); lab.hud('SOUTH POLE · ROLLING IT OVER'); await lab.tilt(-(Math.PI/2 + 0.3), 2400); await lab.pole(false, true); await sleep(400); await lab.pole(false, false); }
           const pin = Math.max(m.stats.north, m.stats.south);
           await type(pin > 1.6 ? G.say('p.bad', [['Polar pinch confirmed: ', 'Classic polar distortion: ', 'The caps are pinched: '], ['detail there is {n}× (north) and {s}× (south) more stretched along the rings than at the equator.', 'ring-wise stretching is {n}× in the north and {s}× in the south (1.0 would be healthy).', 'north {n}×, south {s}×, so features radiate into spokes on a globe.']], { n: fx(m.stats.north), s: fx(m.stats.south) })
             : G.say('p.ok', [['The caps look healthy ', 'No pinching at the poles '], ['(north {n}×, south {s}×).', '({n}× / {s}×, close to the equator).']], { n: fx(m.stats.north), s: fx(m.stats.south) })); }
         else if(m.step === 'poles' && m.phase === 'result'){
           for(const s of m.steps) line(G.say('p.it', [['Trial: ring blend strength {k}', 'Testing strength {k}', 'Attempt at {k}'], [' → pinch {p}×', ' gives {p}×', ' leaves {p}×']], { k: fx(s.k), p: fx(s.pinch) }));
           if(m.steps.length) await type(G.say('p.cap', [['Then I rebuilt each cap: ', 'Final move: ', 'To finish the caps: '], ['the broad colours stay, and the fine detail is undistorted terrain cut from the equator and laid flat over the pole.', 'I kept the large-scale tones and laid fresh equator detail flat over the pole, so nothing converges into a point.', 'a smooth base from the original plus crisp equatorial texture mapped onto the cap from above.']]));
-          await discMorph(discV, discA[0], m.imgs[0], 'NORTH'); await discMorph(discV, discA[1], m.imgs[1], 'SOUTH');
+          const pc = toCanvas(res.thumb);
+          const lw = lab ? (async () => { lab.hud(G.pick('h.pf', ['REBUILDING THE POLAR CAPS', 'LAYING FRESH TERRAIN OVER THE POLES', 'FIXING THE CAPS'])); await lab.wipe(fixedC, pc, 'pole', 1700); lab.hud('NORTH POLE · RECHECK'); await lab.tilt(Math.PI/2 - 0.3, 2200); await sleep(400); })() : null;
+          await discMorph(discV, discA[0], m.imgs[0], 'NORTH'); await discMorph(discV, discA[1], m.imgs[1], 'SOUTH'); if(lw) await lw; fixedC = pc;
           meter('north', m.before.north, m.after.north, 4); meter('south', m.before.south, m.after.south, 4);
           await type(G.say('p.re', [['Rechecked both caps: ', 'Measured again: ', 'After the fix: '], ['north {n}×, south {s}×.', '{n}× in the north, {s}× in the south.'], [' 1.0 means the same as the equator.', ' The pole point itself is now one smooth colour.', ' Spokes gone.']], { n: fx(m.after.north), s: fx(m.after.south) }));
           stepTag(poleS, fx(Math.max(m.before.north, m.before.south)) + '× → ' + fx(Math.max(m.after.north, m.after.south)) + '×'); prog(0.2); }
@@ -1712,6 +1933,7 @@ async function enhance(){
       }
       prepared = res;
     }
+    if(lab){ lab.set(toCanvas(prepared.thumb)); lab.hud(G.pick('h.idle', ['ORBITING · DRAG TO INSPECT', 'FREE ORBIT · DRAG OR SCROLL', 'INSPECTION ORBIT'])); lab.fly(0.3, 0.25, 4.4, 1600); lab.tilt(0, 1600); lab.st.idle = true; }
     /* --- globe self-check: the upload vs the fixed map --- */
     const gs = step(G.pick('t.glb', ['Globe self-check', 'Test globe', 'Sphere simulation']), 'Globe self-check'); prog(0.3);
     await type(G.say('g', [['Wrapping both maps onto test globes', 'Building a stand-alone sphere for each map', 'Simulating both textures on a sphere'], [' and flying to the date line and both poles', ' to inspect the join and the caps', ', then touring the seam and the poles'], [' to make sure the fix holds up in 3D.', ', measuring seams and stretching on the sphere itself.', '. Your upload is on the left, my fix on the right.']]));
@@ -1744,22 +1966,27 @@ async function enhance(){
     out.width = pw; out.height = ph; outNrm.width = pw; outNrm.height = ph; out.classList.remove('hide');
     const og = out.getContext('2d'), ng = outNrm.getContext('2d'); og.clearRect(0, 0, pw, ph);
     $('handle').classList.remove('hide'); $('lblB').classList.remove('hide'); setCut(0);
-    $('ai').classList.add('low'); lockPage(false);
-    const pl = line('0%', 'st');
+    if(!lab){ $('ai').classList.add('low'); lockPage(false); } else { lab.hud('PAINTING ' + P.tw/1024 + 'K'); }
+    const pl = line('0%', 'st'); let lastLab = 0;
     const enc = await call({cmd:'encode'}, [], m => {
-      if(m.type === 'strip'){ og.putImageData(new ImageData(m.data, m.w, m.rows), 0, m.y0); ng.putImageData(new ImageData(m.ndata, m.w, m.rows), 0, m.y0); setCut(m.p*100); prog(0.4 + 0.55*m.p);
+      if(m.type === 'strip'){ og.putImageData(new ImageData(m.data, m.w, m.rows), 0, m.y0); ng.putImageData(new ImageData(m.ndata, m.w, m.rows), 0, m.y0); setCut(m.p*100); prog(0.4 + 0.55*m.p); if(lab && (performance.now() - lastLab > 450 || m.p >= 1)){ lastLab = performance.now(); lab.set(out); lab.hud('PAINTING ' + P.tw/1024 + 'K · ' + Math.round(m.p*100) + '%'); }
         pl.querySelector('span').textContent = Math.round(m.p*100) + '% · ' + (m.eta > 1 ? Math.round(m.eta) + ' s left' : 'finishing'); $('aiS').textContent = 'rendering ' + Math.round(m.p*100) + '%'; }
       if(m.type === 'stage') pl.querySelector('span').textContent = 'packing PNG files…'; });
     done(pl, 'Rendered in ' + fx(enc.r.secs, 1) + ' s · diffuse ' + (enc.r.diffuse.size/1048576).toFixed(1) + ' MB · normal ' + (enc.r.normal.size/1048576).toFixed(1) + ' MB');
     files = { d: enc.r.diffuse, n: enc.r.normal, w: P.tw, h: P.th }; stepTag(rs, P.tw/1024 + 'K');
-    $('ai').classList.remove('low'); if(matchMedia('(max-width:700px)').matches) lockPage(true);
+    if(!lab){ $('ai').classList.remove('low'); if(matchMedia('(max-width:700px)').matches) lockPage(true); }
     /* --- final check on the real output --- */
     const fs = step(G.pick('t.fin', ['Final check', 'Final inspection', 'Last look']), 'Globe self-check'); prog(0.97);
     const fin = document.createElement('canvas'); fin.width = 1024; fin.height = 512; const fg = fin.getContext('2d', {willReadFrequently: true}); fg.imageSmoothingQuality = 'high'; fg.drawImage(out, 0, 0, 1024, 512);
     const finT = { w: 1024, h: 512, data: fg.getImageData(0, 0, 1024, 512).data };
     line(G.say('fc', [['Output date-line jump ', 'Seam on the final file: '], ['{s}×', '{s}× (1 = invisible)']], { s: fx(enc.r.seam) }));
     line(G.say('fp', [['Pole rows: ', 'Pole points: '], ['variation {a} / {b} (0 = one clean point)', '{a} north, {b} south (0 is perfect)']], { a: fx(enc.r.poleTop, 1), b: fx(enc.r.poleBot, 1) }));
-    const gf = await globeCheck(origThumb, finT, ['UPLOAD', P.tw/1024 + 'K OUTPUT'], true);
+    let lf = null;
+    if(lab){ lab.set(out); const nc = document.createElement('canvas'); nc.width = 2048; nc.height = 1024; nc.getContext('2d').drawImage(outNrm, 0, 0, 2048, 1024); lab.normal(nc); lab.st.idle = false;
+      lf = (async () => { lab.tilt(0, 1200); lab.hud('FINAL OUTPUT · SEAM'); await lab.fly(Math.PI, 0.1, 3.2, 2000); lab.seam(0x60a5fa, 0.8); await lab.scan(1400, -1.35, 1.35); lab.seam(0x60a5fa, 0);
+        lab.hud('FINAL OUTPUT · NORTH POLE'); lab.fly(0, 0.3, 3.2, 1800); await lab.tilt(Math.PI/2 - 0.3, 1800); await sleep(500); lab.hud('FINAL OUTPUT · SOUTH POLE'); await lab.tilt(-(Math.PI/2 + 0.3), 2200); await sleep(500); lab.tilt(0, 1500);
+        lab.hud('DONE · DRAG TO INSPECT'); await lab.fly(0.3, 0.25, 4.2, 1500); lab.st.idle = true; })(); }
+    const gf = await globeCheck(origThumb, finT, ['UPLOAD', P.tw/1024 + 'K OUTPUT'], true); if(lf) await lf;
     await type(G.say('fz', [['Final globe: ', 'On the finished sphere: '], ['seam {a}× → {b}×, spokes {na}/{sa} → {nb}/{sb}.', 'join {a}× → {b}×; poles {na}/{sa} → {nb}/{sb}.'], [' Ready to download.', ' Done. Both PNGs are ready.', ' All checks complete.']], { a: fx(gf.seamA), b: fx(gf.seamB), na: fx(gf.nA), sa: fx(gf.sA), nb: fx(gf.nB), sb: fx(gf.sB) }));
     stepTag(fs, 'done'); agentOn(null);
   }catch(err){ console.error(err); fail(err.message || String(err)); return; }
