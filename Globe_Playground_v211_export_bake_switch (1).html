@@ -2325,7 +2325,7 @@ let gxBusy=0;async function globeExport(auto){if(gxBusy)return false;gxBusy=1;le
    if(nightTex&&nightTex.image)await add('nt:'+nB,nightTex.image)}catch(e){}
   const got=new Set(entries.map(e=>e.k)),missing=[...want].filter(k=>!got.has(k));
   if(missing.length){cp.classList.remove('on');const okGo=!auto&&entries.length>0&&confirm('Only '+entries.length+' of '+want.size+' saved files could be read from this browser right now ('+missing.length+' missing). Download this partial file anyway?\n\nIt will NOT contain everything. Do not clear anything yet.');if(!okGo){if(msg)msg.textContent='⚠ Backup NOT saved: only '+entries.length+' of '+want.size+' files could be read from this browser. Wait a few seconds with other tabs closed and try again before clearing anything.';throw'incomplete'}cp.classList.add('on')}
-  if(auto&&auto!=='reset'&&!entries.length)throw'empty';
+  if(auto&&auto!=='reset'&&!(auto==='cloud'&&window.__gxAllowEmpty)&&!entries.length)throw'empty';
   const ls={};try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('ls3d')===0&&!GP_PRIV(k)&&['ls3d_backup','ls3d_keys','ls3d_lost','ls3d_probe','ls3d_restored'].indexOf(k)<0)ls[k]=localStorage.getItem(k)})}catch(e){}
   try{ls.ls3d=JSON.stringify(Object.assign({},S,camSave()))}catch(e){}
   const te=new TextEncoder(),hdr=te.encode(JSON.stringify({app:'Globe Playground',format:1,created:new Date().toISOString(),ls,blobs:entries})),len=new Uint8Array(4);new DataView(len.buffer).setUint32(0,hdr.length,true);
@@ -2383,7 +2383,7 @@ function spLabel(){const i=spInfo();const m=$('spMsg');if(m)m.textContent=i?'Las
 let spBusy=0;
 function slName(i){let n='';try{n=(typeof planetName==='function'&&planetName())||''}catch(e){}return(n||'My globe')+' · '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'})}
 async function slSave(i,tokP){if(spBusy||!bkReady||window.__imp||gxBusy){toast('Wait until the game has finished loading, then save.',4000);return}spBusy=1;spUi();slRender();
- try{window.__lastGlobe=null;const ok=await globeExport('cloud');const g=window.__lastGlobe;if(!ok||!g||!g.blob)throw new Error('some files could not be read right now, so nothing was saved. Wait a few seconds and try again');
+ try{window.__lastGlobe=null;window.__gxAllowEmpty=1;let ok=false;try{ok=await globeExport('cloud')}finally{window.__gxAllowEmpty=0}const g=window.__lastGlobe;if(!ok||!g||!g.blob)throw new Error('some files could not be read right now, so nothing was saved. Wait a few seconds and try again');
   const key='__slot'+(i+1);await dbopRaw('put',key,g.blob);const chk=await dbopRaw('get',key);if(!(chk instanceof Blob)||chk.size!==g.blob.size)throw new Error('the browser did not keep the save, nothing was changed');
   const a=slMeta(),old=a[i];const info={t:Date.now(),s:g.blob.size,d:0,n:(old&&old.n)||slName(i)};a[i]=info;slPut(a);window.__spDirty=0;toast('💾 Saved to slot '+(i+1),2500);spLabel();slRender();
   const tok=tokP?await tokP:null;
@@ -2417,7 +2417,7 @@ function slRender(){if(slBox.hidden)return;const a=slMeta(),busy=spBusy||!bkRead
   '<div class="tabs" role="tablist"><button type="button" data-s="save" class="'+(slMode==='save'?'on':'')+'">Save game</button><button type="button" data-s="load" class="'+(slMode==='load'?'on':'')+'">Load game</button></div>'+
   '<p class="sub">'+(slMode==='save'?'Pick a slot to save your whole globe in. A full slot is replaced.':'Pick a save to go back to. Anything you have not saved is lost.')+(busy&&slMode==='save'?' Saving…':'')+'</p>';
  for(let i=0;i<SL_N;i++){const m=a[i];const full=!!m;
-  h+='<div class="slot'+(full?' full':'')+(slNew===i?' new':'')+'"><div class="num">'+(i+1)+'</div><div style="min-width:0"><div class="nm">'+(full?esc271(m.n||'Save '+(i+1)):'Empty slot')+'</div><div class="mt">'+(full?slAgo(m.t)+' · '+(m.s/1048576).toFixed(1)+' MB'+(m.d?' · ☁ Drive':'')+(last&&last.i===i?' · latest':''):(slMode==='save'?'Tap Save to use it':'Nothing saved here'))+'</div></div><div class="act">';
+  h+='<div class="slot'+(full?' full':'')+(slNew===i?' new':'')+'"><div class="num">'+(i+1)+'</div><div style="min-width:0"><div class="nm">'+(full?esc271(m.n||'Save '+(i+1)):'Empty slot')+'</div><div class="mt">'+(full?slAgo(m.t)+' · '+(m.s>=1048576?(m.s/1048576).toFixed(1)+' MB':Math.max(1,Math.round(m.s/1024))+' KB')+(m.d?' · ☁ Drive':'')+(last&&last.i===i?' · latest':''):(slMode==='save'?'Tap Save to use it':'Nothing saved here'))+'</div></div><div class="act">';
   if(slMode==='save')h+=(full?'<button type="button" class="ic" data-s="ren" data-i="'+i+'" aria-label="Rename slot '+(i+1)+'">✎</button>':'')+'<button type="button" class="go" data-s="sv" data-i="'+i+'"'+(busy?' disabled':'')+'>Save</button>';
   else h+=(full?'<button type="button" class="ic" data-s="del" data-i="'+i+'" aria-label="Delete slot '+(i+1)+'">🗑</button><button type="button" class="go" data-s="ld" data-i="'+i+'"'+(window.__imp?' disabled':'')+'>Load</button>':'');
   h+='</div></div>'}
