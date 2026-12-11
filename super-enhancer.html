@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>WPC-Lab's | Super Enhancer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{
+  --bg:#010204; --panel:rgba(6,12,26,.78); --panel2:#060d1d; --line:rgba(59,130,246,.22); --line2:rgba(59,130,246,.45);
+  --ink:#eef4ff; --ink2:#a9b7d0; --ink3:#6b7a96; --blue:#3b82f6; --blue2:#60a5fa; --cyan:#75e8ff; --green:#34d399; --amber:#fbbf24; --red:#f87171;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace; --sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:radial-gradient(circle at 50% -20%,#0a1f48 0%,#02050b 52%,#000 100%) fixed}
+button,input,select{font:inherit;color:inherit}
+.hide{display:none!important}
+/* header */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));background:rgba(2,5,11,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid rgba(30,58,138,.35)}
+.back{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:rgba(30,58,138,.15);color:var(--blue2);text-decoration:none;flex:none}
+.back:hover{border-color:var(--line2);background:rgba(30,58,138,.3)}
+.logo{width:40px;height:40px;flex:none}
+.ttl{min-width:0}
+.ttl small{display:flex;gap:6px;align-items:center;font:700 9px/1 var(--mono);letter-spacing:.18em;color:var(--blue);text-transform:uppercase}
+.ttl small b{font-weight:700;letter-spacing:.06em;background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.3);color:#93c5fd;padding:3px 6px;border-radius:5px}
+.ttl h1{margin:5px 0 0;font-size:16px;font-weight:800;letter-spacing:-.01em;text-transform:uppercase;text-shadow:0 0 12px rgba(96,165,250,.55)}
+.status{margin-left:auto;font:11px var(--mono);color:var(--ink3);text-align:right;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+@media (max-width:560px){.status span{display:none}}
+/* layout */
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:1280px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) 60px}
+@media (min-width:980px){main{grid-template-columns:400px minmax(0,1fr);align-items:start}.col-r{position:sticky;top:82px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.col-l,.col-r{display:grid;gap:18px;min-width:0}
+.h{display:flex;align-items:center;gap:8px;font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blue2);padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid rgba(30,58,138,.35)}
+.h svg{width:15px;height:15px}
+.h .r{margin-left:auto;letter-spacing:.04em;color:var(--green);font-size:10px}
+/* drop zone */
+.drop{display:block;border:1.5px dashed rgba(59,130,246,.35);border-radius:18px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--panel);transition:.25s}
+.drop:hover,.drop.over{border-color:var(--blue2);background:rgba(30,58,138,.18);box-shadow:0 0 30px rgba(59,130,246,.2)}
+.drop .ic{width:52px;height:52px;margin:0 auto 10px;border-radius:15px;display:grid;place-items:center;background:#070e1f;border:1px solid var(--line);color:var(--blue2)}
+.drop h3{margin:0;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.drop p{margin:6px 0 0;font-size:12px;color:var(--ink3)}
+.file{margin-top:12px;display:flex;justify-content:space-between;gap:10px;text-align:left;background:#02050a;border:1px solid rgba(30,58,138,.5);border-radius:10px;padding:9px 11px;font:12px var(--mono)}
+.file b{color:var(--blue2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file span{color:var(--ink2);flex:none}
+/* report */
+.kind{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.kind .chip{font:800 15px/1.2 var(--sans);color:#fff}
+.kind .tag{margin-left:auto;font:700 10px var(--mono);letter-spacing:.08em;color:var(--green);border:1px solid rgba(52,211,153,.45);background:rgba(16,185,129,.1);padding:4px 7px;border-radius:6px;white-space:nowrap}
+.say p{margin:0 0 9px;font-size:13.5px;line-height:1.55;color:#d9e4f7}
+.say p:first-child{color:#fff}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.pal span{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink2);background:#030814;border:1px solid rgba(30,58,138,.45);border-radius:20px;padding:3px 9px 3px 4px}
+.pal i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.2)}
+.sub{margin:14px 0 8px;font:700 10px var(--mono);letter-spacing:.14em;color:var(--ink3);text-transform:uppercase}
+.zooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.zoom{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#000}
+.zoom canvas{display:block;width:100%;aspect-ratio:1;image-rendering:auto}
+.zoom div{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;font:10px/1.3 var(--mono);color:#e5edff;background:linear-gradient(transparent,rgba(0,0,0,.85))}
+.notes{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.notes li{font-size:12px;line-height:1.45;color:var(--ink2);padding-left:16px;position:relative}
+.notes li:before{content:'';position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.bars{display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:78px 1fr 38px;align-items:center;gap:8px;font:11px var(--mono);color:var(--ink2)}
+.bar u{height:6px;border-radius:4px;background:#0b1632;overflow:hidden;text-decoration:none}
+.bar u i{display:block;height:100%;background:linear-gradient(90deg,#1d4ed8,#60a5fa);border-radius:4px}
+.bar.best u i{background:linear-gradient(90deg,#059669,#34d399)}
+.bar b{text-align:right;font-weight:700;color:var(--ink)}
+/* settings */
+.row{display:grid;gap:7px;margin-bottom:14px}
+.row label{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#cfd9ec}
+.row label span{font:700 11px var(--mono);color:var(--blue2)}
+select{width:100%;background:#030814;border:1px solid var(--line2);border-radius:10px;padding:9px 10px;font-size:13px;outline:none}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{padding:9px 0;border-radius:10px;border:1px solid var(--line);background:#030814;font:700 12px var(--mono);cursor:pointer;color:var(--ink2)}
+.seg button.on{border-color:var(--blue2);background:rgba(37,99,235,.22);color:#fff;box-shadow:0 0 14px rgba(59,130,246,.3)}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--blue) var(--v,50%),#0f1e40 var(--v,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.45);cursor:pointer}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:#0f1e40}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--blue)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff}
+.tg{display:flex;gap:8px;flex-wrap:wrap}
+.tg label{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink2);background:#030814;border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer}
+.tg input{accent-color:var(--blue)}
+.auto{font:700 10px var(--mono);color:var(--green);background:none;border:0;cursor:pointer;padding:0;letter-spacing:.06em}
+.go{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:15px;border-radius:14px;border:1px solid rgba(52,211,153,.6);background:linear-gradient(135deg,#065f46,#047857 50%,#0e7490);font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;box-shadow:0 0 30px rgba(16,185,129,.35);transition:.2s}
+.go:hover{filter:brightness(1.12)}
+.go:disabled{filter:grayscale(.8) brightness(.6);cursor:not-allowed;box-shadow:none}
+/* viewer */
+.tabs{display:flex;gap:6px;margin-left:auto}
+.tabs button{border:1px solid var(--line);background:#030814;color:var(--ink2);border-radius:9px;padding:6px 11px;font:700 11px var(--mono);cursor:pointer;letter-spacing:.04em}
+.tabs button.on{border-color:var(--blue2);color:#fff;background:rgba(37,99,235,.25)}
+.stage{position:relative;width:100%;aspect-ratio:2/1;border-radius:14px;overflow:hidden;background:#000;border:1px solid rgba(30,58,138,.5);touch-action:pan-y}
+.stage.photo{aspect-ratio:auto}
+.stage canvas.layer{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .after{clip-path:inset(0 0 0 var(--cut,50%))}
+.stage .handle{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 12px rgba(255,255,255,.7);pointer-events:none}
+.stage .handle:after{content:'⟷';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:#fff;color:#0a1630;display:grid;place-items:center;font-size:15px;font-weight:800}
+.stage .lbl{position:absolute;top:10px;font:700 10px var(--mono);letter-spacing:.12em;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.6);pointer-events:none}
+.stage .lbl.a{left:10px;color:var(--ink2)}.stage .lbl.b{right:10px;color:var(--green)}
+.stage svg.ann{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage svg.ann circle{fill:none;stroke:var(--cyan);stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:5 4;filter:drop-shadow(0 0 3px rgba(0,0,0,.9))}
+.stage svg.ann text{fill:#fff;font:700 13px var(--mono);paint-order:stroke;stroke:rgba(0,0,0,.85);stroke-width:4px}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--ink3);font-size:13px;padding:20px}
+.empty svg{width:70px;height:70px;opacity:.6;margin-bottom:8px}
+.cutr{margin-top:10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:11px;border:1px solid var(--line2);background:#030814;font-weight:700;font-size:12.5px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:hover{background:rgba(37,99,235,.2)}
+.btn.pri{background:linear-gradient(135deg,#1d4ed8,#2563eb);border-color:#60a5fa}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.meta{margin-left:auto;font:11px var(--mono);color:var(--ink3)}
+.loupe{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.loupe figure{margin:0;position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.loupe canvas{display:block;width:100%;aspect-ratio:1}
+.loupe figcaption{position:absolute;top:6px;left:6px;font:700 10px var(--mono);padding:3px 6px;border-radius:5px;background:rgba(0,0,0,.65)}
+.hint{font-size:11.5px;color:var(--ink3);margin-top:8px}
+#gl{position:absolute;inset:0;width:100%;height:100%;cursor:grab;background:radial-gradient(circle at 50% 45%,#0b1a3a 0%,#02050c 60%,#000 100%);z-index:3}
+.stage.v3 .handle,.stage.v3 .lbl{display:none!important}
+/* the AI box */
+.ai{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(1,3,9,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.ai.low{align-items:flex-end;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+.ai.low .box{pointer-events:auto;max-height:46%}
+.box{width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;background:rgba(3,8,20,.94);border:1px solid rgba(52,211,153,.55);border-radius:16px;box-shadow:0 0 40px rgba(16,185,129,.25);overflow:hidden}
+.box .bh{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(52,211,153,.25)}
+.scan{width:34px;height:34px;flex:none}
+.scan .laser{animation:laser 2s ease-in-out infinite}
+@keyframes laser{0%{transform:translateY(-12px);opacity:0}20%,80%{opacity:1}100%{transform:translateY(12px);opacity:0}}
+.scan .ring{transform-origin:50% 50%;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.box .bt{font:700 11px var(--mono);letter-spacing:.12em;color:var(--green);text-transform:uppercase}
+.box .bs{font:11px var(--mono);color:var(--ink3)}
+.box .skip{margin-left:auto;border:1px solid var(--line);background:none;color:var(--ink2);border-radius:8px;padding:5px 9px;font:700 10px var(--mono);cursor:pointer}
+.log{padding:10px 14px;overflow:auto;font:12px/1.6 var(--mono);color:#cfe3ff;flex:1;min-height:90px}
+.log .l{display:flex;gap:8px}
+.log .l i{flex:none;width:14px;font-style:normal;color:var(--green)}
+.log .l.st i{color:var(--amber)}
+.log .say{font-family:var(--sans);font-size:13.5px;line-height:1.55;color:#fff;margin:6px 0 6px 22px}
+.log .zz{display:flex;gap:8px;margin:6px 0 6px 22px;flex-wrap:wrap}
+.log .zz canvas{width:96px;height:96px;border-radius:8px;border:1px solid rgba(117,232,255,.5);animation:zin .5s ease-out}
+@keyframes zin{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.cur:after{content:'▋';color:var(--green);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.prog{height:4px;background:#0b1632}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#10b981,#75e8ff);transition:width .25s}
+.box .bf{display:flex;gap:8px;padding:10px 12px;border-top:1px solid rgba(52,211,153,.2)}
+.box .bf .btn{flex:1;justify-content:center}
+.err{color:var(--red)!important}
+.box .bh,.box .bf,.prog{flex:none}
+@media (max-width:700px){.ai{position:fixed;z-index:50;padding:12px max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom))}.box{max-height:82vh}.ai.low .box{max-height:40vh}}
+@media (prefers-reduced-motion:reduce){.scan .laser,.scan .ring,.log .zz canvas{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="https://los-star-system.blogspot.com/" target="_top" aria-label="Back to Los Star System">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+  </a>
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="lg" cx="40%" cy="35%"><stop offset="0" stop-color="#93c5fd"/><stop offset=".55" stop-color="#1d4ed8"/><stop offset="1" stop-color="#020617"/></radialGradient></defs>
+    <rect x="2" y="2" width="96" height="96" rx="22" fill="#06102a" stroke="rgba(96,165,250,.45)" stroke-width="2"/><circle cx="50" cy="50" r="20" fill="url(#lg)"/>
+    <ellipse cx="50" cy="50" rx="36" ry="8" fill="none" stroke="#60a5fa" stroke-width="3" transform="rotate(-20 50 50)"/><circle cx="74" cy="30" r="4" fill="#34d399"/></svg>
+  <div class="ttl"><small>Labs suite <b>v6 · Vision</b></small><h1>Super Enhancer</h1></div>
+  <div class="status"><i class="dot"></i><span>On-device vision · no API key</span></div>
+</header>
+
+<main>
+  <section class="col-l">
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/><path d="M16 3v6M13 6h6"/></svg></div>
+      <h3>Load planetary map</h3>
+      <p>Tap or drop a 2:1 equirectangular texture · JPG, PNG, WebP</p>
+      <div class="file hide" id="fileInfo"><b id="fName">—</b><span id="fRes">0 × 0</span></div>
+    </label>
+
+    <div class="card hide" id="report">
+      <div class="h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>What the AI sees<span class="r" id="rTime"></span></div>
+      <div class="kind"><span class="chip" id="rKind">—</span><span class="tag" id="rMode">—</span></div>
+      <div class="say" id="rSay"></div>
+      <div class="pal" id="rPal"></div>
+      <div id="rZoomWrap"><div class="sub">Zoom-ins</div><div class="zooms" id="rZoom"></div></div>
+      <div id="rNoteWrap"><div class="sub">Image check</div><ul class="notes" id="rNotes"></ul></div>
+      <div class="sub">Closest known worlds</div>
+      <div class="bars" id="rBars"></div>
+    </div>
+
+    <div class="card">
+      <div class="h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Enhancement<button class="auto r" id="autoBtn" type="button">AI-TUNED ↺</button></div>
+      <div class="row"><label>Planet mode</label>
+        <select id="mode">
+          <option value="auto">Auto (from the vision pass)</option>
+          <option value="ocean">Ocean / Earth-like</option>
+          <option value="desert">Desert / Mars-like</option>
+          <option value="moon">Moon / cratered</option>
+          <option value="tar">Tar, oil &amp; acid seas</option>
+          <option value="gas">Gas giant bands</option>
+          <option value="lava">Lava world</option>
+          <option value="ice">Ice world</option>
+          <option value="land">Rocky / jungle land</option>
+          <option value="photo">Photo (not a map)</option>
+        </select></div>
+      <div class="row"><label>Output size <span id="outLbl">4096 × 2048</span></label>
+        <div class="seg" id="size"><button type="button" data-w="0">Same</button><button type="button" data-w="2048">2K</button><button type="button" data-w="4096" class="on">4K</button><button type="button" data-w="8192">8K</button></div></div>
+      <div class="row"><label>Clean (noise &amp; blocks) <span id="v_denoise"></span></label><input type="range" id="denoise" min="0" max="100" value="35"></div>
+      <div class="row"><label>Sharpen edges <span id="v_sharpen"></span></label><input type="range" id="sharpen" min="0" max="100" value="55"></div>
+      <div class="row"><label>Grow fine detail <span id="v_detail"></span></label><input type="range" id="detail" min="0" max="100" value="60"></div>
+      <div class="row"><label>Clarity <span id="v_clarity"></span></label><input type="range" id="clarity" min="0" max="100" value="40"></div>
+      <div class="row"><label>Colour <span id="v_color"></span></label><input type="range" id="color" min="0" max="100" value="50"></div>
+      <div class="row tg"><label><input type="checkbox" id="seam"> Stitch date-line seam</label><label><input type="checkbox" id="deblock"> Smooth JPEG blocks</label></div>
+      <button class="go" id="go" type="button" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>Enhance planet</button>
+    </div>
+  </section>
+
+  <section class="col-r">
+    <div class="card">
+      <div class="h" style="margin-bottom:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>Viewer
+        <div class="tabs"><button type="button" class="on" data-v="2d">Compare</button><button type="button" data-v="3d">3D globe</button></div></div>
+      <div class="stage" id="stage">
+        <div class="empty" id="empty"><div><svg viewBox="0 0 100 100" fill="none" stroke="#3b82f6" stroke-width="2"><circle cx="50" cy="50" r="22"/><ellipse cx="50" cy="50" rx="42" ry="10" transform="rotate(-20 50 50)"/></svg><div>Load a planet map to start.<br>The AI looks at it first, then enhances.</div></div></div>
+        <canvas class="layer hide" id="cvBefore"></canvas>
+        <canvas class="layer after hide" id="cvAfter"></canvas>
+        <div class="handle hide" id="handle"></div>
+        <span class="lbl a hide" id="lblA">ORIGINAL</span><span class="lbl b hide" id="lblB">ENHANCED</span>
+        <svg class="ann hide" id="ann" viewBox="0 0 1000 500" preserveAspectRatio="none"></svg>
+        <canvas id="gl" class="hide"></canvas>
+        <div class="ai hide" id="ai">
+          <div class="box">
+            <div class="bh">
+              <svg class="scan" viewBox="0 0 40 40"><circle cx="20" cy="20" r="10" fill="#03101f" stroke="#34d399" stroke-width="1.6"/><g class="ring"><ellipse cx="20" cy="20" rx="17" ry="5" fill="none" stroke="#75e8ff" stroke-width="1.4" stroke-dasharray="3 3"/></g><rect class="laser" x="6" y="19" width="28" height="1.6" fill="#34d399"/></svg>
+              <div><div class="bt" id="aiT">Vision pass</div><div class="bs" id="aiS">starting…</div></div>
+              <button class="skip" id="aiSkip" type="button">SKIP ▸▸</button>
+            </div>
+            <div class="prog"><i id="aiP"></i></div>
+            <div class="log" id="aiLog"></div>
+            <div class="bf hide" id="aiF"><button class="btn" type="button" id="aiClose">See report</button><button class="btn pri" type="button" id="aiGo">✦ Enhance now</button></div>
+          </div>
+        </div>
+      </div>
+      <input type="range" class="cutr hide" id="cut" min="0" max="100" value="50" aria-label="Before / after">
+      <div class="tools">
+        <label class="btn" style="cursor:pointer"><input type="checkbox" id="annT" checked style="accent-color:#3b82f6"> AI markers</label>
+        <button class="btn pri" id="dlPng" type="button" disabled>⬇ PNG</button>
+        <button class="btn" id="dlJpg" type="button" disabled>⬇ JPG</button>
+        <span class="meta" id="outMeta"></span>
+      </div>
+      <div id="loupeWrap" class="hide">
+        <div class="loupe"><figure><canvas id="lpA" width="220" height="220"></canvas><figcaption>ORIGINAL (stretched)</figcaption></figure><figure><canvas id="lpB" width="220" height="220"></canvas><figcaption style="color:#34d399">ENHANCED 1:1</figcaption></figure></div>
+        <div class="hint">Tap anywhere on the map to inspect it pixel-for-pixel.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="application/json" id="seFp">{"Earth":"rq6ur7CwsLCura2usbSzs7Kysa+uq6ejoJ+fn6CgoaGhoaKlp6ekoaCfoKGhoqOlpaSkpKWlp6enqKioqqytrrCysrO0trWztrKxuLGsqquenp2Nl6aen6OgmI1yV0hPVVVsc2tXUU1WUl1QWFpXV3qHdHqIj5Sbn6Oinp2iqK2fo5qVlJOTk4x8k5iZmJaVgX87O1dqqbCuqaCORRcYGBgYLC0dGBgYFyJALR4YITlYYoBfOztIQlxqYXN9iZOadVdHV1pYSTo1O1ttdHN0eXxsZ10gF0iqqp6EUxsXFxcXFxouLygiGR1BLC9fUG17f3lxd2hVaEhFVUk4MjE8XjgvKTs3PTg5QEMzQlNkZGxRMzZjTxgsnn40FxkyJBcXFyM7KyssJyosLjQ4OT87N0RBPUA4N0JFUlpPQlBSV1AXFx4wNykyPkA4KCouNUMrGBhRUT8YFyQkFxcXFxcYHxgzKBwpJywsLS4rMzMxMS0pKiw0Qzo5Nj42MjE+KCMXGBcZGxcXFxceMTI9QDgsJykjMjo7KxgXFxcXFxcXJzYkNzU7PztAQUNJQUpKS0U5NzkwOD81NzcsHBckLxcXFxcXFxcXFxcXFxo4O1ZTTDAjJispIR8dFxcXFxcXFxcpRkE7REFERE1LVFthWVZRW11aVU9ZS0Q4JhsXGBcXFxcXFxcXFxcXFxcYRV1eW1NOQjoyHxgXFxcXFxcXFxcqQi8mLjZAKi1FO1xza1xZY2loaWpqXVA4IhkfFxcXFxcXFxcXFxcXFxcXFz1jYV9TQT4yJRcXFxcXFxcXFxcXKkdCRh0cIzxWalhUa2pfbXx5c2FdVVIqJxokGBcXFxcXFxcXFxcXFxcXFxcXPVtjUC8qKhcXFxcXFxcXFxcXGFByeoNhYGZNanxraWxybV5mb2JSQ0BLORcbFxcXFxcXFxcXFxcXFxcXFxcXFx0vXEEXFyIbFxcXFxcXFxcXF1p9fnt1f4mHg0h0f1VHRm1iXVhBOENAOCIXFxcXFxcXFxcXFxcXFxgXFxcXFxcXFzFCJCAaICAYFxcXFxcXFxd2h4iCgox4g39WXYWCNxcmVlArLkE7JhgaFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXGyMuGxcbFxcXFxcXFxcYWWBpa3R+cnBpW0VIIhcXF0gqFxovRCQXIRkXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXGSAzQzsjGBcXFxcXFyVCTExSTUZKTk1cXxkXFxcjIhcXHyEZGRwfFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcaOzUqMisdFxcXFxcXGxsXKDMxLT5UUysXFxcXFxcXFyUiHScaGRcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxgXKy0nJygvNi8fFxcXFxcXFx08MS49UCQXFxcXFxcXFxcZKx8kIhkdJyEYGBcXFxcXFxcXFxcXFxcXFxcXFxcXFx43KCopMURGPRcXFxcXFxcXMz9AP0QZFxcXFxcXFxcXFxkhHBsbGB4pHxgYFxcXFxcXFxcXFxcXFxcXFxcXFxcXNkg0Oj9HRR0XFxcXFxcXF0BFQkQ/ICcXFxcXFxcXFxcXFxcXLUQjLRcXFxgXFxcXFxcXFxcXFxcXFxcXFxcXFxdETztHST4XFxcXFxcXFxdMWVRKJx83FxcXFxcXFxcXFxchPVRTVVMlFxcYFxgXFxcXFxcXFxcXFxcXFxcXFxcXQkxAQCsZFxcXFxcXFxcXNGFXRRwdIhcXFxcXFxcXFxcXQ0xOT15XSR0XFxcXFxcXFxcXFxcXFxcXFxcXFxcXF0RMRz4aFxcXFxcXFxcXFxhMTyoXFxcXFxcXFxcXFxcXFzRIPzxYUkkdFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxdLTUIbFxcXFxcXFxcXFxcXGxgXFxcXFxcXFxcXFxcXFxcbGhcXJkMsFxcXGB4XFxcXFxcXFxcXFxcXFxcXFxcZRTUXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcYGxcXGCUbFxcXFxcXFxcXFxcXFxcXFxcXKlIcFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcZFxcXFxcXFxcXFxcXFxcXFxocFxcXFxcXFxcXFxcXFxcXFxcXFx03GBkXFxcZFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcYFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxcXFxo7MhgXFxcXFxcXFxcXFxcXFxcXFxw9HxcXFx4vLj04Li4mQj0yJBcXFxcXFxcXFxcXFxcXFxcXFxceMyQdGC1mmDUXFxcXFxcbLFNaYGJiXVNsb5OusqqWYneoqqKlqpynt7ulpbGVhWlNHxciHx4pO09vdoSLh4V7dJugoo2IhX1LKiojJT5ihZ2mpaWmqayqp6KjoaCblJidpJ6ZmJyptq6hnKGioqGVQDIqaGltbHOHjY6Slpqampiam5mLf3VmW2uAdnmDj5GWnp+Zl5SVlpeXlZaVlZWVlpeYmpubm5qcm5ubnJuUgHVuapugmpeXmaKgoaKin6ClqamjoaGdnZ6hpKeop6Wop6alo6Kgn56enp+fnp6foaGhoKCgoKCfn5+goaOkpaSdnp8=","the Moon":"pqSeoKGjn5eWmaSroJ6fnJeXnqObmJuYk5mWlZaam5ubm5mboZydmpubl5egnpmanZyjnZ+cop6ap5mRm6ampKOurKOlq5qooKqmpJqnqKWjoKSgmZyinqGim52goKCjn6WepaWdlKeanZecpJWfn6Cfr6OonKWapZynqaihoKilqaSrpaWlpp2dnpmgoKSln6ucpKajp6uoraSko6Sip6apoZqjoJ2hnZmWkZ+TlZmop6Ojp6iuqKqnqq2opainrqitpaWspqWknaWkpaenrKSmpqmsrqqlpZqbjpydm6KjnZaQkpSanKKkoKaiqaOcr6qrrKGqqK2tp6mqq6erqqyvraaurKampKGkoJukoKqopqanp6egnpSJhomEgImMiY2Mi4uPjpWgqamuqqyqqrSyrrGzr6usrqytq6uorrCnqqiota6so6qnp6Gio56qn5mUkpiSi4yBfXdrZGZrYHB7eHBsd4GSpZ+kl52ChpyxtrO1sa6sqqmqq62prqyvq6+xpa6uqrGtqpygoZ+dopyXh2JydGpoc32He3aBeYd1bm5wZ2JvjJqamp6SjI2csLy7tbOup6uvqKmtqq2tqbO3sK20qK2usKWgq6ajnpuai25eYGFgaoiMcWtaX2V2jHyBhHt7iJOZi42gl5Wfn7K6vLe6trWzrKujq66rsLK5vbOxsrO3t7CvqKWyr6GdjH9nU1JWU2J+c1BNTlVYYn6NjYh3goKOlpGLjZqjpKKwsby0tLW3rrCwsa2ur6+xv8C7tbm7wriusKmhpJ6fnZJ8V1FQU1FZZVlTTU5UVWVuhmdxZHBxlJSVn5WRmqSgrrzEvLe3tLCxsrWztLaysrq1t7y7v763uLGwqKael5yRbVdYTlBUWlhYV1FRU1RmcmJQUVJ7kJ+hnJmRnJ6ip62lqrW5u7GxuLGPr7K6u7y9ubbDv8O8vbatq6qfnqGomm1nXlBPWnZiWFdWVFhicHhaTlJLaJqWk4yDjZihqaGZnKOws7mxsreTcaewtLe6urzBwLu3ubqyr7m2rqikq6iQa1NUTFRbXltiYVtdWnh9XVFRS2lukJVdUFaAmZKZoZ2hqbGxsrS6tK6ps7a7srnAvb+ytra5tLy4ubqvoKmhmHlcT0xPU1tkbH9/eGZoWGNtW05SUHeYX0lfhoZxbYWcnqW5t7W2s7GurLu/wMO/v7+8t7i6vriysrO0rKunoqKhh1hSUU9gf2h+iXJcbnVtglBNTk1dd4yAgX2ShHeLmqSkur65ua6wrq61vcPDubW5xby3vcO8sq6wuLq6raeko591TU1QVmRjbndiXGmIoZJkTlpeYllcc3iCh4Fgf6WssLjIu7mutbKytby4vrSvu7m7u7u/vbWtqbK2trStnpiSflVMUExOW2BoboCHkp+emmx0jGZRVF13g4prZY2kqKitxcK4t7Wys7ensbiztsK9t7u5trSzsKi1vLizrKOki5huUVJMT2BZXmZ1j5alpKeEeJF4WV18jIyPjomkqp+tp7q3srKtra2xtLS3rbe9urS1t6+xqquvuru4qqOgopqVk3NqcF1RYFtdYo2Pm6OnqnVojoN0d4SJk5Slraeep6Kps6+srqqssa2xspeam6eipKupqayutLi0iHWjqKWipZuFimVVYmdbU2WTlpWdoaiHeYeDeZGHiJSYnaatop6sqpyjqqypo5+ipp6BgYeOjZGjrKesrK2xtKmWtrCjpbqqn4lVTmRhVlFmmaCjoaGuop+ZoKGem5WLlZSem4+aoaKmrqumrKqanY+RbW10gXZ0k6isp6Wmqa+irLCsoJuhmaOhenZudo+GpLGtpaKtpqGnmqi3tKSakpGLiZOPl6CmoaOmpJyji3mIhmRrY29qZXaepKGhnJ6hpauro5uZlp2SkoCLh5Sfrre3ramjoqGfpaKjr6ScmZKBcH6Bi6OuoZyanZWOm416hW16dWZwXmpxiJSMlJ+dn5ukpqOim6KPhpGQmJmZqLCztK6rnqGinaKlppWRkIuAeHZ2iYqWpKKgmJito5KCfIR9fmllY11lamuFh5OYmp+Xk5+hoqCal42GhpKYl6WyrbWtopmYmKGhqZmQlZGDcnt9jI2TjpaioJqbk4h+fHt0dmdlXFhdXGRlbXmIi56gm5KcoJ6bk46NeX6OkZ2jqqunqKCamJyWoJaVj5KCgWZ5g46QjpuVmpKHiY9/eXBwbHNqZWJlYGRqb2x2gIyZoqOkoqKmqKCcn5qblpWiiouhnKKioqGbmpqampifl5uSkYaOgIiYkqKcgYSGg3ZiYmlvcm90bGlscXV6eoCGipeZoZObj5SVqKakoZyfn6KmpKekpKagoqOapaenpZaVkouHl52dmZecmp6Ui3x/gnF0bn5pgW58eoSGi46HiJCWk6OdnZidoaymqKCejp6cpqGioaWroqqkqKGmlp2RlJaTjpiSoJuekouNh42NjZGDhn2MiYeEf3eRfnZ6j4qGj6aXnZCXnJShpKakk5eglKaZnKqapqSanpuko5WWn5eQl5mmn6aahISAe3yHmZSQmY2On5KWjIuQjYuVmJ2PlZafkYyPo5iSk5GUmaCXmZCgmZ+ZmKehoZeVmJignZCanJyXmI+iip+Vk5mMk4uQmJuek42NjZqcnJqdlJeXoq6nnqCYm5uUi42Kh4qQnaCTi42Oin6Jj5GSlZaNi4eKlZaRkJGZl5WWmZqenZiQoJyVkIw=","Mars":"9fj4+fn6+/v8/Pz8/Pz8/Pz7+/r4+Pr49/j39vb4+fn6+/z9/f39/f39/f39/fz9+/r6+ff39/b08vHu7vDz9GN4fYGHiouMk6mwsMbPzLKnqcC9u6uEeK3Y4ezy9fn7+vr7+vLq3djj7PT48evo49C0ppWbf3B0fWVfY1ZSWmB+g31mX2J6gGqMfVxrZVlRUEtETkM/RkJKSktLVWNibnJ+hnBpYF5dXl5zcmdlZF5lal5XbYePjZmZj6GVnqaUZWFnZmVmZ2lrbG9ua2lnZWRgW1VHOjpDQTs/SEhgbHl4dnV0cnFvcXFwbm1wbm9wbW9wbWtsbnBycG9vbHVqZ2dlYWNob3R3d3d3dnRxc3Nva2hhX05FTlVRTFBjcHF3d3h4eHh0b2xqZWFYU1NVUFFWW2FkYmNoXmBfZWhqaGhcZ2pscXh2en6DhomGg4OEgnxuXk5MRUtGR0FCTVppd316bWtsa25uamhsaGJYSU5TX2hoZF9eX2JeYGJdX2NhY2dvd36AhoiIh4mIhoSFhIB3b29xZlBAOjc4O0NLUmd2fnt2dHV5d3RybGZZUkxPT1diWlpaW1tmaGdkYWRoYHBxdXZ2eHt+gYSJi4qHhYOCfnRtaGpkSDgwMDo3PUFGTWNydXdueX95dWpebmlNSEdGTVZaX2ZydHl6dXF1c29jbGxrbG5qd3yBj5uflYKBhoWFgXZwaUw8MzU3Oz5FS1ljb2lYZmZxeHViV2BnUEZVYWZqbGxwcnN1eXl5dmlhTWpqZGV2enp/hZKVkIqAgYKCgoJ2a1lUQkA8PUFNbGpsZmVubniAhYR/a3FvaGhqYF5mZ2ZnZl1ma29xcWxXUndpamlxen94fIeJh4iDfoB9gYB7YVNOTEA9PUFGaGlrYW15e32DhYJ3enBtdWtua1tWY2NgXlFMYnh8ampoamp1cGxrdXyChICEjYqGgoSGgoB+eFxQRFdGPTs+S2RsdW57fXx7foKCfHh0ZGlna2dfXGBjYFRQWHyOj2tjam12dnJvbnt8gZOUf46TjYWFjId/dG9mWU9fUU1MVmJiaXRzgX15dnyAgoB3ZEQ5OlxhX1teZWBYW2l8h4FhYGlseXVybnF+gX6BfnqNmJKRkI2Ig3h1bmhkYl5eYmhnXmdrbHh7eXV7fYCAelw+LzFTXF1gZGZkZV1eb3lzX1pmbXd4dXJwent9dXd/jY+Xj4uVkol/emxramtnYGBdT1NgaGhpdHhzeX2DgXhkQDg0Q1dcYGZvb2haXGFnZGtxb291enV3dHN9gX+Ago+Zko+KlZB/iIJubWNvbVtQUkhUW1ZdZnt2dnd+fHlrTj81QFVfaGdja3JqXlxkaHF7eHFyen92fHx7g4mLio2Yn52bmYl7h3SId2hQV19RRj0+XlRGUlR1cnd6f2xwZEpEPkJVZGVdZmJuc2hlbHFygoJ7en+NiZCKiZKYnJeYmpacoaF+eXhna4FkTkxPSz46QFpXTFJWWVNRYHF+fWZTTUhFRFBXU2pjW2NjaG99e3mAi4uNh4KIkZOjpqeho6OhkZWYiIR+cGFhU0lBTlRFPkFTbWhvcnFwb25rdH5rVVROTE5NUVRbXl9XVF9yhIR9dYOHhYiHi4+Pl6KnoZqZmJ6ckoh/a2hpYllJSk5WTUdJVGZ5f4WFhYF7eXRxcGtiXFpZWF1ZVVlYXGFeWF9qc3aDh4aJioyQkZKVkZWUj42Xlotxal1XYFtWSEtNTktMVF9xeYKHhoaDe356eHZqbHNsaWRjZ2ReYGhwbGVlWmBviYuGdHV5c3WEkZSQlZKPl6CObGViamldUktJUFJTT1dmb3l3eG96fHd6g4d6dICIgnd0cWhrb3FqcG9qYFtYYm12eGBnZWtnZmtrcXd/hIaPkIBza2JWWltVVF1ZXV9pbHB0YVVTXWlra4CGfXuLhoR9hX51eoqNfHJ2d3VpWl5cX2BaX2NlbG1xcm1zbXRybHt/d2deXm5zV1RbXGNgZ3BmYUxESFBcYWF6eGZzfoGDhIuAgoOJkId9e4KAZl9XYW1gWWZqanZzdG9nbmdobHB8eXRoamhwamt0bnNwc3d1cndiUE9RUlRVV1p7fXl8eHqEhISNl5aRjIKBfnNvbGlvZ31+f3p3f3p3bW9we3t1b3BoYWBrb15cb3B0eXuAgoODemtpbXJjaWhxeoCCfXV9jY+Dh4aPh4J+enh8eH16eoF9e3t3e3x7dG9tcXF5d3FubmdwdGxobnJ2dX16goKBfHl5eHlvb3R6fIOAfn99goiRg4KDgoB6dXJxfH56dHp4dnN6eHB2d3pyb3d4d3t7eYB6e3t9gH99gHuBgX15fX6AgYCFg4J4f4GCfnp0dnx8fnlyenmBgn59fX93eHZ4eYCEhn+DfHF6d3ZzeHh9gH+BfIGCgoSHioiCh4eAd3l7fH6BgoOLioaCgYGBf3l5eHNyd3l8fomGgoKCiYR7fXqChYWCiICJhYOCgIeMiYuNjYySkJCSkpGVmZmWlJaVl5SUj4aBfX+FgoF9fIOBgYB5e3iCg4GNjYCAhnt3f35+foGCgH1+fnx/gIKCg4WJkI+YmpiZmpaXnKCfoaeurayprKWjl5GQjY2NiYSDgYKGhISGhYeEiouIhoOFhIODgXZ1eXx9foCDg4aNornEzM7a3+Tm7ejr7+fh5+fZ2djY19nRwrmuraWVi4iHhYSCg4ODf4B/gICBgoB+fn17dnc=","Mercury":"paWgn6GbnZqgn6CfnqCioqGdm5ufnqGfnZyampqaoqOeop6dm5udoJ+fnZ+eoJ+fn5+ioqGrsrCyr7CuqKOjpY+MjIyWlpWTjYiJkI2NkpSWlJahpqenq6Sjn5iWkpWYnJ2Zl5iTjI2Oj4+PkpaYkpKWlZmXlZSboZqdn52Tk5OEhoqShYCDgX6FhouRlpmbn52bl5aUmZ2hnaOhmaGhoKKel5iZk5CSk5SSjo+TlZaWlZeWoKGlnpKNjomEiYWEf4mRfHl7i5WZlJOXlJScmpqZm5+YlJWVlZeXmJqVm56en5+gnJaYmZ2Yl5iamJeWlJiYl5yajpSKio6JhoWDgYyNjYODh4yYlpOak5WblJGSlo+JgYSEi4mGiY+YlpabmpqdoaSjoZ6dmJufnZ6WlJKQlpiQhIaHj42SjIWCgo2Mi4WOhoWIi4+Tj46UkI+JgYOCgHt+hYmSi4qJhI+Znpmcn5+em5+gmpaWnJeXmJiZl5iKhX53foeMiYyQhoGJhYJ+hX58e4qHioWGkYN9cnV5gIFwcXyMi4aQj36KkY6Ym6CdmJWRlZWVmpyWj4eRlpiUiIB3dXR7hX+BiHmIiYaDgYeHgX2GiIqAjIZ+fXNxeHt8eHF2fIeChYaIi5GPjJOXjo2HjqainJ+imo2EiJORjoN7eHt+foWGjZKRjZSNhIKCg4J/foyHipR+d3p1eHh4fnp6eHiAg4SLjZWXj5WSkJGGiZabnpCdppigiYqPiol/d3h1goWLnZeWmpygkIuFfICGf42bl5aJe3p8e3+GgIN/g4d8g5GOjJKZnZ6fpIuKfoGVin+Cm8Cfo5GVmpuUh3yJfYWFl6Gdn6OdqYuJgHh7gHiImYeCgXpzdnN5foCGi4R9f4OEipaVlYyFlJl+in6Af32IeXeTo5uRoKGomJWQj4l1eZWqqa+gj46EeXN+hn52fn2MgYV5ioqGe3l7go2NfX+Fh4yan5eHgouKhJCFhnl+fG1whJmQh4ORnp2dm5eDe3eOoJWakpKPf3x9fIl+eY2GiH+AfIeAjIN6f4SHg4J+gIWHlpyRgomLg5KFgYp2cHWBe4yAhpOSmqGcl5qVioB9g46OkJOTi4aShYGKhoyKh35/hoCHgpCQhH17eXp8iIKGkJOdiH6PgoSLmImTg39wdoiWgYmLjKKgmaSlp5iMe3mAiYuKhIePkImIhZSSg3+Ff4p9hoaQj4iJf3p6e3+MkZCSkIJ3eXyFhIqLnJKId257lpOQio2OlJakrrCzkoyAhoaLiYOEf4CDhX6Lg3x5g4uHhoaPmIuLjI6EeH2BgZiQlJCEeHl5eoGEhYqBd3pqco6ioZGHfI2LmJmeloyGfoONmYuEgYN8enl5g4eBdXuEipaSlZCDhouKgYB/fX+MiIySiYWJenh9j5CGe3l+f4F8kZOFenqVin2MmImUg4GHg5Ocg3+AeW1tcH+EeW94fIibnpKKhYmGf4R8en+Mk6qIgoKFfIB9e4KmnIV/eXl4gnuAfXV7dYSInayYjZKDgoaSkoqDgmp1cHZ0fX12dnaCl5+GgYyOiIF8c3mHk460joJ9gXZ2dHqMop2LgHZte3t7eXp/d3F/iYqSiX98hoJ+goJ+fo51bXBzdHl5d31/c4KRhIOMh3yGeHJ7hH2OjoiDfX54enVxg4WPh4h/d358hHh6c3Btd46TmoF9fIF6enuAgoR4c2prd3R+hH58eG50d4ODf4B2e355fYKCkYODgHx6gX+GgoJ0fniAfYB+h3uDdGlranWPoKKIf4CJeXZ2enN7c39+cnZ0fJSMenZye3J5gISKg4uJeICEeoV+gn6GfH5/kpSDdXuEf3qBfndveHKAemR9iZCNenFwbGhncG1wb3V5fnh1cnN/e311e4B6d4yWg4aQi3p0d3l3e3V3dnBweY6TgXh9f4WBbXVubmt6gXFqd4V8eXluY1xjY2hobnRsb355gIh6eH2KiIiIgICIin5+h4F7fHRycG9zZmxxaWVna2lwcnZ2dXZ0b3F1aHBra2tqcmtyaVhZXFtjX1xja3GBcG6Gg3l9foeLkIaCkI2Mj3t2enyDbmNnY2lvcWhfZGVfc2xwbGtzd3JudGhuam5sb2pocWReWWBhZl1keGxscmdogn52enuDiImGfIGDgoV6dHCAkXFncmlubmxtaGhpanFtdHN0eXFub3FwbW9wfH9zY19gX2hfX2BmcHBnZ2tla3Z1fniBgYKMjYyGgYKAcnFueXZsdn5ua3B1hHl6a2NtaG1rbG9yen6BeXl3c3t3d3RuZ2JnZWtscmxqaW1vZnR+fYaIiY6LkZqSh4F1cHV4fHdyb210bXd1d4ODiH1taHFva211c3p+goB7dnV3f35+dXBsdW1qc3hsZm91dn6Njo6PjIqHi4SJiYB6eHqBfoqCf3hxcGtxbHCAgXl0bWppcHN4fX16e35+gXx8f31/eXl6dnJ2dHN5cnGAhIyMj46Vl5KJj5GLkIWCeXRzeH12c3h2e3d7fXt7fn9/fXN3eXN5dneAe3l7fHd5d36IjIiDiYN+gn16fHx/i46Oj42Ji46Pi5CQjIaTi4mLhYWNjYaOjoqQi4aIjIuKh4aHhISJgYaOj46Fi32AfoWHhI+LjImGhY6KiYuLhYmNjoyLi46Mjo+Li4mMioWIiIaFhoeKiouKiImHhoeHhoaFhYaGhomJi4uHhoSKioqOjoyLjI6OjIuQjouHhYc=","Venus":"f39/f39+fXt7e3t6e3t9e3t8fX19fX1/gYOBgoKDgYB/f4B/f4GBgH5+e3t9fn5/fn9/gIGAgH9/gYGBgH+AgYB9e3p/gIOEgn16eX56ent3eHZ3eXx+hIeHiIaHhoaHg3t7fX19fXx/fn9/f4CAgoWIiIWFhISEhIaAfHt9foJ8gIN/gIF9fX9+goKDgXx2c3Z7gIaDhYqIiIiKjpKUk5GOjIiEhIGChoyCgYN8foqHioWBgoWBgYB9fXFrcHV5d3p4fIR+fH9/fHyDh4J/gICBg4N/goaDiYh8hpGRkJGVlpKHiIKCg4SJiYaDgYaHg4WEhISAgX17enRlZ3F0dmdmbnRvbXV5fIWCfXt3dnd+e317c3RzcISFe4qQkYyRkYiEiIF/gHx9enZydm57f4KBe3+AfXt2dHRzb2hgaGthVFxiZGhwfX2Ce3l1cnJ2enyEg4OEgoCJg4eGhX6HiX+Df4FvZWNtcGxxb25yeHltbG5weHJoaGhgX21yXmdhVFVjZmxtc35/e3d4amx8dHh+hoaJiIuDiHZ5fXmJkIaGg3p1a2FpZWNtc31+f4B9dHRybmpqaWdpa3V0b2tmWWBdaWptc3R7eXZ+fn98eHOAhYOCfoGAg4WHkY2AjWx5hIZ9eGteaVxmbH95g4R5aGx2a2pgWmBeZHtucHJ0a2VpZ29vbmx9k5KGgmp0bXNxhYOQh4SJiH+AhYqJlY15Z32DgoNnZmpjYW55hYqcmWZXbXN3c1NpcFpaZmlgdGlpb3CAb3B9lZWUjXd5fXp2ZXF0d3t/f4R8fYKFiX1ofZuHgop4ZXN4amdziJOgp4hpaGtzhIBoXmRkXlZraGBuYGltaG+RqaOSpIuYpqiPbV5tfn5yeIRvhJGGcWtcV46ph4mBWFVyfXx2b3RyeoyThYt3iXx0dH9qaGBZeF5jd2mDjY6aqY+Dr7Opo6melG5bboCHhYdzdHqCfHJqal2WpZWTd1xkhY+Cg4Z1b3SBhoWSjXyDh4iRgWxrYVRla4WTlMGwrKeotK6vt7WaaImceX6EgXRoU3h2Wml5f454gJqIhY93fZWMdYqXj2+RpISAd3WbloygnIiLhYp0aVyll7qhl6q+u7myzs2upae9s6SSmY+FiIKIcFVoeouchGFofIKGiY+RkY2XmpVzfLWzgW2AjbSakpWnoZObfV6Nv7elfXmKl5nCy9W+vrSvxtfR18mvl5ack4Zwdn2ChHdpfIqJgoSUlpWSmoSgqIW0qYKGf4WUh4CNrLCgop6VxZuYgJyLen6JqK7LybGalLPV1c62pX5/i4eDfoFsdW50gIyViXmOlJmfkJaUqZ+tp6ObhnWLmJicnbC1ubvHush7aIeQkpGBkY2ZsbCqpYyfvLKXio+Pm4N2cYR9eXl5gYuTenR7gYqKlpuTm6mor4yce4N1h5aMm6eurq2wz9OfgH6HmZ2Rlo+OkpuaoJSBd5GCb4RkVnBoYXl7bnVjYXmOinVwkIOUh4ePlpKpn5iXin2Dg4ClmYOqsqu0p7PJnqmXlIqDj5SIcISDh4GAc3J+dnOEZUpiY2Rzb3eCanaSiW50eXaLkXx6jJapp6GNo5GGeX2Vvrezt6+tj4yptrORh5R7fniZcEZMcHZla1BVaWBsV11ZZGpoXk9ndnBtiXxmcIeGkYhdcIWPlqOnlqmQnJ+gr6qEqsG+tmCSpam6s5OekI2BkGlYTVx7dXhdYGRfanZZVmtrYoB0cHpmaXp1YGx8g3tvbH+IkJGetKrKzq6qrqedkpufk41viZalrKqpmIqPlJV1aWF0jX2CemaFdYGPm1hsZmBrcHR0alVja11bd5SEZ36Di5aXo6ugyrq3rKSeo5yljIKXiJWYmaGhhZyUhYWKi3p3cX5yaH+FlIqenKSEaWBYY15tcHVtcHd9eHmIjoiFfX+MkqCekLGup5ySk5WZmJaTp5eRfoGXhomEjIN/eXVlZ3Nuamx+g4iNjX+XiXFocWp2dHN3g2l1gIJ2gYCGg4GNhpGZmo+JmJmLioiOmaCIkpmMipKFdWx2f4iDf21iVlltdGtuanZ6h5aSkoRle42PhYR9fX9xc4Jxe5WBgH+DhYR7hoeJhoiXjYSEiImGiY+bj4yGal9TbHl1b29lXnR6cGhhXmp2fHuHkIp8dYWcmpOJioyXh4N3gH+Si4J6eH9/i4J+fYJ6dWxxeG5kdG1rf42OkYNia3B4c2xeXlhzXV1iamR6e3N3dX11cHFxgXp2eYmLpaCUiIOIjot/d36CiImHhnp1Y1hfanJydYKCdH2CjIePgId7c29qX2NdXFZwfW15enxzdnJzeG9zfIaBfoeKlp+o29utl5CJf32DhpiLfWtsZW9xb3p4eoCGi4aEf3qIh4WEcmlpbGxlW15ve2lpZ398cnJ3gJObnZuWkZCRkZGbnZyZjZKMmIN9hqaYiXZsanODfXhyd4N7dXN5dX16goh8bHBqYWNna25jX2BgYGFmcHJzdoKBf4WFiYZ+enh7f4d1cHB5g46TkYl+gn91eHd1cn2Bc3R+dnByb32Df4N3a2ZkaWtpb21wbWxra29scX18foaPin97fXloYmRjZ2x1dW90enl3eW9hU1dlZ3JsaGxsbnN6g358gnt3f39/gYSCcnV2dHN0c3Jzd3d0c3BxcG9ydXd6e3x6enl8f31+e3p8foCAfnx8fHt5dnV3d3h1dXd4d3Z3eHh6eHd2c3Z3dXI=","Sela":"cXd9eXp6dXZ4d3p4dnJvb2pqZGNsb3B1eHl+fHl2eXhtbmtnam1xcnZ2dHV0dnd6eHZ4enl8e3t8gIB8en98bFx5d3p7d3+Ce4B/gH5+e3t1cWhnXWFle3tydHiAfYB4boV+fXeBfHl3eHZ2d3Vzd3h0cnRwdXJzd3uAhIGEdWB7f3p9f4N/fXt8gH57eHZ4dnxebWp3YEl+eXx1d3l4f2dfc2RWb3NrW2BmbWxoam9sbW9wb3x/fXt3dW16aV51dHp4e3x6eXx4enV5foF9cYF2ZGhfaX1QY4CEa2NbbHBrdXN1dnd+fn99e3p7fHp8eXFzdXl+amptdXt1X3h5cmt0dnh0c3p+d3V4d25weHZvcnNfcHZtcHBqd3dobnBzb3V0b3Z3eX58e36Ii4+Khnx6dHN2bmVndGtsfXl5cXBwdHdydHl/fXl3eW5jYWxrcnB7cnBybmtsbWh8fG9wb251bG9zdX14b2pueoOGeoZ4dHR1c2locHuQcHh6eXRrdXh3eHt/f3x3d3prVWVyc253enh2dnJycXFvd3NubnFzbW9zdnKEfWpnaG9wc3N5dHJucHBrbXJ5f3l4eHV2dHt4fYCAgoKDaXRnYmx4eHN5fHZ6en1+dXJ2cHp1em9tbHBvc319eXhwcG90d3d0eH1tb3VmZ3J1g3lzfXNydHqFe4F8eIF4cldlZnV3enl2cG1pbnyAfnF5iIVxZ05TW0w5Q0lNXoB5cHJvdXd6dn53enV4a2x6dH2efHt3dXiBdn9tY3VraHF5enV5d3Z2c3NycHp4em1jc3VmcHR1c3V5cltpXWR8dHN3b3B5end8enp6cYJbdnNvcYJ4dmxubYODan1veXF5gIN3eXx3cW1vcHZ5eHp0YUg5W3NdaFpmcnp6ZGxiTlB5fXt8eXN0dXN8gHx4a3SDcXJwbXGAhYR2dHiSenpxeHx5dG96cW1rcXZ6gIB8eVYwNkNGQEU/RHZ7aT09QT9jd4B6gHl3cXJ3e32Bd3aDgGtkZmR2f4KAgYh4kHhzcXp+fXB+em9paHh+fn57fnhZL1VhOTU4OT5gg3lePUA/dFNPa3l5cHd2dnV+d3p7eXtzeW1zdYGEgYB/do9pc3x9fXR2hn5sZmhpcnd/eHV/WzZVZTMzM1BLX357gHFlQz84NTZfeXt+d3N0dXRwb3t7ZXBtc3Z8fnx8dnNzaXV/e3l+hYSDemtrbHRzdHBxczkvRG5HNkJwb199d2ZweGs6NjQ1Wnt7d3NzcnFyb3F1bmZrcW53eXZ8cHN5b3F6f32HhIl6dn9tbnV7dnl+cmgyNDhNcXB2fFhWd201OlVmNjMyM2d4dXNvdnF0dnRzc3Ftb25zeYGDfHZ7c3B0eYOAh4Z8c3Vtcn54g4Z2e31PNzw4Lzs+O2FsfoBpOzY3RzQ0NTtzcXl0c3dvdnl/c3J0bnR1eHmCfXx+gH54dHV8eHuDe3pzb3R9gYh0dHh9OzY4MzQ4XWxPVWSDcjMxM0QzMzFad3x5dnl+c3p3eXBxc216end+gXh1fHx+fXd4c3d+d3p5f3d4gIF5eXl9fjk2ODY7O1xiXDMvSFUvMDFBMTBAcHx1c3d9fHl3eXtwcXF2d3l4dYJ6d3l9fnp7dnJ2cHRsdHl1dH+Af4J9hoJNNTQ3ODgvWE0uLS8vNTYzQTIzVG14eHV2d3h3eXx7cXN7dnh/cWx2cnN5ent7dXZ1cnB6b29ydXV/fX+AiYGBZzQzNDMvMDdAMTo3MjE2RkM4QGN0endzdHZ5dnmAfHh2dXV9gXVwfnJ5eHV8fXt4d3R9bW5ydnp4fHuAe4WFf3E2MTIuLTM0MDE2MTUrLEhBVm51eH18eHR8fnt7fn15eXZ6goJ+fXtwW3R2d3p1dnJ1eXNvdnh2d3d+fXp8enpxTTAsLS4rMTIvN0I/O1lxcXB3dnl5eXd4e3lyc3h7eHZ5enp8f4F4fHN2dG50d3V0dHFyb3N0bnZ6eXh0dW1sb2dWPicoLysrNVxrZXV5d396dHVtdG1tcHVucXBtbXJvfHZ1f3yBdnl1bWlkb3Vub21maWlqamZqbW9wcW1rbGZlZmJdUD4tLUdva2ZtbW5ycnFtbGpmb2xib3FrZWNrbndrdHdqc3l1dWlnZWJkaGlbXlpdYGNnampnaGhgXmFbWlxcWFZbXl5kYVFbXWBbYF9gXmBfYmVgXmZnY2NkZ2NsaGxsamtua3FeYV9eWV1gWlhbXV9aXmJiYVtcVVlXV1dUVVhZW11dWldWWVpaXFtZWFpbXl5jTl9YZWJeXVxdV1hlamZmY2BfWFZXVFpYU1RRV1paVExUVlJTUE1OUFJPSkpSVVRXWFdYWFZVWFpaW15dV1dXVVJWXFVWWU9VVFxaXVZjX11ZWEtKSUtJT0xLUUtJTklIRUVJSURGSElJREVCS0xNUU9TU1RSUlJQUFJZVlNPT0xNTE9PS0xJSklES01NTk1RUlFPRkJHSUlOTkpERUNCQEJBR0lLR0VDRD5CRkdESElHTE9UUlFPUEtMSEdIR0RFQ0ZJR0ZJS05VS0BFQUdHTEU+RD9EQT4/QT09P0E9Q0ZCQT1AQURBREVAREFFQj4+QT8+Oz5APj09Pj4+P0BAQEFBQkFDQ0JEQUBAPkM9RURAQTw4PD4+PDg2OTo8Pz4/PT09Ozs6O0A/QUFBPkA/P0E9PDs8Ozs4ODg4ODk6Oz48Ozw+Pj08OTg3ODw9Ojg3Njg=","_earthWater":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwP9MT/AAAAAAAAAAAAAAD+3////88AAAAAAAAA8A8A/v//7z8A/wEAAMAPAMAPAP////cAAMDBPxgAAAAYH4D/P+AFAAAAAAAYAAAAOBz4+R8AAAAAAAAAHwAAAC8+/v+HAAAAAAAAAB8IAMCP//7/wwAAAAAAgOF//gCAD/z/v88AAAAAAPz8//8BAAj4/x9nAAAAAAB+/v//AwAA8P8/AAAAAAAA+P///wcAAOT/fwAAAAAAAPz///8PAAD8/38AAAAAAAD+////DwCA//8fIDwCAAAA+////w8AwP//H14ABAAAwP////8PAOD//x9/AQQAANj9////HwDg//8/8B8AAABY/P///z8A+P//H0AOAAAAuP////9/APv//w8AAAAAAPj//////+D3//8HAAAEAAD4///////j////AwAA4AAA/P//////4+7//wMAIOCBAf///////we+//8DAEDww8H///////9//P//AwBA/OOH//////////3//wMAAP/nh/f///////8b/P8HAAD899//////////D/j/DwAA/O/37////////w/A//8HAP7/6/z///////8PgP//BwD//2f8////////BwD//weA//9veP///////wcA+P8PwP//z/Pw//////8HAPD/D8D//z/+4f//////DwD4/x/A/////+///////x8A/P8fwP///z/7//////8fAPz/D8D8//8P8v//////fwD8/w/g/P//B/D//////38A/P8fYP7//wHg//////9/AP//H2D+//8AwP//////f4D//x/w////AID//////3/A//8/+P///wGA//////9/wP//P/z///9hwP//////P/D//////////8H//////z/w///////////jv/////8//P///////////7//////P/7////////////v/////z////////////////////8f////////////////////P////////////////////3//////////////////////////////////////////////////////////////////////////////////////+f/////z/2OO//////////j///8nAAwAAID//////x/4/wcAAAAAAAAA8P//AAQA+H8AAAAAAAAAAPj/AAAAAIAPAAAAAAAAAADEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}</script>
+<script id="seCore">/* Super Enhancer core: planet "vision" (analysis + description) and the enhancement engine.
+   Pure JS on typed arrays: runs in a Web Worker, on the page, and in Node for testing. */
+'use strict';
+var SE = (function(){
+const PI = Math.PI;
+const clamp = (v,a,b) => v<a?a:(v>b?b:v);
+const smooth = (a,b,v) => { const t = clamp((v-a)/(b-a),0,1); return t*t*(3-2*t); };
+function lum(r,g,b){ return 0.299*r+0.587*g+0.114*b; }
+function hsv(r,g,b){ const mx = Math.max(r,g,b), mn = Math.min(r,g,b), d = mx-mn; let h = 0;
+  if(d > 0){ if(mx === r) h = 60*(((g-b)/d)%6); else if(mx === g) h = 60*((b-r)/d+2); else h = 60*((r-g)/d+4); }
+  if(h < 0) h += 360; return [h, mx > 0 ? d/mx : 0, mx]; }
+
+/* ------------------------------------------------------------ filters */
+function blur(src, W, H, sigma, wrap){
+  if(wrap === undefined) wrap = true;
+  const out = Float32Array.from(src); if(sigma < 0.3) return out;
+  const r = Math.max(1, Math.round(Math.sqrt(sigma*sigma+0.25)-0.5)), n = 2*r+1;
+  const tmp = new Float32Array(W*H);
+  const ix = wrap ? (i => ((i%W)+W)%W) : (i => i<0?0:(i>=W?W-1:i));
+  for(let pass=0; pass<3; pass++){
+    for(let y=0;y<H;y++){ const o = y*W; let s = 0;
+      for(let i=-r;i<=r;i++) s += out[o+ix(i)];
+      for(let x=0;x<W;x++){ tmp[o+x] = s/n; s += out[o+ix(x+r+1)] - out[o+ix(x-r)]; } }
+    for(let x=0;x<W;x++){ let s = 0;
+      for(let i=-r;i<=r;i++) s += tmp[clamp(i,0,H-1)*W+x];
+      for(let y=0;y<H;y++){ out[y*W+x] = s/n; s += tmp[Math.min(H-1,y+r+1)*W+x] - tmp[Math.max(0,y-r)*W+x]; } }
+  }
+  return out;
+}
+function boxr(src, W, H, r, passes){ // box blur with an exact radius, wrap in x
+  let out = Float32Array.from(src); const tmp = new Float32Array(W*H), n = 2*r+1;
+  for(let p=0;p<passes;p++){
+    for(let y=0;y<H;y++){ const o = y*W; let s = 0; for(let i=-r;i<=r;i++) s += out[o+((i%W)+W)%W];
+      for(let x=0;x<W;x++){ tmp[o+x] = s/n; s += out[o+(x+r+1)%W] - out[o+((x-r)%W+W)%W]; } }
+    for(let x=0;x<W;x++){ let s = 0; for(let i=-r;i<=r;i++) s += tmp[clamp(i,0,H-1)*W+x];
+      for(let y=0;y<H;y++){ out[y*W+x] = s/n; s += tmp[Math.min(H-1,y+r+1)*W+x] - tmp[Math.max(0,y-r)*W+x]; } } }
+  return out; }
+function otsu(L, mask){
+  const h = new Float64Array(256); let n = 0;
+  for(let i=0;i<L.length;i++){ if(mask && !mask[i]) continue; h[Math.max(0,Math.min(255,L[i]|0))]++; n++; }
+  let sum = 0; for(let t=0;t<256;t++) sum += t*h[t];
+  let sB = 0, wB = 0, best = 0, thr = 128;
+  for(let t=0;t<256;t++){ wB += h[t]; if(!wB) continue; const wF = n-wB; if(!wF) break; sB += t*h[t];
+    const mB = sB/wB, mF = (sum-sB)/wF, v = wB*wF*(mB-mF)*(mB-mF); if(v > best){ best = v; thr = t; } }
+  return thr;
+}
+
+/* ------------------------------------------------------------ crater finder (from Texture Studio 8.3) */
+function detectCraters(L0, W, H, P){
+  let w = W, h = H, L = L0;
+  const Ls = blur(L, w, h, 0.9), N = w*h;
+  const cl = new Float32Array(h); for(let y=0;y<h;y++) cl[y] = Math.max(Math.cos((0.5-(y+0.5)/h)*PI), 0.15);
+  const gE = new Float32Array(N), gN = new Float32Array(N), mg = new Float32Array(N);
+  for(let y=1;y<h-1;y++) for(let x=0;x<w;x++){ const i = y*w+x;
+    const e = (Ls[y*w+(x+1)%w] - Ls[y*w+(x-1+w)%w])*0.5/cl[y], n = (Ls[i-w] - Ls[i+w])*0.5;
+    gE[i] = e; gN[i] = n; mg[i] = Math.sqrt(e*e+n*n); }
+  const LATMAX = 66, yLo = Math.floor((0.5 - LATMAX/180)*h), yHi = Math.ceil((0.5 + LATMAX/180)*h);
+  let t; { const sm = []; for(let y=yLo;y<yHi;y+=2) for(let x=0;x<w;x+=2) sm.push(mg[y*w+x]); sm.sort((a,b)=>a-b); t = Math.max(0.6, sm[Math.floor(sm.length*0.72)]); }
+  const rMin = 2.2, rMax = Math.min(h/16, 80), radii = []; for(let r=rMin; r<=rMax; r*=1.13) radii.push(r);
+  const K = radii.length, acc = [], stp = [], aw = [], ah = [];
+  for(let k=0;k<K;k++){ const s = Math.max(1, Math.floor(radii[k]/5)); stp.push(s); aw.push(Math.ceil(w/s)); ah.push(Math.ceil(h/s)); acc.push(new Float32Array(aw[k]*ah[k])); }
+  for(let y=yLo;y<yHi;y++){ const c = cl[y];
+    for(let x=0;x<w;x++){ const i = y*w+x, m = mg[i]; if(m <= t) continue;
+      const ux = gE[i]/m, uy = gN[i]/m, wt = Math.min(m/t, 4);
+      for(let k=0;k<K;k++){ const r = radii[k], s = stp[k], A = acc[k], AW = aw[k];
+        for(let sg=-1; sg<=1; sg+=2){ const cy = y - sg*r*uy; if(cy < 0 || cy >= h) continue;
+          let cx = x + sg*r*ux/c; cx = ((cx % w) + w) % w;
+          A[Math.floor(cy/s)*AW + Math.floor(cx/s)] += wt; } } } }
+  const cand = [];
+  for(let k=0;k<K;k++){ const A = acc[k], AW = aw[k], AH = ah[k], s = stp[k], norm = 1/(2*PI*radii[k]);
+    let mean = 0; for(let j=0;j<A.length;j++) mean += A[j]; mean /= A.length;
+    const thr = Math.max(0.55, 3.2*mean*norm);
+    for(let yy=1; yy<AH-1; yy++) for(let xx=0; xx<AW; xx++){ const v = A[yy*AW+xx]; if(v*norm < thr) continue; let mx = true;
+      for(let dy=-1;dy<=1 && mx;dy++) for(let dx=-1;dx<=1;dx++){ if(!dx && !dy) continue; if(A[(yy+dy)*AW + (xx+dx+AW)%AW] > v){ mx = false; break; } }
+      if(mx) cand.push([ (xx+0.5)*s, (yy+0.5)*s, radii[k], v*norm ]); } }
+  cand.sort((a,b) => b[3]-a[3]); if(cand.length > 24000) cand.length = 24000;
+  const samp = (x, y) => { y = clamp(y, 0, h-1.001); const x0 = Math.floor(x), y0 = Math.floor(y), tx = x-x0, ty = y-y0, xa = ((x0%w)+w)%w, xb = (xa+1)%w, ya = y0*w, yb = Math.min(h-1,y0+1)*w;
+    return (Ls[ya+xa]*(1-tx)+Ls[ya+xb]*tx)*(1-ty) + (Ls[yb+xa]*(1-tx)+Ls[yb+xb]*tx)*ty; };
+  const NA = 36, CS = [], SN = []; for(let a=0;a<NA;a++){ CS.push(Math.cos(a/NA*2*PI)); SN.push(Math.sin(a/NA*2*PI)); }
+  const ring = new Float32Array(NA*6), RHO = [0.3, 0.55, 0.82, 1.18, 1.45, 1.8], tmp = new Float32Array(NA);
+  const med = (arr) => { tmp.set(arr); tmp.sort(); return tmp[NA>>1]; };
+  const eA = new Float32Array(NA), bI = new Float32Array(NA), bO = new Float32Array(NA);
+  const test = (cx, cy, r) => { const c = cl[Math.min(h-1, Math.max(0, Math.round(cy)))];
+    for(let j=0;j<6;j++) for(let a=0;a<NA;a++) ring[j*NA+a] = samp(cx + RHO[j]*r*CS[a]/c, cy - RHO[j]*r*SN[a]);
+    let mean = 0; for(let a=0;a<NA;a++){ eA[a] = Math.abs(ring[2*NA+a] - ring[3*NA+a]); bI[a] = Math.abs(ring[a] - ring[NA+a]); bO[a] = Math.abs(ring[4*NA+a] - ring[5*NA+a]); mean += ring[4*NA+a]; }
+    const E = med(eA), B = Math.max(med(bO), 0.6*med(bI)) + 0.8; let cov = 0; for(let a=0;a<NA;a++) if(eA[a] > 1.2*B) cov++;
+    return {E, B, cov: cov/NA, mean: mean/NA}; };
+  const sens = clamp(P.detect == null ? 0.5 : P.detect, 0, 1)*0.6, kE = 2.3 - 1.1*sens, kC = 0.62 - 0.22*sens;
+  const acc2 = [];
+  for(const [cx0, cy0, r0] of cand){
+    let best = test(cx0, cy0, r0); if(best.E < kE*best.B || best.cov < kC*0.8) continue;
+    let bx = cx0, by = cy0, br = r0;
+    for(let it=0; it<2; it++){ const st = br*(it ? 0.06 : 0.14);
+      for(const f of [0.9, 0.95, 1.05, 1.1]){ const q = test(bx, by, br*f); if(q.E*q.cov > best.E*best.cov){ best = q; br *= f; } }
+      for(const [dx, dy] of [[st,0],[-st,0],[0,st],[0,-st]]){ const q = test(bx+dx/cl[Math.round(clamp(by,0,h-1))], by+dy, br); if(q.E*q.cov > best.E*best.cov){ best = q; bx += dx/cl[Math.round(clamp(by,0,h-1))]; by += dy; } } }
+    if(best.E < kE*best.B || best.cov < kC) continue;
+    { const c = cl[Math.min(h-1, Math.max(0, Math.round(by)))]; let n = 0, sr = 0, sr2 = 0; const pr = new Float32Array(NA), ps = new Float32Array(NA);
+      for(let a=0;a<NA;a++){ let bestD = 0, bestR = 0, prev = samp(bx + 0.5*br*CS[a]/c, by - 0.5*br*SN[a]);
+        for(let j=1;j<=20;j++){ const rho = 0.5 + j*0.05, v = samp(bx + rho*br*CS[a]/c, by - rho*br*SN[a]), dv = Math.abs(v - prev); prev = v; if(dv > bestD){ bestD = dv; bestR = rho - 0.025; } }
+        pr[a] = bestR; ps[a] = bestD; }
+      const sorted = Float32Array.from(ps).sort(), thrD = Math.max(0.35*sorted[Math.floor(NA*0.75)], 0.25*t*0.05*br);
+      for(let a=0;a<NA;a++) if(ps[a] > thrD){ n++; sr += pr[a]; sr2 += pr[a]*pr[a]; }
+      const m = n ? sr/n : 0, sd = n ? Math.sqrt(Math.max(0, sr2/n - m*m)) : 1;
+      if(n < NA*(0.6 - 0.25*sens) || sd/Math.max(m, 0.1) > 0.11 + 0.1*sens || m < 0.72 || m > 1.3) continue;
+      br *= m; }
+    { const c = cl[Math.min(h-1, Math.max(0, Math.round(by)))]; let ix = 0, iy = 0, ox = 0, oy = 0, im = 0, om = 0;
+      for(let a=0;a<NA;a++){ const vi = samp(bx + 0.55*br*CS[a]/c, by - 0.55*br*SN[a]), vo = samp(bx + 1.4*br*CS[a]/c, by - 1.4*br*SN[a]);
+        ix += vi*CS[a]; iy += vi*SN[a]; ox += vo*CS[a]; oy += vo*SN[a]; im += vi; om += vo; }
+      const mi = Math.hypot(ix, iy)/NA, mo = Math.hypot(ox, oy)/NA, dot = (ix*ox + iy*oy)/Math.max(1e-6, Math.hypot(ix,iy)*Math.hypot(ox,oy));
+      const step = Math.abs(im - om)/NA;
+      if(dot > 0.35 && mo > 0.6*mi && mo > 0.35*best.E) continue;
+      if(step > 1.6*best.E && br > 8) continue; }
+    acc2.push({x: ((bx%w)+w)%w, y: by, r: br, s: best.E/best.B*best.cov, E: best.E, mean: best.mean}); }
+  acc2.sort((a,b) => b.s - a.s);
+  const keep = [];
+  for(const q of acc2){ let ok = true;
+    for(const p of keep){ const c = cl[Math.round(clamp((p.y+q.y)/2,0,h-1))]; let dx = Math.abs(p.x-q.x); dx = Math.min(dx, w-dx)*c; const dy = p.y-q.y, d = Math.sqrt(dx*dx+dy*dy), big = Math.max(p.r,q.r), small = Math.min(p.r,q.r);
+      if(d < 0.6*big && big/small < 1.9){ ok = false; break; } }
+    if(ok) keep.push(q); if(keep.length >= 6000) break; }
+  let sx = 0, sy = 0, sm = 0;
+  const list = keep.map(q => { const c = cl[Math.round(clamp(q.y,0,h-1))];
+    let ax = 0, ay = 0; for(let a=0;a<NA;a++){ const v = samp(q.x + 0.6*q.r*CS[a]/c, q.y - 0.6*q.r*SN[a]); ax += v*CS[a]; ay += v*SN[a]; }
+    ax /= NA; ay /= NA; sx -= ax; sy -= ay; sm += Math.sqrt(ax*ax+ay*ay);
+    const fr = clamp((q.E/Math.max(q.mean, 25) - 0.025)/0.14, 0.12, 1);
+    return { u: (q.x+0.5)/w, v: (q.y+0.5)/h, r: q.r/w, fresh: fr, score: q.s }; });
+  const cons = sm > 0 ? Math.sqrt(sx*sx+sy*sy)/sm : 0;
+  const sunAz = (keep.length >= 6 && cons > 0.3) ? ((Math.atan2(sy, sx)*180/PI) + 360) % 360 : null;
+  return { list, n: keep.length, sunAz };
+}
+
+/* ------------------------------------------------------------ geography words */
+function lonOf(u){ return u*360 - 180; }
+function latOf(v){ return 90 - v*180; }
+function fmtLat(l){ return Math.abs(l) < 0.5 ? '0°' : Math.round(Math.abs(l)) + '°' + (l > 0 ? 'N' : 'S'); }
+function fmtLon(l){ l = ((l+540)%360)-180; return Math.abs(l) < 0.5 ? '0°' : Math.round(Math.abs(l)) + '°' + (l > 0 ? 'E' : 'W'); }
+function latWord(l){ const a = Math.abs(l); if(a < 18) return 'equator'; if(a < 55) return l > 0 ? 'northern mid-latitudes' : 'southern mid-latitudes'; if(a < 72) return l > 0 ? 'far north' : 'far south'; return l > 0 ? 'north pole' : 'south pole'; }
+function lonWord(l){ if(l < -125) return 'far western'; if(l < -35) return 'western'; if(l <= 35) return 'central'; if(l <= 125) return 'eastern'; return 'far eastern'; }
+function place(u, v){ const lo = lonOf(u), la = latOf(v), lw = latWord(la), ow = lonWord(lo);
+  if(lw === 'north pole' || lw === 'south pole') return 'the ' + lw;
+  if(lw === 'equator') return 'the ' + ow + ' equator';
+  return 'the ' + ow + ' ' + lw; }
+function side(u){ return u < 0.4 ? 'left' : (u > 0.6 ? 'right' : 'middle'); }
+
+/* ------------------------------------------------------------ colour names */
+function colorName(r, g, b){
+  const [h, s, v] = hsv(r, g, b), L = lum(r, g, b);
+  const lw = L < 38 ? 'very dark ' : L < 80 ? 'dark ' : L > 200 ? 'pale ' : L > 160 ? 'light ' : '';
+  if(s < 0.1 || (s < 0.16 && v < 60)){
+    if(L < 32) return 'charcoal black'; if(L < 80) return 'dark slate grey'; if(L < 140) return 'ash grey'; if(L < 205) return 'silver grey'; return 'snow white'; }
+  if(s < 0.3 && h >= 12 && h < 60){ if(L < 70) return 'dark umber brown'; if(L < 130) return 'brown'; if(L < 185) return 'tan'; return 'cream'; }
+  if(s < 0.45 && h >= 12 && h < 50 && L < 175){ if(L < 70) return 'dark umber brown'; if(L < 120) return 'brown'; return 'light brown'; }
+  let hn;
+  if(h < 12 || h >= 345) hn = s > 0.5 ? 'red' : 'rust red';
+  else if(h < 24) hn = L < 110 ? 'rust brown' : 'rust orange';
+  else if(h < 40) hn = L < 100 ? 'brown' : 'orange';
+  else if(h < 52) hn = L < 120 ? 'ochre brown' : 'ochre';
+  else if(h < 68) hn = L < 120 ? 'olive' : 'sulfur yellow';
+  else if(h < 95) hn = 'olive green';
+  else if(h < 150) hn = 'green';
+  else if(h < 172) hn = 'blue-green';
+  else if(h < 195) hn = 'teal';
+  else if(h < 215) hn = 'cyan blue';
+  else if(h < 248) hn = L < 70 ? 'navy blue' : 'blue';
+  else if(h < 275) hn = 'indigo';
+  else if(h < 315) hn = 'violet';
+  else hn = 'magenta';
+  if(/^(navy|rust|ochre brown|dark umber|brown)/.test(hn)) return hn;
+  return lw + hn;
+}
+
+/* ------------------------------------------------------------ reference worlds (64x32 luminance, base64) */
+let REF = null, EARTH_WATER = null;
+function setRefs(fp){ REF = {}; for(const k in fp){ if(k[0] === '_') continue; REF[k] = norm64(b64bytes(fp[k])); }
+  if(fp._earthWater){ const by = b64bytes(fp._earthWater); EARTH_WATER = new Uint8Array(128*64); for(let i=0;i<EARTH_WATER.length;i++) EARTH_WATER[i] = (by[i>>3]>>(i&7))&1; } }
+function b64bytes(s){ if(typeof atob === 'function'){ const b = atob(s), o = new Uint8Array(b.length); for(let i=0;i<b.length;i++) o[i] = b.charCodeAt(i); return o; } return new Uint8Array(Buffer.from(s, 'base64')); }
+const W64 = new Float32Array(32); for(let y=0;y<32;y++) W64[y] = Math.cos((0.5-(y+0.5)/32)*PI);
+function norm64(a){ const o = new Float32Array(64*32); let m = 0, ws = 0; for(let y=0;y<32;y++) for(let x=0;x<64;x++){ m += a[y*64+x]*W64[y]; ws += W64[y]; } m /= ws;
+  let v = 0; for(let y=0;y<32;y++) for(let x=0;x<64;x++){ const d = a[y*64+x]-m; o[y*64+x] = d; v += d*d*W64[y]; } v = Math.sqrt(v/ws) || 1;
+  for(let i=0;i<o.length;i++) o[i] /= v; return o; }
+function ncc(a, b){ // best normalised correlation over longitude shifts (rotation of the map)
+  let best = -1, bs = 0; let ws = 0; for(let y=0;y<32;y++) ws += 64*W64[y];
+  for(let s=0;s<64;s++){ let c = 0; for(let y=0;y<32;y++){ const o = y*64, w = W64[y]; for(let x=0;x<64;x++) c += a[o+x]*b[o+((x+s)&63)]*w; }
+    c /= ws; if(c > best){ best = c; bs = s; } }
+  return { c: best, shift: bs*360/64 }; }
+function down(src, W, H, w, h){ const o = new Float32Array(w*h), fx = W/w, fy = H/h;
+  for(let y=0;y<h;y++){ const y0 = Math.floor(y*fy), y1 = Math.max(y0+1, Math.floor((y+1)*fy));
+    for(let x=0;x<w;x++){ const x0 = Math.floor(x*fx), x1 = Math.max(x0+1, Math.floor((x+1)*fx)); let s = 0, n = 0;
+      for(let yy=y0;yy<y1;yy++) for(let xx=x0;xx<x1;xx++){ s += src[yy*W+xx]; n++; } o[y*w+x] = s/n; } }
+  return o; }
+
+/* ------------------------------------------------------------ image quality (on the full-size luminance) */
+function quality(L, W, H){
+  // central band only (keeps big maps fast and ignores pole smearing)
+  const y0 = Math.floor(H*0.25), y1 = Math.ceil(H*0.75), h = y1-y0, B = L.subarray(y0*W, y1*W);
+  const b1 = boxr(B, W, h, 1, 1), b2 = boxr(B, W, h, 1, 3), b3 = boxr(B, W, h, 2, 3), b4 = boxr(B, W, h, 4, 3);
+  let e1 = 0, e2 = 0, e3 = 0; const n = W*h;
+  for(let i=0;i<n;i++){ e1 += Math.abs(B[i]-b1[i]); e2 += Math.abs(b2[i]-b3[i]); e3 += Math.abs(b3[i]-b4[i]); }
+  e1 /= n; e2 /= n; e3 /= n;
+  // noise (Immerkaer), from the 30% calmest pixels
+  const lap = []; for(let y=1;y<h-1;y+=2) for(let x=1;x<W-1;x+=2){ const i = y*W+x;
+    lap.push(Math.abs(4*B[i] - 2*(B[i-1]+B[i+1]+B[i-W]+B[i+W]) + B[i-W-1]+B[i-W+1]+B[i+W-1]+B[i+W+1])); }
+  lap.sort((a,b)=>a-b); let ns = 0; const m = Math.floor(lap.length*0.3); for(let i=0;i<m;i++) ns += lap[i]; const noise = m ? ns/m*Math.sqrt(PI/2)/6 : 0;
+  // 8x8 JPEG blocking: step across block borders vs inside blocks
+  let bb = 0, bi = 0, nb = 0, ni = 0;
+  for(let y=0;y<h;y+=3){ const o = y*W; for(let x=1;x<W;x++){ const d = Math.abs(B[o+x]-B[o+x-1]); if((x & 7) === 0){ bb += d; nb++; } else { bi += d; ni++; } } }
+  const block = (bb/Math.max(nb,1)) / Math.max(bi/Math.max(ni,1), 1e-3);
+  // how fine is the real detail? sharp maps keep energy in the finest octave; upscaled ones don't
+  const r1 = e1/Math.max(e2, 1e-3), r2 = e2/Math.max(e3, 1e-3);
+  let eff = W; if(r1 < 0.38) eff = W/4; else if(r1 < 0.7) eff = W/2;
+  // seam at the date line
+  let sd = 0, sa = 0; for(let y=0;y<H;y+=2){ sd += Math.abs(L[y*W] - L[y*W+W-1]); sa += Math.abs(L[y*W+1] - L[y*W]) + Math.abs(L[y*W+W-1] - L[y*W+W-2]); }
+  const seam = sd / Math.max(sa/2, 0.5);
+  return { e1, e2, e3, r1, r2, noise, block, effW: Math.round(eff), seam };
+}
+function cropSharp(L, W, H, cx, cy, rad){ // zoom into one crater: how much energy is left in the finest octave
+  rad = Math.max(12, Math.round(rad)); const w = 2*rad, x0 = Math.round(cx) - rad, y0 = clamp(Math.round(cy) - rad, 0, Math.max(0, H - w)), h = Math.min(w, H);
+  const B = new Float32Array(w*h); for(let y=0;y<h;y++) for(let x=0;x<w;x++) B[y*w+x] = L[(y0+y)*W + (((x0+x)%W)+W)%W];
+  const b1 = boxr(B, w, h, 1, 1), b2 = boxr(B, w, h, 1, 3), b3 = boxr(B, w, h, 2, 3);
+  let e1 = 0, e2 = 0; for(let y=3;y<h-3;y++) for(let x=3;x<w-3;x++){ const i = y*w+x; e1 += Math.abs(B[i]-b1[i]); e2 += Math.abs(b2[i]-b3[i]); }
+  const r = e1/Math.max(e2, 1e-3);
+  return { ratio: r, sharp: clamp((r - 0.45)/0.65, 0, 1) };
+}
+
+/* ------------------------------------------------------------ blobs (wrap in x) */
+function blobs(mask, W, H, wy){
+  const lab = new Int32Array(W*H).fill(-1), out = [], st = new Int32Array(W*H);
+  for(let s=0;s<W*H;s++){ if(!mask[s] || lab[s] >= 0) continue;
+    const id = out.length; let sp = 0; st[sp++] = s; lab[s] = id;
+    let a = 0, cxs = 0, cxc = 0, cy = 0, n = 0, ymin = H, ymax = 0; const cols = new Uint8Array(W);
+    while(sp){ const i = st[--sp], y = (i/W)|0, x = i - y*W, w = wy[y];
+      a += w; n++; cxs += Math.sin(x/W*2*PI)*w; cxc += Math.cos(x/W*2*PI)*w; cy += y*w; if(y<ymin) ymin = y; if(y>ymax) ymax = y; cols[x] = 1;
+      const nb = [y*W+(x+1)%W, y*W+(x-1+W)%W, y>0 ? i-W : -1, y<H-1 ? i+W : -1];
+      for(const j of nb) if(j >= 0 && mask[j] && lab[j] < 0){ lab[j] = id; st[sp++] = j; } }
+    let ang = Math.atan2(cxs, cxc); if(ang < 0) ang += 2*PI;
+    let cw = 0; for(let x=0;x<W;x++) cw += cols[x];
+    out.push({ id, area: a, n, u: ang/(2*PI), v: (cy/a+0.5)/H, ymin, ymax, lonSpan: cw/W*360, latSpan: (ymax-ymin+1)/H*180 }); }
+  return { lab, list: out };
+}
+
+/* ------------------------------------------------------------ the "vision" pass */
+function analyze(px, W, H, info){
+  info = info || {};
+  const N = W*H, L = new Float32Array(N), Hu = new Float32Array(N), Sa = new Float32Array(N);
+  const wy = new Float32Array(H); let wsum = 0; for(let y=0;y<H;y++){ wy[y] = Math.cos((0.5-(y+0.5)/H)*PI); wsum += wy[y]*W; }
+  const F = {tealDark:0, water:0, teal:0, green:0, olive:0, orange:0, red:0, brown:0, yellow:0, grey:0, white:0, dark:0, black:0, blue:0, glow:0, violet:0, cream:0};
+  let mr = 0, mg = 0, mb = 0, mL = 0, mS = 0;
+  for(let y=0;y<H;y++){ const w = wy[y]/wsum;
+    for(let x=0;x<W;x++){ const i = y*W+x, r = px[4*i], g = px[4*i+1], b = px[4*i+2];
+      const [h, s, v] = hsv(r, g, b), l = lum(r, g, b); L[i] = l; Hu[i] = h; Sa[i] = s;
+      mr += r*w; mg += g*w; mb += b*w; mL += l*w; mS += s*w;
+      const water = (h >= 195 && h <= 265 && s > 0.22 && v < 210) || (b >= r+6 && b >= g-2 && v < 95 && s > 0.18 && h > 185);
+      if(water) F.water += w;
+      if(h >= 150 && h < 195 && s > 0.2) F.teal += w;
+      if(h >= 75 && h < 150 && s > 0.2) F.green += w;
+      if(h >= 140 && h < 205 && s > 0.25 && l < 95) F.tealDark += w;
+      if(h >= 52 && h < 75 && s > 0.2 && v < 150) F.olive += w;
+      if(h >= 15 && h < 45 && s > 0.42) F.orange += w;
+      if((h < 15 || h >= 345) && s > 0.35) F.red += w;
+      if(h >= 15 && h < 55 && s >= 0.12 && s <= 0.42) F.brown += w;
+      if(h >= 40 && h < 68 && s > 0.3 && v > 120) F.yellow += w;
+      if(h >= 30 && h < 70 && s > 0.12 && s < 0.45 && l > 170) F.cream += w;
+      if(s < 0.1) F.grey += w;
+      if(l > 205 && s < 0.18) F.white += w;
+      if(l < 60) F.dark += w; if(l < 30) F.black += w;
+      if(h >= 205 && h < 250 && s > 0.3) F.blue += w;
+      if(h >= 265 && h < 330 && s > 0.25) F.violet += w;
+      if(l > 150 && s > 0.6 && (h < 50 || h > 345)) F.glow += w; } }
+  let vL = 0; for(let y=0;y<H;y++){ const w = wy[y]/wsum; for(let x=0;x<W;x++){ const d = L[y*W+x]-mL; vL += d*d*w; } } const sdL = Math.sqrt(vL);
+
+  // banding (gas giants): how much of the brightness variation is explained by latitude alone
+  let vr = 0, gx = 0, gy = 0; const rowM = new Float32Array(H);
+  for(let y=0;y<H;y++){ let s = 0; for(let x=0;x<W;x++) s += L[y*W+x]; rowM[y] = s/W; }
+  for(let y=0;y<H;y++){ const w = wy[y]/wsum*W; vr += (rowM[y]-mL)*(rowM[y]-mL)*w; }
+  for(let y=2;y<H-2;y+=2){ const c = Math.max(wy[y], 0.2); for(let x=0;x<W;x+=2){ const i = y*W+x; gx += Math.abs(L[y*W+(x+2)%W]-L[i])/c; gy += Math.abs(L[i+2*W]-L[i]); } }
+  const banding = vr/Math.max(vL, 1e-3), aniso = gy/Math.max(gx, 1e-3);
+
+  // palette (k-means, 6 colours, latitude weighted)
+  const P = []; for(let y=0;y<H;y+=4) for(let x=(y>>2)&3;x<W;x+=4){ const i = y*W+x; P.push([px[4*i], px[4*i+1], px[4*i+2], wy[y]]); }
+  let C = []; { const srt = P.slice().sort((a,b) => lum(a[0],a[1],a[2]) - lum(b[0],b[1],b[2])); for(let k=0;k<6;k++) C.push(srt[Math.floor((k+0.5)/6*srt.length)].slice(0,3)); }
+  let CW = new Float64Array(6);
+  for(let it=0; it<10; it++){ const S = C.map(() => [0,0,0,0]);
+    for(const p of P){ let bk = 0, bd = 1e9; for(let k=0;k<6;k++){ const d = (p[0]-C[k][0])**2+(p[1]-C[k][1])**2+(p[2]-C[k][2])**2; if(d < bd){ bd = d; bk = k; } }
+      const s = S[bk]; s[0] += p[0]*p[3]; s[1] += p[1]*p[3]; s[2] += p[2]*p[3]; s[3] += p[3]; }
+    C = S.map((s, k) => s[3] > 0 ? [s[0]/s[3], s[1]/s[3], s[2]/s[3]] : C[k]); CW = S.map(s => s[3]); }
+  const tw = CW.reduce((a,b) => a+b, 0) || 1;
+  let palette = C.map((c, k) => ({ rgb: c.map(Math.round), w: CW[k]/tw, name: colorName(c[0],c[1],c[2]) })).filter(p => p.w > 0.01).sort((a,b) => b.w - a.w);
+  { const seen = {}; palette = palette.filter(p => { if(seen[p.name]){ seen[p.name].w += p.w; return false; } seen[p.name] = p; return true; }); }
+
+  // compare with known worlds (map rotation does not matter)
+  const L64 = norm64(down(L, W, H, 64, 32)), match = [];
+  if(REF) for(const k in REF){ const m = ncc(L64, REF[k]); match.push({ name: k, c: m.c, shift: m.shift }); }
+  match.sort((a,b) => b.c - a.c);
+  // Earth's continents: land/sea layout against present-day Earth
+  let earth = null;
+  if(EARTH_WATER && F.water > 0.15){ const wm = new Float32Array(N); for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const i = y*W+x, r = px[4*i], g = px[4*i+1], b = px[4*i+2], [h, s, v] = hsv(r,g,b);
+      wm[i] = ((h >= 195 && h <= 265 && s > 0.22 && v < 210) || (b >= r+6 && b >= g-2 && v < 95 && s > 0.18 && h > 185)) ? 1 : 0; }
+    const m = down(wm, W, H, 128, 64); let best = 0, bs = 0, base = 0;
+    for(let s=0;s<128;s+=1){ let inter = 0, uni = 0; for(let y=4;y<60;y++){ const w = Math.cos((0.5-(y+0.5)/64)*PI); for(let x=0;x<128;x++){ const a = m[y*128+x] < 0.5 ? 1 : 0, e = EARTH_WATER[y*128+((x+s)&127)] ? 0 : 1; inter += a*e*w; uni += (a|e)*w; } }
+      const iou = uni ? inter/uni : 0; if(s === 0) base = iou; if(iou > best){ best = iou; bs = s; } }
+    earth = { iou: best, shift: bs*360/128, iou0: base }; }
+
+  // dark regions
+  const Lb = blur(L, W, H, 1.5), band = new Uint8Array(N); for(let y=0;y<H;y++){ if(Math.abs(latOf((y+0.5)/H)) < 78) band.fill(1, y*W, (y+1)*W); }
+  const ot = otsu(Lb, band), thrD = Math.min(ot, mL - 0.9*sdL);
+  const dm = new Uint8Array(N); for(let i=0;i<N;i++) dm[i] = band[i] && Lb[i] < thrD ? 1 : 0;
+  const bd = blobs(dm, W, H, wy); let darkAll = 0;
+  for(const b of bd.list){ b.area /= wsum; darkAll += b.area; }
+  const darks = bd.list.filter(b => b.area > 0.0015).sort((a,b) => b.area - a.area).slice(0, 6);
+  for(const b of darks){ // contrast and shape
+    let si = 0, ni = 0, mu = 0, mv = 0, muu = 0, mvv = 0, muv = 0;
+    const cu = b.u*W, c = Math.max(wy[Math.round(clamp(b.v*H,0,H-1))], 0.1);
+    for(let y=b.ymin;y<=b.ymax;y++) for(let x=0;x<W;x++){ const i = y*W+x; if(bd.lab[i] !== b.id) continue; si += L[i]; ni++;
+      let dx = x - cu; if(dx > W/2) dx -= W; if(dx < -W/2) dx += W; dx *= c; const dy = y - b.v*H; muu += dx*dx; mvv += dy*dy; muv += dx*dy; }
+    muu /= ni; mvv /= ni; muv /= ni; const tr = muu+mvv, det = muu*mvv-muv*muv, l1 = tr/2 + Math.sqrt(Math.max(0, tr*tr/4-det)), l2 = tr/2 - Math.sqrt(Math.max(0, tr*tr/4-det));
+    b.round = Math.sqrt(Math.max(l2,0)/Math.max(l1,1e-6)); b.meanL = si/ni; b.contrast = (mL - b.meanL)/Math.max(mL, 1);
+    // solidity: filled fraction of its equivalent ellipse
+    b.solid = clamp(ni*c / (PI*2*Math.sqrt(Math.max(l1,1e-6))*2*Math.sqrt(Math.max(l2,1e-6))), 0, 1.5);
+    b.lon = lonOf(b.u); b.lat = latOf(b.v); b.where = place(b.u, b.v); b.side = side(b.u); }
+  // compact spots: much darker than their own surroundings (eyes, calderas, lakes)
+  const Lw = blur(L, W, H, W/48), D = new Float32Array(N); let vd = 0, nd = 0;
+  for(let i=0;i<N;i++){ D[i] = Lb[i] - Lw[i]; if(band[i]){ vd += D[i]*D[i]; nd++; } } const sdD = Math.sqrt(vd/Math.max(nd,1));
+  const sm2 = new Uint8Array(N), thS = -Math.max(14, 1.8*sdD); for(let i=0;i<N;i++) sm2[i] = band[i] && D[i] < thS ? 1 : 0;
+  const sb = blobs(sm2, W, H, wy), spots = [];
+  for(const b of sb.list){ b.area /= wsum; if(b.area < 0.0003 || b.n < 12) continue;
+    let si = 0, sd = 0, ni = 0, muu = 0, mvv = 0, muv = 0; const cu = b.u*W, c = Math.max(wy[Math.round(clamp(b.v*H,0,H-1))], 0.1);
+    for(let y=b.ymin;y<=b.ymax;y++) for(let x=0;x<W;x++){ const i = y*W+x; if(sb.lab[i] !== b.id) continue; si += Lw[i]; sd += D[i]; ni++;
+      let dx = x - cu; if(dx > W/2) dx -= W; if(dx < -W/2) dx += W; dx *= c; const dy = y - b.v*H; muu += dx*dx; mvv += dy*dy; muv += dx*dy; }
+    muu /= ni; mvv /= ni; muv /= ni; const tr = muu+mvv, det = muu*mvv-muv*muv, l1 = tr/2 + Math.sqrt(Math.max(0, tr*tr/4-det)), l2 = tr/2 - Math.sqrt(Math.max(0, tr*tr/4-det));
+    b.round = Math.sqrt(Math.max(l2,0)/Math.max(l1,1e-6)); b.contrast = -sd/ni/Math.max(si/ni, 1);
+    b.solid = clamp(ni*c / (PI*2*Math.sqrt(Math.max(l1,1e-6))*2*Math.sqrt(Math.max(l2,1e-6))), 0, 1.5);
+    b.lon = lonOf(b.u); b.lat = latOf(b.v); b.where = place(b.u, b.v); b.side = side(b.u);
+    b.score = b.area*b.contrast*b.round*Math.min(b.solid, 1); spots.push(b); }
+  spots.sort((a,b) => b.score - a.score);
+  // bright polar caps
+  const cap = (y0, y1) => { let s = 0, n = 0; for(let y=y0;y<y1;y++) for(let x=0;x<W;x++){ const i = y*W+x; if(L[i] > 195 && Sa[i] < 0.22) s++; n++; } return s/n; };
+  const capN = cap(0, Math.round(H*0.07)), capS = cap(Math.round(H*0.93), H);
+
+  const f = { W, H, srcW: info.srcW || W, srcH: info.srcH || H, aspect: (info.srcW||W)/(info.srcH||H), mean: [mr,mg,mb].map(Math.round), meanL: mL, sdL, sat: mS,
+    F, banding, aniso, palette, match, earth, darks, spots: spots.slice(0, 6), darkAll, capN, capS, quality: info.quality || null };
+  // photo of a globe instead of a map? (dark frame around a bright disc)
+  { const blk = i => Math.max(px[4*i], px[4*i+1], px[4*i+2]) < 34 ? 1 : 0; let edge = 0, ne = 0; for(let x=0;x<W;x+=4){ for(const y of [1, H-2]){ edge += blk(y*W+x); ne++; } } for(let y=0;y<H;y+=4){ for(const x of [1, W-2]){ edge += blk(y*W+x); ne++; } }
+    f.frameDark = edge/ne; f.photo = (f.frameDark > 0.7 && Math.abs(f.aspect-2) > 0.12) || (f.frameDark > 0.85); }
+  return f;
+}
+
+/* ------------------------------------------------------------ decide what it is */
+function classify(f){
+  const F = f.F, best = f.match[0] || {name:'', c:0}, sela = f.match.find(m => m.name === 'Sela') || {c:0};
+  const real = best.c > 0.8 && best.name !== 'Sela' ? best : null;
+  let kind;
+  if(f.photo) kind = 'photo';
+  else if(real && real.name === 'Earth' && F.water > 0.3) kind = 'earth';
+  else if(F.water > 0.28){ kind = (f.earth && f.earth.iou > 0.35 && best.name === 'Earth' && best.c > 0.3) || (f.earth && f.earth.iou > 0.45) ? 'ancient-earth' : 'ocean'; }
+  else if(f.banding > 0.5 && f.aniso > 1.6) kind = 'gas';
+  else if(F.glow > 0.02 && F.dark > 0.35) kind = 'lava';
+  else if(F.grey > 0.75 || (f.sat < 0.09)) kind = f.meanL > 175 ? 'icy-moon' : 'moon';
+  else if(F.water < 0.12 && (F.teal > 0.18 || (F.tealDark > 0.18 && F.teal + F.green > 0.3)) && (F.yellow + F.cream + F.olive > 0.08)) kind = 'tar';
+  else if(F.white > 0.5) kind = 'ice';
+  else if(F.green > 0.35) kind = 'jungle';
+  else if(F.orange > 0.4 && real && real.name === 'Venus') kind = 'venus';
+  else if(F.orange > 0.33) kind = 'desert';
+  else if(F.orange + F.brown + F.red > 0.4) kind = 'mars-like';
+  else kind = 'rocky';
+  if(real && real.name === 'the Moon' && (kind === 'moon' || kind === 'rocky')) kind = 'moon';
+  if(real && real.name === 'Mars') kind = (kind === 'desert' || kind === 'mars-like' || kind === 'rocky') ? 'mars' : kind;
+  if(real && real.name === 'Mercury' && (kind === 'moon' || kind === 'rocky')) kind = 'mercury';
+  if(real && real.name === 'Venus') kind = 'venus';
+  return { kind, real, sela: sela.c };
+}
+
+/* ------------------------------------------------------------ explain it in words */
+const KIND = {
+  earth:{t:'Earth', mode:'ocean'}, 'ancient-earth':{t:'Earth from another era', mode:'ocean'}, ocean:{t:'Ocean world', mode:'ocean'},
+  tar:{t:'Hot tar / oil / sulfuric-acid world', mode:'tar'}, desert:{t:'Hot desert world', mode:'desert'}, 'mars-like':{t:'Fictional Mars-like world', mode:'desert'},
+  mars:{t:'Mars', mode:'desert'}, moon:{t:'Airless moon', mode:'moon'}, 'icy-moon':{t:'Icy moon', mode:'moon'}, mercury:{t:'Mercury', mode:'moon'},
+  venus:{t:'Venus', mode:'desert'}, gas:{t:'Gas giant', mode:'gas'}, lava:{t:'Lava world', mode:'lava'}, ice:{t:'Ice world', mode:'ice'},
+  jungle:{t:'Jungle world (no seas)', mode:'land'}, rocky:{t:'Rocky world', mode:'land'}, photo:{t:'Planet photo (not a map)', mode:'photo'} };
+function angDia(a){ return 2*Math.acos(clamp(1-2*a, -1, 1))*180/PI; } // sphere fraction -> angular diameter
+function an(w){ return (/^[aeiou]/i.test(w) ? 'An ' : 'A ') + w; }
+function pct(v){ return Math.round(v*100) + '%'; }
+function listJoin(a){ return a.length < 2 ? (a[0]||'') : a.slice(0,-1).join(', ') + ' and ' + a[a.length-1]; }
+function describe(f, cls, crat){
+  const k = cls.kind, F = f.F, pal = f.palette, names = pal.slice(0,4).map(p => p.name);
+  const big = f.darks[0], txt = [], notes = [], marks = [];
+  const name = n => pal.find(p => n.test(p.name));
+  const mk = (b, label) => marks.push({ u: b.u, v: b.v, r: Math.max(0.02, Math.sqrt(b.area/PI)*0.9), label });
+  const sz = b => b.area > 0.06 ? 'massive' : b.area > 0.02 ? 'large' : b.area > 0.006 ? 'medium-sized' : 'small';
+  let title = KIND[k].t;
+  if(cls.real){ txt.push(`This is ${cls.real.name}: the map matches the real ${cls.real.name.replace(/^the /,'')} ${pct(cls.real.c)}${cls.real.shift ? ', rotated ' + Math.round(cls.real.shift) + '° in longitude' : ''}.`); }
+  switch(k){
+  case 'tar': {
+    const sea = name(/teal|blue-green|navy|cyan/) || pal[0], haze = name(/sulfur|yellow|cream|ochre/) || name(/tan|olive/);
+    txt.push(`User uploaded a hot tar, oil or sulfuric-acid world texture, with no water oceans${F.water > 0.01 ? ` (only ${pct(F.water)} reads as real water)` : ''}.`);
+    txt.push(`These ${sea.name} seas look like they move in slow, heavy ripples, like warm motor oil, melted wax or liquid asphalt. The deep teal colour comes from heavy metals (like dissolved copper or vanadium) and complex organic polymers suspended in the ooze.`);
+    if(haze) txt.push(`The ${haze.name} swirls over ${pct(F.yellow + F.cream + F.olive)} of the surface look like sulfur haze and acid clouds boiling off the hot liquid.`);
+    break; }
+  case 'desert': case 'mars-like': case 'mars': case 'venus': {
+    const dust = name(/orange|rust|ochre|brown|tan|red/) || pal[0];
+    if(k === 'venus'){ txt.push(`${an(dust.name)} Venus-type surface: no oceans, hot volcanic plains under a crushing atmosphere.`); break; }
+    if(k === 'desert') txt.push(`User uploaded a hot desert-like world covered in ${dust.name} dust, with no oceans.`);
+    else if(k === 'mars-like') txt.push(`User uploaded a fictional ${/brown|tan|umber/.test(dust.name) ? 'brown' : dust.name}, Mars-like world: dusty, dry, no oceans${cls.real ? '' : ` (it is not real Mars: only ${pct(Math.max(0,(f.match.find(m=>m.name==='Mars')||{c:0}).c))} match)`}.`);
+    else txt.push(`Real Mars: iron-oxide ${dust.name} dust over dark basalt.`);
+    if(big && (big.contrast > 0.25 || f.spots.length)){
+      const s0 = f.spots[0], s1 = f.spots[1];
+      const eye = (k !== 'desert' || !big || big.area < 0.03) && s0 && s0.round > 0.45 && s0.solid > 0.45 && s0.contrast > 0.18 && s0.area < 0.02 && Math.abs(s0.lat) < 40 && (!s1 || s0.score > 2.5*s1.score) ? s0 : null;
+      if(big.area > 0.012 && big.contrast > 0.3 && !(eye && Math.abs(eye.u - big.u) < 0.03 && Math.abs(eye.v - big.v) < 0.03)){ mk(big, 'dark highland');
+        txt.push(`The ${sz(big)} black area ${big.side === 'middle' ? 'in the middle' : 'on the ' + big.side} (${big.where}, around ${fmtLat(big.lat)} ${fmtLon(big.lon)}) is a ${big.area > 0.06 ? 'broken mountain range or highland region' : big.area > 0.03 ? 'massive, broken mountain range or highland region' : 'rugged highland'}. The dark colour comes from exposed volcanic rock (like black basalt) that has been blasted clean of ${dust.name.replace(/^(dark|light|pale) /,'')} dust by heavy winds.`); }
+      if(eye){ mk(eye, 'black eye spot');
+        const dia = angDia(eye.area);
+        txt.push(`There is a black "eye" spot at ${eye.where} (${fmtLat(eye.lat)}, ${fmtLon(eye.lon)}), about ${Math.round(dia)}° across (≈${Math.round(dia*PI/180*3390/10)*10} km if it were Mars-sized). It is round and much darker than everything around it (${pct(eye.contrast)} darker), like a volcanic caldera, a lava lake or an old impact basin filled with dark rock.`); }
+    }
+    if(big && big.contrast > 0.12 && big.contrast <= 0.3 && big.area > 0.05) txt.push(`A broad, darker belt of rougher ground spreads across ${big.where}: bare rock showing through thinner dust.`);
+    if(f.capN > 0.25 || f.capS > 0.25) txt.push(`Bright frost caps sit at the ${f.capN > 0.25 && f.capS > 0.25 ? 'both poles' : f.capN > 0.25 ? 'north pole' : 'south pole'}.`);
+    break; }
+  case 'moon': case 'icy-moon': case 'mercury': {
+    const isSela = cls.sela > 0.8;
+    if(isSela){ title = 'Sela (your moon)'; txt.push(`User uploaded a fictional moon. This looks like Sela, the Los Star System moon (${pct(cls.sela)} match).`); }
+    else if(k === 'icy-moon') txt.push('User uploaded a bright, icy airless moon.');
+    else if(k === 'moon') txt.push(cls.real ? 'Grey, airless and cratered.' : 'User uploaded a fictional grey airless moon.');
+    if(big && big.contrast > 0.18 && big.area > 0.004){ mk(big, isSela ? 'Sela\'s dark sea' : 'dark mare');
+      txt.push(`A ${sz(big)} dark ${big.area > 0.02 ? 'mare (old lava sea)' : 'plain'} fills ${big.where} (${fmtLat(big.lat)} ${fmtLon(big.lon)}), about ${Math.round(angDia(big.area))}° across; dark basalt that flooded the low ground long ago.`); }
+    if(crat) txt.push(crat.n ? `I found ${crat.n} craters${crat.sunAz != null ? `; their shading says the map's sun comes from about ${Math.round(crat.sunAz)}°` : ''}.` : 'I could not find clear crater rims at this resolution.');
+    break; }
+  case 'earth': case 'ancient-earth': case 'ocean': {
+    if(k === 'earth' && !cls.real) txt.push(`User uploaded Earth${f.earth ? ` (continents match present-day Earth ${pct(f.earth.iou)})` : ''}.`);
+    else if(k === 'ancient-earth') txt.push(`User uploaded Earth, but not today's Earth. The continents are recognisable (${pct(f.earth.iou)} overlap with modern Earth) but they sit in different places and shapes, like Earth millions of years ago, or far in the future after the plates have drifted.`);
+    else txt.push(`User uploaded an ocean world: ${pct(F.water)} of the surface is open water.`);
+    const sea = name(/navy|blue|indigo|cyan/), land = name(/green|olive|brown|tan|ochre/);
+    if(sea) txt.push(`The ${sea.name} oceans cover about ${pct(F.water)} of the globe${land ? `, with ${land.name} land` : ''}.`);
+    if(f.capN > 0.2 || f.capS > 0.2) txt.push(`Ice caps at the ${f.capN > 0.2 && f.capS > 0.2 ? 'north and south poles' : f.capN > 0.2 ? 'north pole' : 'south pole'}.`);
+    break; }
+  case 'gas': txt.push(`User uploaded a gas giant: ${pct(f.banding)} of its brightness changes with latitude, so it is banded in ${listJoin(names.slice(0,3))} cloud belts.`); break;
+  case 'lava': txt.push(`User uploaded a lava world: dark crust with glowing ${name(/red|orange|yellow/) ? name(/red|orange|yellow/).name : 'orange'} cracks (${pct(F.glow)} of the surface is hot enough to glow).`); break;
+  case 'ice': txt.push(`User uploaded an ice world: ${pct(F.white)} of the surface is bright snow and ice.`); break;
+  case 'jungle': txt.push(`User uploaded a jungle world without seas: ${pct(F.green)} of the land is ${name(/green/) ? name(/green/).name : 'green'} plant cover.`); break;
+  case 'photo': txt.push(`This looks like a photo or render of a planet (a round globe on a dark background), not a flat 2:1 map. I will enhance it as a picture; it will not wrap around a 3D sphere.`); break;
+  default: txt.push(`User uploaded a rocky world in ${listJoin(names.slice(0,3))}.`);
+    if(big && big.contrast > 0.25 && big.area > 0.01){ mk(big, 'dark region'); txt.push(`A ${sz(big)} dark region sits at ${big.where}.`); }
+  }
+  // quality notes (the "zoom in" part)
+  const q = f.quality;
+  if(q){
+    if(q.effW < f.srcW*0.8) notes.push(`Zoomed in: real detail is only about ${q.effW} px wide; the file is ${f.srcW} px, so it was upscaled before and looks soft.`);
+    else notes.push(`Zoomed in: detail is sharp to the pixel (${f.srcW} px wide).`);
+    if(q.block > 1.25) notes.push(`JPEG 8×8 blocks are visible (${q.block.toFixed(2)}× edge steps): I'll smooth them.`);
+    if(q.noise > 2.5) notes.push(`Grain/noise level ${q.noise.toFixed(1)}: I'll clean it.`);
+    if(q.seam > 2.2 && !f.photo) notes.push(`The left and right edges don't line up (seam ${q.seam.toFixed(1)}×): I'll stitch the date line.`);
+  }
+  if(!f.photo && Math.abs(f.aspect-2) > 0.06) notes.push(`The map is ${f.srcW}×${f.srcH} (${f.aspect.toFixed(2)}:1), not 2:1; I'll output 2:1 so it wraps a sphere.`);
+  return { title, kind: k, mode: KIND[k].mode, text: txt, notes, marks, palette: pal.slice(0,5) };
+}
+
+return { analyze, classify, describe, detectCraters, quality, cropSharp, setRefs, blur, boxr, otsu, lum, hsv, colorName, place, fmtLat, fmtLon, lonOf, latOf, clamp, smooth, KIND };
+})();
+
+</script>
+<script id="seEngine">/* Super Enhancer engine: clean -> upscale -> rebuild detail, in strips so 8K fits in memory.
+   Every filter wraps around the date line, and all added detail is periodic in longitude, so the
+   result stays seamless on a sphere. */
+'use strict';
+var SEX = (function(){
+const clamp = SE.clamp, boxr = SE.boxr, PI = Math.PI;
+
+/* ------------------------------------------------------------ periodic gradient noise (period P lattice cells in x) */
+const GX = new Float32Array(16), GY = new Float32Array(16);
+for(let i=0;i<16;i++){ GX[i] = Math.cos(i/16*2*PI); GY[i] = Math.sin(i/16*2*PI); }
+function hh(x, y, s){ let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ Math.imul(s, 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h ^= h >>> 13; return h & 15; }
+function noise(x, y, P, s){
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x-xi, fy = y-yi;
+  const x0 = ((xi % P) + P) % P, x1 = x0+1 === P ? 0 : x0+1;
+  let k = hh(x0,yi,s); const a = GX[k]*fx + GY[k]*fy;
+  k = hh(x1,yi,s); const b = GX[k]*(fx-1) + GY[k]*fy;
+  k = hh(x0,yi+1,s); const c = GX[k]*fx + GY[k]*(fy-1);
+  k = hh(x1,yi+1,s); const d = GX[k]*(fx-1) + GY[k]*(fy-1);
+  const u = fx*fx*fx*(fx*(fx*6-15)+10), v = fy*fy*fy*(fy*(fy*6-15)+10);
+  return (a + (b-a)*u + (c-a + (d-c-b+a)*u)*v)*1.45;
+}
+function fbm(x, y, P, oct, s){ let t = 0, a = 1, n = 0; for(let i=0;i<oct;i++){ t += a*noise(x, y, P, s+i*17); n += a; a *= 0.55; x *= 2; y *= 2; P *= 2; } return t/n; }
+
+/* ------------------------------------------------------------ source-size cleaning */
+function guided(I, p, W, H, r, eps){ // He et al. guided filter, box radius r
+  const N = W*H, mI = boxr(I, W, H, r, 1), mp = I === p ? mI : boxr(p, W, H, r, 1);
+  let t = new Float32Array(N); for(let i=0;i<N;i++) t[i] = I[i]*p[i];
+  const mIp = boxr(t, W, H, r, 1); let mII = mIp;
+  if(I !== p){ for(let i=0;i<N;i++) t[i] = I[i]*I[i]; mII = boxr(t, W, H, r, 1); }
+  const a = t; // reuse
+  const b = new Float32Array(N);
+  for(let i=0;i<N;i++){ const v = mII[i] - mI[i]*mI[i]; a[i] = (mIp[i] - mI[i]*mp[i])/(v + eps); b[i] = mp[i] - a[i]*mI[i]; }
+  const ma = boxr(a, W, H, r, 1), mb = boxr(b, W, H, r, 1);
+  for(let i=0;i<N;i++) ma[i] = ma[i]*I[i] + mb[i];
+  return ma;
+}
+function seamFix(A, W, H, k){ // cross-fade both edges into each other: identical at the date line, untouched beyond k
+  const L = new Float32Array(k), R = new Float32Array(k);
+  for(let y=0;y<H;y++){ const o = y*W;
+    for(let j=0;j<k;j++){ L[j] = A[o+j]; R[j] = A[o+W-1-j]; }
+    for(let j=0;j<k;j++){ const w = 0.25*(1+Math.cos(PI*j/k)); A[o+j] = L[j]*(1-w) + R[j]*w; A[o+W-1-j] = R[j]*(1-w) + L[j]*w; } }
+}
+function deblock(A, W, H, T){
+  for(let y=0;y<H;y++){ const o = y*W; for(let x=8;x<W-1;x+=8){ const i = o+x, p1 = A[i-2], p0 = A[i-1], q0 = A[i], q1 = A[i+1];
+    if(Math.abs(p0-q0) < T && Math.abs(p1-p0) < T/3 && Math.abs(q1-q0) < T/3){ const dl = (q0-p0)/3; A[i-1] += dl; A[i] -= dl; A[i-2] += dl/3; A[i+1] -= dl/3; } } }
+  for(let y=8;y<H-1;y+=8){ for(let x=0;x<W;x++){ const i = y*W+x, p1 = A[i-2*W], p0 = A[i-W], q0 = A[i], q1 = A[i+W];
+    if(Math.abs(p0-q0) < T && Math.abs(p1-p0) < T/3 && Math.abs(q1-q0) < T/3){ const dl = (q0-p0)/3; A[i-W] += dl; A[i] -= dl; A[i-2*W] += dl/3; A[i+W] -= dl/3; } } }
+}
+
+/* ------------------------------------------------------------ per-mode detail (all periodic in x) */
+const MODE = {
+  //            sharpen  detail  grain-cell  water-safe
+  ocean:  { sh: 1.0, amp: 7,  cell: 2.2 },
+  desert: { sh: 1.0, amp: 8,  cell: 2.0 },
+  moon:   { sh: 1.25, amp: 9, cell: 1.8 },
+  tar:    { sh: 0.8, amp: 6,  cell: 3.2 },
+  gas:    { sh: 0.7, amp: 5,  cell: 3.0 },
+  lava:   { sh: 1.0, amp: 7,  cell: 2.0 },
+  ice:    { sh: 0.8, amp: 4,  cell: 2.4 },
+  land:   { sh: 1.0, amp: 8,  cell: 2.0 },
+  photo:  { sh: 1.0, amp: 0,  cell: 2.0 } };
+
+function enhance(src, sw, sh, P, emit){
+  emit = emit || (() => {});
+  const tw = P.tw, th = P.th, wrap = P.wrap !== false, M = MODE[P.mode] || MODE.land;
+  const n = sw*sh;
+  emit({ type:'stage', text:'Splitting light and colour…', p:0.02 });
+  let Y = new Float32Array(n), Cb = new Float32Array(n), Cr = new Float32Array(n);
+  for(let i=0;i<n;i++){ const r = src[4*i], g = src[4*i+1], b = src[4*i+2];
+    Y[i] = 0.299*r + 0.587*g + 0.114*b; Cb[i] = -0.168736*r - 0.331264*g + 0.5*b; Cr[i] = 0.5*r - 0.418688*g - 0.081312*b; }
+  if(wrap && P.seam){ emit({ type:'stage', text:'Stitching the date-line seam…', p:0.05 });
+    const k = Math.max(6, Math.round(sw/90)); seamFix(Y, sw, sh, k); seamFix(Cb, sw, sh, k); seamFix(Cr, sw, sh, k); }
+  if(P.deblock){ emit({ type:'stage', text:'Melting JPEG 8×8 blocks…', p:0.08 });
+    deblock(Y, sw, sh, 10); deblock(Cb, sw, sh, 8); deblock(Cr, sw, sh, 8); }
+  emit({ type:'stage', text:'Cleaning colour noise along the coastlines…', p:0.11 });
+  { const e = 30 + 90*P.denoise; const cb = guided(Y, Cb, sw, sh, 2, e), cr = guided(Y, Cr, sw, sh, 2, e); const m = 0.35 + 0.6*P.denoise;
+    for(let i=0;i<n;i++){ Cb[i] += (cb[i]-Cb[i])*m; Cr[i] += (cr[i]-Cr[i])*m; } }
+  const up = P.tw/sw;
+  if(P.denoise > 0.02){ emit({ type:'stage', text: up >= 2.5 ? 'Dissolving compression mush before the big upscale…' : 'Removing grain, keeping edges…', p:0.15 });
+    const sn = Math.max(1.2, P.noise || 1.5), e = Math.pow(sn*(1.2 + 2.2*P.denoise) + (up >= 2.5 ? 2.5*P.denoise : 0), 2);
+    const d = guided(Y, Y, sw, sh, up >= 2.5 ? 2 : 1, e), m = clamp(P.denoise*1.1, 0, 1);
+    for(let i=0;i<n;i++) Y[i] += (d[i]-Y[i])*m; }
+  if(P.clarity > 0.01){ const b = boxr(Y, sw, sh, Math.max(3, Math.round(sw/400)), 2), c = 0.45*P.clarity; for(let i=0;i<n;i++) Y[i] += (Y[i]-b[i])*c; }
+  // where does the source have real texture? (drives how much new detail is grown)
+  emit({ type:'stage', text:'Mapping where the real texture lives…', p:0.19 });
+  let act, hp;
+  { const b = boxr(Y, sw, sh, 1, 2), d = new Float32Array(n); for(let i=0;i<n;i++) d[i] = Math.abs(Y[i]-b[i]);
+    hp = new Float32Array(n); for(let i=0;i<n;i++) hp[i] = Y[i]-b[i];
+    act = boxr(d, sw, sh, 2, 2); const smp = []; for(let i=0;i<n;i+=97) smp.push(act[i]); smp.sort((a,b) => a-b);
+    const p90 = Math.max(smp[Math.floor(smp.length*0.9)] || 1, 0.5); for(let i=0;i<n;i++) act[i] = Math.min(act[i]/p90, 1); }
+
+  // ---- resampling taps (Catmull-Rom)
+  const cr = t => { const t2 = t*t, t3 = t2*t; return [ -0.5*t3 + t2 - 0.5*t, 1.5*t3 - 2.5*t2 + 1, -1.5*t3 + 2*t2 + 0.5*t, 0.5*t3 - 0.5*t2 ]; };
+  const xi = new Int32Array(tw*4), xw = new Float32Array(tw*4), xa = new Int32Array(tw);
+  for(let x=0;x<tw;x++){ const sx = (x+0.5)*sw/tw - 0.5, x0 = Math.floor(sx), w = cr(sx-x0); xa[x] = x0;
+    for(let k=0;k<4;k++){ let j = x0-1+k; j = wrap ? ((j%sw)+sw)%sw : clamp(j, 0, sw-1); xi[4*x+k] = j; xw[4*x+k] = w[k]; } }
+  const cache = new Map();
+  const hrow = sy => { let c = cache.get(sy); if(c) return c;
+    const o = sy*sw, y = new Float32Array(tw), b = new Float32Array(tw), r = new Float32Array(tw), a = new Float32Array(tw), lo = new Float32Array(tw), hi = new Float32Array(tw);
+    for(let x=0;x<tw;x++){ const q = 4*x; let sy_ = 0, sb = 0, sr = 0, sa = 0;
+      for(let k=0;k<4;k++){ const j = o+xi[q+k], w = xw[q+k]; sy_ += Y[j]*w; sb += Cb[j]*w; sr += Cr[j]*w; sa += act[j]*w; }
+      y[x] = sy_; b[x] = sb; r[x] = sr; a[x] = sa; const u = Y[o+xi[q+1]], v = Y[o+xi[q+2]]; lo[x] = u < v ? u : v; hi[x] = u < v ? v : u; }
+    c = { y, b, r, a, lo, hi }; cache.set(sy, c); return c; };
+
+  const scale = tw/sw, rS = Math.max(1, Math.round(0.55*scale)), SR = 64, MG = 3*rS + 2;
+  const sAmt = (0.15 + 1.5*P.sharpen)*M.sh, ovs = 2 + 6*P.sharpen;
+  const dAmp = M.amp*P.detail*Math.min(1, 0.35 + 0.35*Math.log2(Math.max(scale, 1)) + (P.softSrc ? 0.4 : 0));
+  const sat = 0.7 + 0.6*P.color;
+  const kS = Math.floor(scale/1.4), useSelf = kS >= 2 && P.mode !== 'photo' && wrap;
+  const selfAt = (x, y) => { let sx = ((x+0.5)/tw*kS*sw) % sw, sy = ((y+0.5)/th*kS*sh) % sh; const x0 = Math.floor(sx), y0 = Math.floor(sy), fx_ = sx-x0, fy_ = sy-y0;
+    const x1 = (x0+1) % sw, y1 = Math.min(sh-1, y0+1), a = hp[y0*sw+x0], b = hp[y0*sw+x1], c = hp[y1*sw+x0], d = hp[y1*sw+x1];
+    return (a + (b-a)*fx_)*(1-fy_) + (c + (d-c)*fx_)*fy_; };
+  const shock = (0.25 + 0.9*P.sharpen)*Math.min(1, (scale-1)*0.6)*(scale >= 4 ? 0.6 : 1);
+  const cell = M.cell*Math.max(1, scale*0.5), PX = Math.max(1, Math.round(tw/cell)), fx = PX/tw;
+  const cellD = Math.max(4, scale*3), PD = Math.max(1, Math.round(tw/cellD)), fxD = PD/tw;
+  emit({ type:'stage', text:`Upscaling to ${tw}×${th} and growing detail…`, p:0.22 });
+  for(let ty0=0; ty0<th; ty0+=SR){
+    const ty1 = Math.min(th, ty0+SR), a0 = Math.max(0, ty0-MG), a1 = Math.min(th, ty1+MG), rows = a1-a0, N = rows*tw;
+    const Yu = new Float32Array(N), Bu = new Float32Array(N), Ru = new Float32Array(N), Au = new Float32Array(N), Lo = new Float32Array(N), Hi = new Float32Array(N);
+    for(let y=a0;y<a1;y++){ const sy = (y+0.5)*sh/th - 0.5, y0 = Math.floor(sy), w = cr(sy-y0), o = (y-a0)*tw;
+      const R = [0,1,2,3].map(k => hrow(clamp(y0-1+k, 0, sh-1)));
+      const r1 = R[1], r2 = R[2];
+      for(let x=0;x<tw;x++){ const i = o+x;
+        Yu[i] = R[0].y[x]*w[0] + r1.y[x]*w[1] + r2.y[x]*w[2] + R[3].y[x]*w[3];
+        Bu[i] = R[0].b[x]*w[0] + r1.b[x]*w[1] + r2.b[x]*w[2] + R[3].b[x]*w[3];
+        Ru[i] = R[0].r[x]*w[0] + r1.r[x]*w[1] + r2.r[x]*w[2] + R[3].r[x]*w[3];
+        Au[i] = R[0].a[x]*w[0] + r1.a[x]*w[1] + r2.a[x]*w[2] + R[3].a[x]*w[3];
+        Lo[i] = Math.min(r1.lo[x], r2.lo[x]); Hi[i] = Math.max(r1.hi[x], r2.hi[x]); } }
+    // drop source rows we will not need again
+    { const keepFrom = Math.floor((ty1 - MG + 0.5)*sh/th) - 3; for(const k of cache.keys()) if(k < keepFrom) cache.delete(k); }
+    const Yb = boxr(Yu, tw, rows, rS, 2);
+    const out = new Uint8ClampedArray((ty1-ty0)*tw*4);
+    for(let y=ty0;y<ty1;y++){ const o = (y-a0)*tw, oo = (y-ty0)*tw, vy = y*fx, vyD = y*fxD;
+      for(let x=0;x<tw;x++){ const i = o+x; let yv = Yu[i]; const cb = Bu[i], crr = Ru[i], ac = clamp(Au[i], 0, 1);
+        const r0 = yv + 1.402*crr, g0 = yv - 0.344136*cb - 0.714136*crr, b0 = yv + 1.772*cb;
+        // what is under this pixel?
+        const mx = Math.max(r0,g0,b0), mn = Math.min(r0,g0,b0), s0 = mx > 1 ? (mx-mn)/mx : 0;
+        let hue = 0; if(mx-mn > 1e-3){ if(mx === r0) hue = 60*(((g0-b0)/(mx-mn))%6); else if(mx === g0) hue = 60*((b0-r0)/(mx-mn)+2); else hue = 60*((r0-g0)/(mx-mn)+4); if(hue < 0) hue += 360; }
+        const water = (hue >= 195 && hue <= 265 && s0 > 0.22 && mx < 210) || (b0 >= r0+6 && b0 >= g0-2 && mx < 95 && s0 > 0.18 && hue > 185);
+        let sk = sAmt*(0.55 + 0.9*ac), dk = dAmp*(0.25 + 0.75*ac), dn = 0;
+        const gx = x*fx, gxD = x*fxD;
+        switch(P.mode){
+          case 'ocean': if(water){ sk *= 0.35; dk = 0; } else if(mx > 200 && s0 < 0.15) dk *= 0.35; else dn = fbm(gx, vy, PX, 2, 11)*0.6 + (1-Math.abs(noise(gxD, vyD, PD, 23)))*0.8 - 0.5; break;
+          case 'desert': { const dune = 1 - Math.abs(noise(gxD*0.6, vyD*2.2, Math.max(1, Math.round(PD*0.6)), 31)); const rock = smoothstep(95, 45, yv);
+            dn = (1-rock)*(dune*dune*1.1 - 0.4 + 0.35*fbm(gx, vy, PX, 2, 37)) + rock*(fbm(gx, vy, PX, 3, 41)*1.2 + (1-Math.abs(noise(gxD, vyD, PD, 43)))*0.9 - 0.6); break; }
+          case 'moon': dn = fbm(gx, vy, PX, 3, 51)*0.9 + (1-Math.abs(noise(gxD, vyD, PD, 53)))*0.7 - 0.45; if(ac < 0.25) dk *= 0.6; break;
+          case 'tar': if(hue >= 130 && hue < 210 && yv < 110){ const rip = Math.sin(2*PI*(vyD*0.7 + 1.6*fbm(gxD*0.5, vyD*0.5, Math.max(1, Math.round(PD*0.5)), 61)));
+              dn = 0.55*rip + 0.3*fbm(gx, vy, PX, 2, 63); sk *= 0.7; }
+            else dn = fbm(gx*0.7, vy*0.7, Math.max(1, Math.round(PX*0.7)), 3, 67)*0.9; break;
+          case 'gas': dn = fbm(gx*0.25, vy*1.6, Math.max(1, Math.round(PX*0.25)), 3, 71); break;
+          case 'lava': dn = fbm(gx, vy, PX, 3, 81) * (yv > 120 ? 0.5 : 1); break;
+          case 'ice': dn = fbm(gx, vy, PX, 2, 91)*0.8; break;
+          case 'photo': dn = 0; break;
+          default: dn = fbm(gx, vy, PX, 3, 101) + (1-Math.abs(noise(gxD, vyD, PD, 103)))*0.6 - 0.3;
+        }
+        // sharpen, crisp edges with a soft shock filter, then a halo guard
+        let ys = yv + sk*(yv - Yb[i]);
+        if(shock > 0 && y > a0 && y < a1-1){ const gxx = (Yb[i+1 < o+tw ? i+1 : i] - Yb[i > o ? i-1 : i])*0.5, gyy = (Yb[i+tw] - Yb[i-tw])*0.5;
+          ys += shock*rS*Math.tanh((yv - Yb[i])*0.5)*Math.sqrt(gxx*gxx + gyy*gyy); } const lo = Lo[i] - ovs, hi = Hi[i] + ovs; ys = ys < lo ? lo + (ys-lo)*0.25 : ys > hi ? hi + (ys-hi)*0.25 : ys;
+        if(useSelf && dk > 0) dn = 0.55*dn + 0.12*clamp(selfAt(x, y), -14, 14)*(0.5 + ac);
+        ys += dk*dn*(0.4 + 0.6*Math.min(1, yv/60));
+        // tiny triangular dither stops banding in smooth gradients
+        const dth = (hh(x, y, 7) + hh(y, x, 9))/15 - 1;
+        const r = ys + 1.402*crr*sat, g = ys - (0.344136*cb + 0.714136*crr)*sat, b = ys + 1.772*cb*sat, q = 4*(oo+x);
+        out[q] = r + dth; out[q+1] = g + dth; out[q+2] = b + dth; out[q+3] = 255; } }
+    emit({ type:'strip', y0: ty0, rows: ty1-ty0, w: tw, data: out, p: 0.22 + 0.76*ty1/th });
+  }
+  emit({ type:'stage', text:'Synchronizing…', p:1 });
+}
+function smoothstep(a, b, v){ const t = clamp((v-a)/(b-a), 0, 1); return t*t*(3-2*t); }
+return { enhance, noise, fbm, guided };
+})();
+
+</script>
+<script type="text/plain" id="seWorker">
+SE.setRefs(FP);
+var SRC = null, SW = 0, SH = 0;
+onmessage = function(e){ var m = e.data;
+  try{
+    if(m.cmd === 'load'){ SRC = new Uint8ClampedArray(m.buf); SW = m.sw; SH = m.sh; postMessage({type:'loaded'}); return; }
+    if(m.cmd === 'analyze'){
+      var t0 = Date.now(), L = new Float32Array(SW*SH);
+      for(var i=0;i<L.length;i++) L[i] = 0.299*SRC[4*i] + 0.587*SRC[4*i+1] + 0.114*SRC[4*i+2];
+      var q = SE.quality(L, SW, SH);
+      var f = SE.analyze(m.small, 1024, 512, {srcW: SW, srcH: SH, quality: q});
+      var cls = SE.classify(f), K = SE.KIND[cls.kind], crat = null, top = [];
+      if(K.mode === 'moon' || K.mode === 'desert' || K.mode === 'land'){
+        var Ls = new Float32Array(1024*512); for(var j=0;j<Ls.length;j++) Ls[j] = SE.lum(m.small[4*j], m.small[4*j+1], m.small[4*j+2]);
+        crat = SE.detectCraters(Ls, 1024, 512, {detect: 0.5});
+        top = crat.list.slice().sort(function(a,b){ return b.r*b.score - a.r*a.score; }).slice(0, 4).map(function(c){
+          return { u: c.u, v: c.v, r: c.r, fresh: c.fresh, sharp: SE.cropSharp(L, SW, SH, c.u*SW, c.v*SH, Math.max(6, c.r*SW*1.4)).sharp }; });
+      }
+      var d = SE.describe(f, cls, K.mode === 'moon' ? crat : null);
+      if(crat && crat.n && top.length){
+        var ms = top.reduce(function(a,c){ return a + c.sharp; }, 0)/top.length;
+        var word = ms > 0.6 ? 'crisp, freshly cut rims' : ms > 0.35 ? 'slightly soft rims' : 'blurry rims (the map was upscaled or smoothed)';
+        if(K.mode !== 'moon') d.text.push('Zooming into the craters: ' + crat.n + ' found, with ' + word + '.');
+        else d.notes.unshift('Crater zoom: ' + word + ' (' + Math.round(ms*100) + '% rim sharpness).');
+      }
+      postMessage({type:'analysis', f: f, cls: cls, d: d, craters: crat ? {n: crat.n, sunAz: crat.sunAz, top: top} : null, ms: Date.now()-t0});
+      return; }
+    if(m.cmd === 'enhance'){
+      SEX.enhance(SRC, SW, SH, m.P, function(msg){ if(msg.type === 'strip') postMessage(msg, [msg.data.buffer]); else postMessage(msg); });
+      postMessage({type:'done'}); return; }
+  }catch(err){ postMessage({type:'error', msg: String(err && err.message || err)}); }
+};
+</script>
+<script>
+(function(){
+'use strict';
+const $ = s => document.getElementById(s);
+const FP = JSON.parse($('seFp').textContent);
+SE.setRefs(FP);
+let worker = null, src = null, SW = 0, SH = 0, fname = 'planet', A = null, outW = 4096, out = null, busy = false, viewMode = '2d', auto = null, fileBytes = 0, fileType = '';
+let skip = false;
+
+/* ---------- worker ---------- */
+function makeWorker(){
+  const code = 'var FP=' + $('seFp').textContent + ';\n' + $('seCore').textContent + '\n' + $('seEngine').textContent + '\n' + $('seWorker').textContent;
+  const w = new Worker(URL.createObjectURL(new Blob([code], {type:'text/javascript'})));
+  w.onerror = e => fail('Worker error: ' + (e.message || 'unknown'));
+  return w;
+}
+function call(msg, transfer, onMsg){
+  return new Promise((res, rej) => {
+    worker.onmessage = e => { const m = e.data; if(m.type === 'error') return rej(new Error(m.msg)); if(onMsg && onMsg(m) === true) return res(m);
+      if(m.type === 'loaded' || m.type === 'analysis' || m.type === 'done') res(m); };
+    worker.postMessage(msg, transfer || []);
+  });
+}
+
+/* ---------- the AI box ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, skip ? 0 : ms));
+let closeT = 0;
+function boxOpen(title, low){ clearTimeout(closeT); skip = false;
+  const narrow = matchMedia('(max-width:700px)').matches, host = narrow ? document.body : $('stage'); if($('ai').parentNode !== host) host.appendChild($('ai'));
+  if(narrow && low) window.scrollTo(0, $('stage').getBoundingClientRect().top + window.scrollY - 76); $('ai').classList.remove('hide'); $('ai').classList.toggle('low', !!low); $('aiT').textContent = title; $('aiS').textContent = 'working…'; $('aiLog').innerHTML = ''; $('aiF').classList.add('hide'); prog(0); $('aiSkip').classList.remove('hide'); }
+function boxClose(){ $('ai').classList.add('hide'); }
+function prog(p){ $('aiP').style.width = Math.round(p*100) + '%'; }
+function line(txt, cls){ const d = document.createElement('div'); d.className = 'l ' + (cls || ''); d.innerHTML = '<i>' + (cls === 'st' ? '◌' : '›') + '</i><span></span>'; d.querySelector('span').textContent = txt; $('aiLog').appendChild(d); $('aiLog').scrollTop = 1e9; return d; }
+function done(d, txt){ d.classList.remove('st'); d.querySelector('i').textContent = '✓'; if(txt) d.querySelector('span').textContent = txt; }
+async function status(txt, ms){ const d = line(txt, 'st'); await sleep(ms || 420); return d; }
+async function type(txt, cls){ const p = document.createElement('div'); p.className = cls || 'say'; $('aiLog').appendChild(p); p.classList.add('cur');
+  if(skip){ p.textContent = txt; p.classList.remove('cur'); return p; }
+  for(let i=0;i<txt.length;i+=2){ if(skip){ p.textContent = txt; break; } p.textContent = txt.slice(0, i+2); $('aiLog').scrollTop = 1e9; await new Promise(r => setTimeout(r, 11)); }
+  p.classList.remove('cur'); $('aiLog').scrollTop = 1e9; return p; }
+$('aiSkip').onclick = () => { skip = true; };
+$('aiClose').onclick = boxClose;
+$('aiGo').onclick = () => { boxClose(); enhance(); };
+function fail(msg){ busy = false; $('ai').classList.remove('hide', 'low'); $('aiS').textContent = 'stopped'; line(msg).classList.add('err'); $('aiF').classList.remove('hide'); $('aiGo').classList.add('hide'); $('go').disabled = !src; }
+
+/* ---------- load ---------- */
+$('file').onchange = e => { const f = e.target.files[0]; if(f) load(f); e.target.value = ''; };
+const drop = $('drop');
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if(f) load(f); });
+
+async function decode(file){
+  if(window.createImageBitmap){ try{ return await createImageBitmap(file); }catch(e){} }
+  return await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('This file could not be read as an image.')); im.src = URL.createObjectURL(file); });
+}
+async function load(file){
+  if(busy) return; busy = true;
+  fname = (file.name || 'planet').replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '_').slice(0, 60) || 'planet';
+  fileBytes = file.size; fileType = (file.type || '').replace('image/', '').toUpperCase() || 'IMAGE';
+  boxOpen('Vision pass'); $('report').classList.add('hide'); resetOut(); if(tex3){ tex3.dispose(); tex3 = null; }
+  try{
+    const d0 = await status('Reading texture…', 250);
+    const img = await decode(file);
+    const iw = img.width, ih = img.height; let w = iw, h = ih; const MAXW = 8192;
+    if(w > MAXW){ h = Math.round(h*MAXW/w); w = MAXW; }
+    if(w*h > 8192*4096){ const k = Math.sqrt(8192*4096/(w*h)); w = Math.floor(w*k); h = Math.floor(h*k); }
+    src = document.createElement('canvas'); src.width = w; src.height = h;
+    const g = src.getContext('2d', {willReadFrequently: true}); g.drawImage(img, 0, 0, w, h); SW = w; SH = h;
+    if(img.close) img.close();
+    done(d0, `Reading texture… ${iw} × ${ih} · ${(fileBytes/1048576).toFixed(1)} MB · ${fileType}`);
+    $('fileInfo').classList.remove('hide'); $('fName').textContent = file.name || 'planet'; $('fRes').textContent = `${iw} × ${ih}` + (iw !== w ? ` → ${w} × ${h}` : '');
+    prog(0.12); showBefore();
+    const d1 = await status('Looking at map…', 380);
+    const small = document.createElement('canvas'); small.width = 1024; small.height = 512;
+    const sg = small.getContext('2d', {willReadFrequently: true}); sg.imageSmoothingQuality = 'high'; sg.drawImage(src, 0, 0, 1024, 512);
+    const smallPx = sg.getImageData(0, 0, 1024, 512).data;
+    const ar = w/h; done(d1, `Looking at map… ${ar.toFixed(2)}:1 ${Math.abs(ar-2) < 0.06 ? '· equirectangular ✓' : '· not exactly 2:1'}`);
+    if(worker) worker.terminate(); worker = makeWorker();
+    const buf = g.getImageData(0, 0, w, h).data.buffer;
+    await call({cmd:'load', buf, sw: w, sh: h}, [buf]);
+    prog(0.22);
+    const d2 = await status('Checking what texture this is…', 200);
+    const t0 = performance.now();
+    A = await call({cmd:'analyze', small: smallPx});
+    done(d2); prog(0.5);
+    await story(A, t0);
+  }catch(err){ console.error(err); fail(err.message || String(err)); return; }
+  busy = false;
+}
+
+/* ---------- tell the story ---------- */
+function nice(n){ return n.replace(/^the /, 'The ').replace(/^./, c => c.toUpperCase()); }
+async function story(A, t0){
+  const f = A.f, d = A.d;
+  const dp = await status('Sampling the colour palette…', 360);
+  done(dp, 'Palette: ' + d.palette.slice(0, 4).map(p => p.name).join(', '));
+  const dm = await status('Comparing with known worlds…', 420);
+  const m = f.match.filter(x => x.name !== 'Sela' || x.c > 0.6);
+  done(dm, 'Closest known world: ' + nice(f.match[0].name) + ' ' + Math.round(Math.max(0, f.match[0].c)*100) + '%' + (f.match[0].c < 0.6 ? ' (no real match: fictional)' : ''));
+  prog(0.62);
+  const zooms = zoomList(A);
+  if(zooms.length){
+    const zt = zooms.some(z => z.type === 'crater') ? 'Zooming into craters…' : 'Zooming into the dark features…';
+    const dz = await status(zt, 300);
+    const row = document.createElement('div'); row.className = 'zz'; $('aiLog').appendChild(row);
+    for(const z of zooms){ const c = crop(z, 96); row.appendChild(c); $('aiLog').scrollTop = 1e9; await sleep(380); }
+    done(dz, zt.replace('…', ' ✓ ') + zooms.map(z => z.short).join(' · '));
+  }
+  prog(0.78);
+  const ds = await status('Synchronizing…', 520); done(ds);
+  prog(0.9);
+  const vs = (performance.now()-t0)/1000; $('aiT').textContent = d.title; $('aiS').textContent = 'vision pass done in ' + vs.toFixed(1) + ' s';
+  for(const t of d.text) await type(t);
+  for(const n of d.notes) await type('• ' + n, 'say note');
+  applyAuto(A);
+  await type(`Plan: ${modeName(auto.mode)} mode · ${auto.w ? auto.w + '×' + auto.w/2 : 'same size'} · clean ${Math.round(auto.denoise*100)}% · sharpen ${Math.round(auto.sharpen*100)}% · grow detail ${Math.round(auto.detail*100)}%`, 'say');
+  prog(1); $('aiSkip').classList.add('hide');
+  $('aiF').classList.remove('hide'); $('aiGo').classList.remove('hide');
+  renderReport(A, zooms, vs);
+  $('go').disabled = false;
+}
+function modeName(m){ return ({ocean:'Ocean', desert:'Desert', moon:'Moon', tar:'Tar sea', gas:'Gas giant', lava:'Lava', ice:'Ice', land:'Rocky land', photo:'Photo'})[m] || m; }
+
+function zoomList(A){
+  const f = A.f, out = [], marks = A.d.marks;
+  for(const mk of marks.slice(0, 2)) out.push({type:'spot', u: mk.u, v: mk.v, r: Math.min(0.12, mk.r*1.15), label: mk.label, short: mk.label + ' ' + SE.fmtLat(SE.latOf(mk.v)) + ' ' + SE.fmtLon(SE.lonOf(mk.u))});
+  if(A.craters) for(const c of A.craters.top.slice(0, 3)) out.push({type:'crater', u: c.u, v: c.v, r: Math.max(c.r*2.2, 0.006), sharp: c.sharp, label: 'crater · ' + (c.sharp > 0.6 ? 'crisp' : c.sharp > 0.35 ? 'soft' : 'blurry'), short: SE.fmtLat(SE.latOf(c.v)) + ' ' + SE.fmtLon(SE.lonOf(c.u))});
+  return out.slice(0, 5);
+}
+function crop(z, size){
+  const c = document.createElement('canvas'); c.width = size*2; c.height = size*2; const g = c.getContext('2d');
+  const lat = SE.latOf(z.v)*Math.PI/180, hh = Math.max(8, z.r*SW), ww = Math.min(SW, hh/Math.max(Math.cos(lat), 0.25));
+  const cx = z.u*SW, cy = z.v*SH, x0 = cx - ww, y0 = Math.max(0, Math.min(SH - 2*hh, cy - hh));
+  g.imageSmoothingQuality = 'high';
+  // wrap around the date line
+  const draw = (sx) => g.drawImage(src, sx, y0, 2*ww, 2*hh, 0, 0, c.width, c.height);
+  draw(x0); if(x0 < 0) g.drawImage(src, x0 + SW, y0, 2*ww, 2*hh, 0, 0, c.width, c.height); if(x0 + 2*ww > SW) g.drawImage(src, x0 - SW, y0, 2*ww, 2*hh, 0, 0, c.width, c.height);
+  g.strokeStyle = 'rgba(117,232,255,.9)'; g.lineWidth = 3; g.setLineDash([8, 6]); g.beginPath(); g.ellipse(c.width/2, (cy - y0)/(2*hh)*c.height, c.width*0.36, c.height*0.36, 0, 0, Math.PI*2); g.stroke();
+  c.title = z.label; return c;
+}
+
+/* ---------- report ---------- */
+function renderReport(A, zooms, secs){
+  const f = A.f, d = A.d;
+  $('report').classList.remove('hide');
+  $('rKind').textContent = d.title; $('rMode').textContent = modeName(d.mode).toUpperCase() + ' MODE'; $('rTime').textContent = secs.toFixed(1) + ' s';
+  $('rSay').innerHTML = ''; for(const t of d.text){ const p = document.createElement('p'); p.textContent = t; $('rSay').appendChild(p); }
+  $('rPal').innerHTML = ''; for(const p of d.palette){ const s = document.createElement('span'); s.innerHTML = '<i></i>'; s.querySelector('i').style.background = `rgb(${p.rgb.join(',')})`; s.append(p.name + ' ' + Math.round(p.w*100) + '%'); $('rPal').appendChild(s); }
+  $('rZoom').innerHTML = ''; $('rZoomWrap').classList.toggle('hide', !zooms.length);
+  for(const z of zooms){ const w = document.createElement('div'); w.className = 'zoom'; w.appendChild(crop(z, 120)); const t = document.createElement('div'); t.textContent = z.label + ' · ' + z.short.replace(z.label + ' ', ''); w.appendChild(t); $('rZoom').appendChild(w); }
+  $('rNotes').innerHTML = ''; $('rNoteWrap').classList.toggle('hide', !d.notes.length);
+  for(const n of d.notes){ const li = document.createElement('li'); li.textContent = n; $('rNotes').appendChild(li); }
+  $('rBars').innerHTML = '';
+  f.match.forEach((m, i) => { const b = document.createElement('div'); b.className = 'bar' + (i === 0 && m.c > 0.6 ? ' best' : ''); const v = Math.max(0, Math.round(m.c*100));
+    b.innerHTML = '<span></span><u><i></i></u><b></b>'; b.querySelector('span').textContent = nice(m.name); b.querySelector('i').style.width = v + '%'; b.querySelector('b').textContent = v + '%'; $('rBars').appendChild(b); });
+  drawAnn();
+}
+function drawAnn(){
+  const s = $('ann'); s.innerHTML = ''; if(!A || !$('annT').checked || viewMode !== '2d'){ s.classList.add('hide'); return; }
+  s.classList.toggle('hide', A.f.photo);
+  const marks = A.d.marks.slice(); if(A.craters) for(const c of A.craters.top.slice(0, 3)) marks.push({u: c.u, v: c.v, r: Math.max(c.r*1.6, 0.008), label: 'crater'});
+  for(const m of marks){ const rx = m.r*1000/Math.max(Math.cos(SE.latOf(m.v)*Math.PI/180), 0.3)*0.5, ry = m.r*500;
+    const e = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse'); e.setAttribute('cx', m.u*1000); e.setAttribute('cy', m.v*500); e.setAttribute('rx', Math.max(rx, 8)); e.setAttribute('ry', Math.max(ry, 8));
+    e.setAttribute('style', 'fill:none;stroke:#75e8ff;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:5 4'); s.appendChild(e);
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text'); t.setAttribute('x', m.u*1000); t.setAttribute('y', Math.max(14, m.v*500 - Math.max(ry, 8) - 6)); t.setAttribute('text-anchor', 'middle'); t.textContent = m.label;
+    t.setAttribute('transform', `scale(1 1)`); s.appendChild(t); }
+}
+$('annT').onchange = drawAnn;
+
+/* ---------- auto settings ---------- */
+const SL = ['denoise','sharpen','detail','clarity','color'];
+function applyAuto(A){
+  const f = A.f, q = f.quality || {}, mode = A.d.mode, soft = q.effW && q.effW < f.srcW*0.8;
+  const can8 = canvasOK(8192, 4096);
+  const w = mode === 'photo' ? (SW >= 3000 ? 0 : 4096) : (SW >= 4000 && can8 ? 8192 : 4096);
+  let denoise = 0.25 + (q.noise > 2 ? 0.25 : 0) + (q.block > 1.15 ? 0.15 : 0) + (soft ? 0.1 : 0);
+  if((w || SW)/SW >= 4) denoise = Math.max(denoise, 0.5);
+  const sharpen = ({tar:0.45, gas:0.4, photo:0.5})[mode] ?? (soft ? 0.72 : 0.58);
+  const detail = ({moon:0.75, desert:0.7, ocean:0.55, tar:0.5, gas:0.4, lava:0.6, ice:0.45, land:0.65, photo:0})[mode] ?? 0.6;
+  const clarity = ({moon:0.55, gas:0.25, photo:0.3})[mode] ?? 0.4;
+  auto = { mode, w, denoise: Math.min(denoise, 0.85), sharpen, detail, clarity, color: 0.5, seam: !f.photo && q.seam > 2.2, deblock: q.block > 1.15, soft };
+  setUI(auto);
+}
+function setUI(s){
+  $('mode').value = 'auto'; $('mode').options[0].textContent = 'Auto: ' + modeName(s.mode) + ' (from the vision pass)';
+  for(const k of SL){ $(k).value = Math.round(s[k]*100); paint($(k)); }
+  $('seam').checked = s.seam; $('deblock').checked = s.deblock; pickSize(s.w);
+}
+$('autoBtn').onclick = () => { if(auto) setUI(auto); };
+function paint(el){ el.style.setProperty('--v', el.value + '%'); const v = $('v_' + el.id); if(v) v.textContent = el.id === 'color' ? (el.value - 50 > 0 ? '+' : '') + (el.value - 50) : el.value + '%'; }
+for(const k of SL){ $(k).addEventListener('input', e => paint(e.target)); paint($(k)); }
+function canvasOK(w, h){ try{ const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(w-1, h-1, 1, 1); const ok = g.getImageData(w-1, h-1, 1, 1).data[3] === 255; c.width = c.height = 1; return ok; }catch(e){ return false; } }
+let can8 = null;
+function pickSize(w){
+  if(can8 === null) can8 = canvasOK(8192, 4096);
+  for(const b of $('size').children){ const bw = +b.dataset.w; b.disabled = bw === 8192 && !can8; b.classList.toggle('on', bw === w && !b.disabled); }
+  outW = w; const tw = w || SW, th = A && A.f.photo ? Math.round(tw*SH/SW) : Math.round(tw/2);
+  $('outLbl').textContent = SW ? `${tw} × ${th}` : (w ? `${w} × ${w/2}` : 'same');
+}
+for(const b of $('size').children) b.onclick = () => pickSize(+b.dataset.w);
+pickSize(4096);
+
+/* ---------- views ---------- */
+function showBefore(){
+  $('empty').classList.add('hide'); const st = $('stage');
+  const photo = false; st.classList.toggle('photo', photo);
+  const b = $('cvBefore'); const dw = Math.min(2048, SW); b.width = dw; b.height = Math.round(dw/2);
+  const g = b.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, b.width, b.height);
+  b.classList.remove('hide'); $('lblA').classList.remove('hide');
+  if(viewMode === '3d') setView('3d');
+}
+function resetOut(){ out = null; $('cvAfter').classList.add('hide'); $('handle').classList.add('hide'); $('lblB').classList.add('hide'); $('cut').classList.add('hide'); $('loupeWrap').classList.add('hide');
+  $('dlPng').disabled = $('dlJpg').disabled = true; $('outMeta').textContent = ''; $('ann').innerHTML = ''; }
+$('cut').addEventListener('input', e => $('stage').style.setProperty('--cut', e.target.value + '%'));
+for(const b of document.querySelectorAll('.tabs button')) b.onclick = () => setView(b.dataset.v);
+function setView(v){
+  viewMode = v; for(const b of document.querySelectorAll('.tabs button')) b.classList.toggle('on', b.dataset.v === v);
+  const is3 = v === '3d';
+  $('gl').classList.toggle('hide', !is3); $('stage').classList.toggle('v3', is3); $('cut').style.visibility = is3 ? 'hidden' : '';
+  if(is3) start3d(); else stop3d();
+  drawAnn();
+}
+
+/* ---------- loupe ---------- */
+$('stage').addEventListener('click', e => {
+  if(!out || viewMode !== '2d' || e.target.closest('.ai')) return;
+  const r = $('stage').getBoundingClientRect(); const u = (e.clientX - r.left)/r.width, v = (e.clientY - r.top)/r.height;
+  loupe(u, v);
+});
+function loupe(u, v){
+  $('loupeWrap').classList.remove('hide');
+  // true 1:1: one output pixel per screen pixel
+  const dpr = Math.min(3, window.devicePixelRatio || 1), cw = $('lpB').clientWidth || 220, S = Math.max(64, Math.round(cw)), C = Math.round(S*dpr);
+  const ow = out.width, oh = out.height, tx = Math.round(u*ow - S/2), ty = Math.max(0, Math.min(oh - S, Math.round(v*oh - S/2)));
+  for(const id of ['lpA','lpB']){ const c = $(id); if(c.width !== C){ c.width = C; c.height = C; } }
+  const gB = $('lpB').getContext('2d'); gB.imageSmoothingEnabled = true; gB.imageSmoothingQuality = 'high'; gB.clearRect(0, 0, C, C);
+  const dB = sx => gB.drawImage(out, sx, ty, S, S, 0, 0, C, C); dB(tx); if(tx < 0) dB(tx + ow); if(tx + S > ow) dB(tx - ow);
+  const gA = $('lpA').getContext('2d'); gA.imageSmoothingEnabled = true; gA.imageSmoothingQuality = 'high'; gA.clearRect(0, 0, C, C);
+  const kx = SW/ow, ky = SH/oh, dA = sx => gA.drawImage(src, sx*kx, ty*ky, S*kx, S*ky, 0, 0, C, C); dA(tx); if(tx < 0) dA(tx + ow); if(tx + S > ow) dA(tx - ow);
+}
+
+/* ---------- enhance ---------- */
+$('go').onclick = () => enhance();
+function settings(){
+  const P = { mode: $('mode').value === 'auto' ? (auto ? auto.mode : 'land') : $('mode').value };
+  for(const k of SL) P[k] = $(k).value/100;
+  P.seam = $('seam').checked; P.deblock = $('deblock').checked;
+  P.wrap = P.mode !== 'photo';
+  P.tw = outW || SW; P.th = P.wrap ? Math.round(P.tw/2) : Math.round(P.tw*SH/SW);
+  P.noise = A && A.f.quality ? A.f.quality.noise : 1.5; P.softSrc = !!(auto && auto.soft);
+  return P;
+}
+async function enhance(){
+  if(busy || !src) return; busy = true; $('go').disabled = true;
+  const P = settings(); const t0 = performance.now();
+  if(P.tw*P.th > 8192*4096){ busy = false; $('go').disabled = false; return; }
+  setView('2d');
+  out = $('cvAfter'); out.width = P.tw; out.height = P.th; out.classList.remove('hide');
+  const og = out.getContext('2d'); og.clearRect(0, 0, P.tw, P.th);
+  $('handle').classList.remove('hide'); $('lblB').classList.remove('hide'); $('cut').classList.remove('hide');
+  $('cut').value = 0; $('stage').style.setProperty('--cut', '0%');
+  boxOpen('Enhancing · ' + modeName(P.mode) + ' mode', true); $('aiSkip').classList.add('hide');
+  line(`Target ${P.tw} × ${P.th} · from ${SW} × ${SH} (${(P.tw/SW).toFixed(2)}×)`);
+  let last = null;
+  try{
+    await call({cmd:'enhance', P}, [], m => {
+      if(m.type === 'stage'){ if(last) done(last); last = m.p >= 1 ? null : line(m.text, 'st'); if(m.p >= 1) line(m.text); $('aiS').textContent = m.text; prog(m.p); }
+      if(m.type === 'strip'){ og.putImageData(new ImageData(m.data, m.w, m.rows), 0, m.y0); prog(m.p); const c = Math.round(m.p*100); $('aiS').textContent = 'growing detail… ' + c + '%'; }
+      return m.type === 'done';
+    });
+    if(last) done(last);
+  }catch(err){ console.error(err); fail(err.message || String(err)); return; }
+  const secs = (performance.now() - t0)/1000;
+  line(`Done in ${secs.toFixed(1)} s. Drag the slider or tap the map to compare 1:1.`);
+  $('aiS').textContent = 'complete'; prog(1);
+  closeT = setTimeout(boxClose, skip ? 0 : 1600);
+  $('cut').value = 50; $('stage').style.setProperty('--cut', '50%');
+  $('dlPng').disabled = $('dlJpg').disabled = false; $('outMeta').textContent = `${P.tw} × ${P.th} · ${modeName(P.mode)} · ${secs.toFixed(1)} s`;
+  loupe(A && A.d.marks[0] ? A.d.marks[0].u : 0.5, A && A.d.marks[0] ? A.d.marks[0].v : 0.5);
+  busy = false; $('go').disabled = false;
+  if(tex3) { tex3.dispose(); tex3 = null; }
+}
+
+/* ---------- download ---------- */
+function save(type, q){
+  if(!out) return; const b = type === 'png' ? $('dlPng') : $('dlJpg'); const old = b.textContent; b.textContent = 'Encoding…'; b.disabled = true;
+  out.toBlob(blob => { b.textContent = old; b.disabled = false; if(!blob){ alert('Your browser could not encode an image this large. Try a smaller output size.'); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${fname}_enhanced_${out.width}x${out.height}.${type === 'png' ? 'png' : 'jpg'}`;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }, type === 'png' ? 'image/png' : 'image/jpeg', q);
+}
+$('dlPng').onclick = () => save('png');
+$('dlJpg').onclick = () => save('jpg', 0.95);
+
+/* ---------- 3D globe ---------- */
+let R3 = null, tex3 = null, raf = 0, rotY = 0, rotX = 0.25, drag = null, spin = true;
+function start3d(){
+  const cv = $('gl');
+  if(!window.THREE){ $('gl').classList.add('hide'); line3('3D needs three.js, which did not load (offline?).'); return; }
+  if(!R3){
+    const T = THREE, r = new T.WebGLRenderer({canvas: cv, antialias: true, alpha: true}); r.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+    const sc = new T.Scene(), cam = new T.PerspectiveCamera(32, 2, 0.1, 100); cam.position.set(0, 0, 4.2);
+    const mat = new T.MeshStandardMaterial({roughness: 0.92, metalness: 0}); const mesh = new T.Mesh(new T.SphereGeometry(1, 128, 96), mat); sc.add(mesh);
+    sc.add(new T.AmbientLight(0xffffff, 0.28)); const sun = new T.DirectionalLight(0xffffff, 1.25); sun.position.set(-3, 1.2, 2.5); sc.add(sun);
+    R3 = {T, r, sc, cam, mesh, mat};
+    cv.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, ry: rotY, rx: rotX}; spin = false; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointermove', e => { if(!drag) return; rotY = drag.ry + (e.clientX - drag.x)*0.008; rotX = Math.max(-1.3, Math.min(1.3, drag.rx + (e.clientY - drag.y)*0.006)); });
+    cv.addEventListener('pointerup', () => { drag = null; cv.style.cursor = 'grab'; });
+  }
+  const T = R3.T, srcC = out || src;
+  if(!tex3 || tex3.image !== tex3._src){
+    const maxT = Math.min(R3.r.capabilities.maxTextureSize, 8192), w = Math.min(maxT, srcC.width), c = document.createElement('canvas'); c.width = w; c.height = Math.round(w*srcC.height/srcC.width);
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(srcC, 0, 0, c.width, c.height);
+    if(tex3) tex3.dispose(); tex3 = new T.CanvasTexture(c); tex3.anisotropy = R3.r.capabilities.getMaxAnisotropy(); tex3.encoding = T.sRGBEncoding; tex3._src = c;
+    R3.mat.map = tex3; R3.mat.needsUpdate = true; R3.r.outputEncoding = T.sRGBEncoding;
+  }
+  cancelAnimationFrame(raf);
+  const loop = () => { const w = cv.clientWidth, h = cv.clientHeight; if(cv.width !== Math.round(w*R3.r.getPixelRatio()) || cv.height !== Math.round(h*R3.r.getPixelRatio())){ R3.r.setSize(w, h, false); R3.cam.aspect = w/h; R3.cam.updateProjectionMatrix(); }
+    if(spin) rotY += 0.0025; R3.mesh.rotation.set(rotX, rotY, 0); R3.r.render(R3.sc, R3.cam); raf = requestAnimationFrame(loop); };
+  loop();
+}
+function stop3d(){ cancelAnimationFrame(raf); }
+function line3(t){ const e = $('empty'); e.classList.remove('hide'); e.querySelector('div > div').textContent = t; }
+
+window.SuperEnhancer = { load, enhance, get analysis(){ return A; }, get output(){ return out; } };
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" async></script>
+</body>
+</html>
