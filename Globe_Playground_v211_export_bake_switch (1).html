@@ -12835,7 +12835,7 @@ function openAdd(type){
  gline=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x7fc0ff,transparent:true,opacity:.85,depthWrite:false}));gline.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(257*3),3));gline.frustumCulled=false;gline.renderOrder=21;sc.add(gline);
  axL=[0x58a6ff,0xffffff].map(c=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,10,1,false).translate(0,.5,0),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9,depthWrite:false}));l.frustumCulled=false;l.renderOrder=22;sc.add(l);return l});
  setType(TYPES.includes(type)?type:'planet');const tok=++gTok;requestAnimationFrame(()=>ghostTick(tok))}   // v230: one placement loop per opening
-function closeAdd(launched){if(!AB.on)return;AB.on=false;if(AB.edit){AB.edit=null;panel.classList.remove('alt244');Q('.hd b').textContent='Add body';Q('[data-a=go]').textContent='🚀 Launch';panel.setAttribute('aria-label','Add body');if(gtex===null&&ghost)ghost.material.map=null}try{adjEnd241()}catch(e){}try{if(arrow241){sc.remove(arrow241);arrow241.dispose&&arrow241.dispose();arrow241=null}}catch(e){}panel.hidden=true;document.body.classList.remove('addb230');if(AB.ar!==undefined)S.ar=AB.ar;window.__arHold230=null;
+function closeAdd(launched){if(!AB.on)return;AB.on=false;try{hzHide()}catch(e){}if(AB.edit){AB.edit=null;panel.classList.remove('alt244');Q('.hd b').textContent='Add body';Q('[data-a=go]').textContent='🚀 Launch';panel.setAttribute('aria-label','Add body');if(gtex===null&&ghost)ghost.material.map=null}try{adjEnd241()}catch(e){}try{if(arrow241){sc.remove(arrow241);arrow241.dispose&&arrow241.dispose();arrow241=null}}catch(e){}panel.hidden=true;document.body.classList.remove('addb230');if(AB.ar!==undefined)S.ar=AB.ar;window.__arHold230=null;
  try{sc.remove(ghost);ghost.geometry.dispose();ghost.material.dispose();sc.remove(gline);gline.geometry.dispose();gline.material.dispose()}catch(e){}ghost=gline=null;gridDrop();try{for(const l of axL){sc.remove(l);l.geometry.dispose();l.material.dispose()}}catch(e){}axL=[];if(gtex){gtex.dispose();gtex=null}
  if(!launched&&AB.flew){try{mnBack()}catch(e){}}else if(!launched&&AB.cam0){st.zt=AB.cam0;st.zr=2.6}AB.cam0=0;AB.drag=null;
  if(AB.view0){const v=AB.view0;AB.view0=null;if(!launched)camTo(v.lat,v.lon,v.pt,700);else camTw++}}
@@ -12916,11 +12916,37 @@ function gridStart(){GR.N=AB.edit?(get(AB.par)&&!isStar(get(AB.par))?get(AB.par)
    camTo(Math.asin(clampN(nt.y,-1,1)),Math.atan2(-nt.z,nt.x),-Math.PI/2,900,gridPlace);return}}
  gridPlace()}
 /* v256: the ghost, its orbit and the grid are drawn in the app's own frame (after the bodies moved, before the picture), never a frame late */
+/* v269: habitable zone + live temperature while you add or alter a body (same model as Solar Sandbox: Kopparapu et al. 2013).
+   Green ring = habitable zone of each star on the orbit plane. The badge shows the temperature where the body is right now,
+   green inside the zone, red too hot (closer than the runaway greenhouse limit), blue too cold (past the maximum greenhouse limit). */
+const HZ={st:[],badge:null};const HZ_IN=[1.107,1.332e-4,1.58e-8,-8.308e-12,-1.931e-15],HZ_OUT=[.356,6.171e-5,1.698e-9,-3.198e-12,-5.575e-16],HZN=160,AUKM=1.495978707e8;
+function hzS(c,T){const t=Math.min(7200,Math.max(2600,T))-5780;return c[0]+c[1]*t+c[2]*t*t+c[3]*t*t*t+c[4]*t*t*t*t}
+function hzLum(s_){return +s_.lum||lumOf(+s_.radius||RSUN,+s_.temp||TSUN)}
+function hzMake(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((HZN+1)*2*3),3));const ix=[];for(let i=0;i<HZN;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(ix);
+ const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x46d778,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));m.frustumCulled=false;m.renderOrder=19;
+ const eg=new THREE.BufferGeometry();eg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(HZN*2*3),3));const e=new THREE.LineSegments(eg,new THREE.LineBasicMaterial({color:0x7cf0a0,transparent:true,opacity:.75,depthWrite:false}));e.frustumCulled=false;e.renderOrder=19;
+ sc.add(m);sc.add(e);return{m,e}}
+function hzHide(){for(const h of HZ.st){h.m.visible=false;h.e.visible=false}if(HZ.badge)HZ.badge.hidden=true}
+function hzTempAt(pos,P){let T4=0,F=0,best=null,bf=0;const A=P>.001?.3:.12;
+ for(const s_ of stars()){const d=len3(sub3(pos,s_.pos))/AUKM;if(!(d>0))continue;const L=hzLum(s_),f=L/(d*d);F+=f;if(f>bf){bf=f;best=s_}const t=278.6*Math.pow(Math.max(L,0),.25)/Math.sqrt(d)*Math.pow(1-A,.25);T4+=t*t*t*t}
+ if(!best)return null;const Teq=Math.max(Math.pow(T4,.25),3),tau=P>0?.836*Math.pow(P,1.08):0,Ts=Teq*Math.pow(1+.75*tau,.25),Tst=+best.temp||TSUN;
+ return{Ts,zone:F>hzS(HZ_IN,Tst)?'hot':F<hzS(HZ_OUT,Tst)?'cold':'habitable'}}
+function hzAir(){let a=AB.air;if(AB.edit&&!a){const b=get(AB.edit);if(b===focusB()){try{a=ATM246.get(S.body)}catch(e){}}else a=b&&b.air}return a&&a.on?Math.max(0,+a.p||0):0}
+function hzTick(camP,lim,pos){const ss=stars();while(HZ.st.length<ss.length)HZ.st.push(hzMake());const w=new V3();
+ HZ.st.forEach((h,j)=>{const s_=ss[j];if(!s_){h.m.visible=h.e.visible=false;return}const L=hzLum(s_),T=+s_.temp||TSUN,ri=Math.sqrt(L/hzS(HZ_IN,T))*AUKM,ro=Math.sqrt(L/hzS(HZ_OUT,T))*AUKM,c=s_.pos;
+  const A=h.m.geometry.attributes.position.array,E=h.e.geometry.attributes.position.array;let k=0,q=0;
+  for(let i=0;i<=HZN;i++){const f=i/HZN*TAU,cx=Math.cos(f),sz=-Math.sin(f);for(const r of [ri,ro]){worldOf([c[0]+r*cx,c[1],c[2]+r*sz],camP,lim,w);A[k++]=w.x;A[k++]=w.y;A[k++]=w.z}}
+  for(let i=0;i<HZN;i+=2)for(const r of [0,1])for(const ii of [i,i+1]){const b=(ii*2+r)*3;E[q++]=A[b];E[q++]=A[b+1];E[q++]=A[b+2]}/* every other step: a dashed edge like the 2D game */
+  h.m.geometry.attributes.position.needsUpdate=true;h.e.geometry.attributes.position.needsUpdate=true;h.e.geometry.setDrawRange(0,q/3);h.m.visible=h.e.visible=true});
+ let b=HZ.badge;if(!b){b=HZ.badge=document.createElement('div');b.id='hzBadge';b.setAttribute('role','status');b.setAttribute('aria-live','polite');document.body.appendChild(b);
+  const st_=document.createElement('style');st_.textContent='#hzBadge{position:fixed;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 128px);z-index:60;pointer-events:none;display:flex;flex-direction:column;gap:1px;padding:5px 11px 6px;border-radius:12px;background:rgba(10,14,22,.8);border:1px solid rgba(160,190,230,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 11px/1.2 system-ui,sans-serif;color:#a9b8cc;text-align:right}#hzBadge b{font:800 17px/1.1 system-ui,sans-serif;color:#fff;font-variant-numeric:tabular-nums}#hzBadge.habitable{border-color:rgba(90,220,130,.75)}#hzBadge.habitable small{color:#8ef0a8}#hzBadge.hot{border-color:rgba(255,130,80,.75)}#hzBadge.hot small{color:#ffab84}#hzBadge.cold{border-color:rgba(120,170,255,.75)}#hzBadge.cold small{color:#9cc2ff}';document.head.appendChild(st_)}
+ const T=AB.type==='star'?null:hzTempAt(pos,hzAir());if(!T){b.hidden=true;return}const tf=Math.round((T.Ts-273.15)*9/5+32),tc=Math.round(T.Ts-273.15),fm=n=>(n<0?'−':'')+Math.abs(n);
+ const key=T.zone+tf;if(b.dataset.k!==key){b.dataset.k=key;b.className=T.zone;b.innerHTML='';const bb=document.createElement('b');bb.textContent=fm(tf)+' °F';const sm=document.createElement('small');sm.textContent=fm(tc)+' °C · '+(T.zone==='habitable'?'Habitable zone':T.zone==='hot'?'Too hot':'Too cold');b.append(bb,sm)}b.hidden=false}
 let GHT256=0;function ghostTick(tok){GHT256=tok}
 function ghostWork256(){const tok=GHT256;if(tok!==gTok||!AB.on||!ghost)return;try{
  const p=get(AB.par);if(!p)return;xf();const a=Math.min(st.alt,3e9)/* v233 matches the capped camera */,R=homeR(),camP=new V3(0,a,0),far=Math.sqrt(a*(a+2*R))*1.15+320,lim=far*.85;
  if(AB.gridInit){AB.gridInit=false;try{gridStart()}catch(e){err('grid start',e)}}if(AB.autoPhi&&(gN++%6===0))autoPhi(p,camP,lim);try{gridTick(camP,lim)}catch(e){err('grid',e)}
- const o=offs(),pos=[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]];const k=worldOf(pos,camP,lim,ghost.position);const dc=ghost.position.distanceTo(camP);
+ const o=offs(),pos=[p.pos[0]+o[0],p.pos[1]+o[1],p.pos[2]+o[2]];try{hzTick(camP,lim,pos)}catch(e){err('hz',e)}const k=worldOf(pos,camP,lim,ghost.position);const dc=ghost.position.distanceTo(camP);
  ghost.scale.setScalar(Math.max(AB.rad*k,dc*.006));ghost.quaternion.copy(P.quaternion);
  // conic from r, v around the parent
  const vd=vdir(),r=o,v=[vd[0]*AB.vel,vd[1]*AB.vel,vd[2]*AB.vel],m_=mu(),rr=len3(r);
@@ -13441,7 +13467,7 @@ temp264:id=>{/* v264: surface temperature (K). Equilibrium from every star (Stef
  const b=get(id);if(!b)return null;if(isStar(b))return{star:1,Ts:+b.temp||5772};
  let a=null;if(b===focusB()){try{a=ATM246.get(S.body)}catch(e){}}else a=b.air||null;const P=a&&a.on?Math.max(0,+a.p||0):0;
  const A=P>.001?.3:.12;let T4=0;for(const s_ of stars()){const d=len3(sub3(b.pos,s_.pos))/1.495978707e8;if(!(d>0))continue;const L=+s_.lum||lumOf(+s_.radius||RSUN,+s_.temp||TSUN);const t=278.6*Math.pow(Math.max(L,0),.25)/Math.sqrt(d)*Math.pow(1-A,.25);T4+=t*t*t*t}
- const Teq=Math.max(Math.pow(T4,.25),3),tau=P>0?.836*Math.pow(P,1.08):0,Ts=Teq*Math.pow(1+.75*tau,.25);return{Teq,Ts,P,sw:.25*Ts/(1+2*P)}},openAlter,canAlter,mr:id=>{const b=get(id);return b&&b.alive?{mass:b.mass,radius:b.radius,main:!!b.main,star:isStar(b),edit:canMR(id)}:null},setMR,openAtm,canAtm,closeAtm,openSet,canSet,closeSet,orbitParent:id=>{const b=get(id),p=b&&olParent(b);return p?p.id:null},
+ const Teq=Math.max(Math.pow(T4,.25),3),tau=P>0?.836*Math.pow(P,1.08):0,Ts=Teq*Math.pow(1+.75*tau,.25);return{Teq,Ts,P,sw:.25*Ts/(1+2*P)}},abState:()=>AB/* v269: read-only peek for tests */,openAlter,canAlter,mr:id=>{const b=get(id);return b&&b.alive?{mass:b.mass,radius:b.radius,main:!!b.main,star:isStar(b),edit:canMR(id)}:null},setMR,openAtm,canAtm,closeAtm,openSet,canSet,closeSet,orbitParent:id=>{const b=get(id),p=b&&olParent(b);return p?p.id:null},
  list:()=>SYS.bodies.filter(b=>b.alive),get,isStarItem:m=>!!(m&&m.nb&&isStar(get(m.nb))),isStar:m=>!!(m&&m.nb&&isStar(get(m.nb))),
  bodyOf:m=>m&&m.isSun?get('sun'):(m&&m.nb?get(m.nb):null),proxyOf:id=>{const b=get(id);if(!b)return null;if(b.id==='sun')return SB;return b.mn?MN.items.find(x=>x.id===b.mn)||null:null},
  name:id=>bodyName(get(id)),
