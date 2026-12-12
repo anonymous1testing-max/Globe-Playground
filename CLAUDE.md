@@ -35,6 +35,18 @@ Read this first in every session. It records how the owner wants work done, plus
 - The bottom-right 💾 (`#sv260`) opens the **Save & load** window (`#sl271`): 5 slots (Save game / Load game) plus "File on this device": Save to device (`globeExport()`), Import saved system, Delete. The old top 💾 (`#spBtn`) is retired. The orange dot on the bottom-right 💾 means unsaved changes.
 - `globeExport` uses `gxBusy` / `gxRun`: a user tap always takes over a stuck run, automatic runs wait or skip, and ✕ frees it. `nf()` and `blobOK` have timeouts so nothing hangs.
 
+## Google account and Drive (v276)
+- Sign-in uses only the `drive.appdata` scope. Account name, picture and Drive storage come from Drive `about` and are cached in `ls3d_gd_prof`. All `ls3d_gd_*` keys are device-only (`GP_PRIV`), never written into save files.
+- Signing in switches Drive backup on once (`ls3d_gd_cloudset`). A signed-in account with the switch off was a cause of planets being lost.
+- Drive backups are versioned: every upload is a new file. `gdPrune` keeps the newest 3 plus always the biggest, so a near-empty save after a browser wipe can't replace the real backup. Restore lets you pick among the kept backups.
+- The account card (`ACCT276`) sits at the top of the Save & load window and in Settings & data. It shows the avatar, name, chips, a device storage bar and a Drive bar. The avatar badge sits on the bottom-right 💾.
+- The sign-in invitation (`#gsp276`) appears at the bottom right when signed out; "Not now" hides it for 3 days. After sign-in, if the browser looks empty and Drive has a backup, it offers to restore.
+
+## Merged specular layers (v276)
+- `SPM` state; `ls3d_specmerge_<body>` = {on, n, ids}; merged textures in IndexedDB as `sm:<body>:s` (normal) and `sm:<body>:f` (fade with zoom), built with the same `drawSpecGroup` as the live view (pixel-identical, tested). Darken layers stay live.
+- While merged: the original layer files stay in IndexedDB and in saves, but their images are not decoded into memory, and the layer list is locked. Ungroup reloads them.
+- Clouds were NOT merged on purpose: the 5 cloud layers sit at different heights and drift at different speeds (`CL_FR`, `CL_SP`), so one merged shell would visibly change them.
+
 ## Collected specular maps (v274)
 - Index in localStorage `ls3d_speclib`, files in IndexedDB as `lib:spec:<id>` (+ `:t` thumbnail). If the index is lost, the picker rebuilds label, size and preview from the files (`fixPrev`).
 
