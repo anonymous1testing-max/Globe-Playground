@@ -50,6 +50,12 @@ Read this first in every session. It records how the owner wants work done, plus
 ## Collected specular maps (v274)
 - Index in localStorage `ls3d_speclib`, files in IndexedDB as `lib:spec:<id>` (+ `:t` thumbnail). If the index is lost, the picker rebuilds label, size and preview from the files (`fixPrev`).
 
+## Thrown models: time and air (v277)
+- `tossStep` runs on the game clock `tossClk()`: paused = frozen, below 1x = slow motion, 1x up to the default speed = real time, faster = sped up like the clouds (`cloudK`, max 30x). The path is the same at any speed.
+- Drag is against the moving air: `tossWind` is the low cloud layer's westward drift (`S.cdr`), a quarter strength at the ground, times `spinK()` (shorter day = stronger wind, sqrt(24/dayH), 0.2–6). Cloud drift uses the same `spinK`, so clouds and models move together.
+- Air density also follows the Atmosphere panel pressure (`tossPk`, p/p0). Spin adds Coriolis and lowers gravity at the equator (`gSpin`, never below 10%).
+- `windPush`: a parked model starts sliding when the wind's push beats static friction (0.7). A 4 m car needs about 130 m/s of wind in Earth air, so normal settings never move parked models.
+
 ## Other decisions
 - The Atmosphere row in the planet settings list uses the old ring SVG icon. The globe-picture logo stays only on the Atmosphere on/off switch inside that row (v272).
 - Super Enhancer v7 (merged): "Send to Lab" 3D room, seam agent (offset ramps + patch rebuild), pole cap rebuild, Tissot / equirectangular checks, normal maps, 2K–16K output, upload gate for non-flat maps, never-repeating generated text.

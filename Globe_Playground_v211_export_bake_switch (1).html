@@ -2029,7 +2029,7 @@ let shK='';setInterval(()=>{if(!S.cshadow||document.hidden)return;let k=S.perf?'
 const fadeF=a=>{const k=Math.max(.02,B[S.body][0]/6371),x=clamp((a-40*k)/(360*k),0,1);return x*x*(3-2*x)};
 /* v244: cloud height setting (km of the middle layer; 0 = automatic from the atmosphere) */
 function chTop244(){const k=+S.chkm;return k>0?k/CL_FR[2]:B[S.body][2]*.13}
-function updateClouds(a,R){cpUpdate();const atm0=!!B[S.body][1];const nowc=performance.now(),dtc=Math.min(.1,(nowc-(cloudClock||nowc))/1000);cloudClock=nowc;if(S.ar){const tk265=(window.TIME_V229?TIME_V229.cloudK():Math.pow(10,(S.sps-.5)*2));for(let i=0;i<CLOUD_N;i++)cloudOff[i]=(cloudOff[i]+dtc*S.cdr*.0004*CL_SP[i]*tk265)%1;CFL.t=(CFL.t+dtc*S.cdr*tk265*.2)%1000}CFL.set();const lf=fadeF(a);P.material.uniforms.lyFade.value=lf;GU.lyFade.value=lf;U.shadOff.value=cloudOff[2];U.moff.value.set(((st.lon*(window.__Sx||B[S.body][0])%.256)+.256)%.256,((st.lat*B[S.body][0]%.256)+.256)%.256);U.moffS.value.set(((st.lon*(window.__Sx||B[S.body][0])%8.192)+8.192)%8.192,((st.lat*B[S.body][0]%8.192)+8.192)%8.192);{const fv=S.mfog==null?90:S.mfog;U.fogK.value=(atm0&&fv<400)?3.9/fv*Math.exp(-Math.max(a,0)/3.5):0;U.mDet.value=S.mgdet==null?1:S.mgdet;U.tvD.value=S.tvd==null?30:S.tvd;U.tStat.value=(S.tlock==null||S.tlock)?1:0}U.shadAmt.value=(S.cshadow&&atm0&&!window.__wpcNoCloud?S.cshadamt:0)*(S.cfade?lf:1)*(1-(S.perf?0:.92)*_cwv());try{const cw=_cwv(),CVq=(typeof FALL!=='undefined'&&FALL.cvGet)?FALL.cvGet():null,ctq=CVq&&FALL.ctTex?FALL.ctTex():null,ok=!!(S.perf&&CVq&&CVq.ok&&ctq&&cw>.02);U.pfCvP.value.set(ok?1:0,(()=>{let d=cloudOff[2]-(CVq&&CVq.b?CVq.b[2]:0);return d-Math.round(d)})(),ok?(S.cshadow&&atm0&&!window.__wpcNoCloud?S.cshadamt:0)*cw:0,0);if(ok)U.pfCv.value=ctq}catch(e){U.pfCvP.value.x=0}U.shadH.value=(chTop244()*CL_FR[2])/R*(1+(S.cshadlen-1)*(()=>{const x=clamp((a-300)/2700,0,1);return x*x*(3-2*x)})());U.sunL.value.copy(U.sun.value).applyQuaternion(qS.copy(P.quaternion).invert());const atm=!!B[S.body][1],top=chTop244(),f=S.cfade?lf:1,hc=a+st.h0+.01;
+function updateClouds(a,R){cpUpdate();const atm0=!!B[S.body][1];const nowc=performance.now(),dtc=Math.min(.1,(nowc-(cloudClock||nowc))/1000);cloudClock=nowc;if(S.ar){const tk265=(window.TIME_V229?TIME_V229.cloudK():Math.pow(10,(S.sps-.5)*2))*(typeof spinK==='function'?spinK():1)/* v277: shorter day = stronger winds */;for(let i=0;i<CLOUD_N;i++)cloudOff[i]=(cloudOff[i]+dtc*S.cdr*.0004*CL_SP[i]*tk265)%1;CFL.t=(CFL.t+dtc*S.cdr*tk265*.2)%1000}CFL.set();const lf=fadeF(a);P.material.uniforms.lyFade.value=lf;GU.lyFade.value=lf;U.shadOff.value=cloudOff[2];U.moff.value.set(((st.lon*(window.__Sx||B[S.body][0])%.256)+.256)%.256,((st.lat*B[S.body][0]%.256)+.256)%.256);U.moffS.value.set(((st.lon*(window.__Sx||B[S.body][0])%8.192)+8.192)%8.192,((st.lat*B[S.body][0]%8.192)+8.192)%8.192);{const fv=S.mfog==null?90:S.mfog;U.fogK.value=(atm0&&fv<400)?3.9/fv*Math.exp(-Math.max(a,0)/3.5):0;U.mDet.value=S.mgdet==null?1:S.mgdet;U.tvD.value=S.tvd==null?30:S.tvd;U.tStat.value=(S.tlock==null||S.tlock)?1:0}U.shadAmt.value=(S.cshadow&&atm0&&!window.__wpcNoCloud?S.cshadamt:0)*(S.cfade?lf:1)*(1-(S.perf?0:.92)*_cwv());try{const cw=_cwv(),CVq=(typeof FALL!=='undefined'&&FALL.cvGet)?FALL.cvGet():null,ctq=CVq&&FALL.ctTex?FALL.ctTex():null,ok=!!(S.perf&&CVq&&CVq.ok&&ctq&&cw>.02);U.pfCvP.value.set(ok?1:0,(()=>{let d=cloudOff[2]-(CVq&&CVq.b?CVq.b[2]:0);return d-Math.round(d)})(),ok?(S.cshadow&&atm0&&!window.__wpcNoCloud?S.cshadamt:0)*cw:0,0);if(ok)U.pfCv.value=ctq}catch(e){U.pfCvP.value.x=0}U.shadH.value=(chTop244()*CL_FR[2])/R*(1+(S.cshadlen-1)*(()=>{const x=clamp((a-300)/2700,0,1);return x*x*(3-2*x)})());U.sunL.value.copy(U.sun.value).applyQuaternion(qS.copy(P.quaternion).invert());const atm=!!B[S.body][1],top=chTop244(),f=S.cfade?lf:1,hc=a+st.h0+.01;
  for(let i=0;i<CLOUD_N;i++){const m=cloudMeshes[i];m.visible=!!(atm&&cloudTex[i]&&S.cop[i]>.001&&f>.002&&!window.__wpcNoCloud);if(!m.visible)continue;{const im=cloudTex[i].image,iw=im&&(im.videoWidth||im.width)||4096,ih=im&&(im.videoHeight||im.height)||2048,mu=m.material.uniforms;mu.cts.value.set(iw,ih);mu.cq.value=[0,.3,.5,.62,.62][S.gfx|0]||0}const cv=cloudVid[i];if(cv){if(cv.v.paused&&!document.hidden)cv.v.play().catch(()=>{});if(cv.v.readyState>=2)cloudTex[i].needsUpdate=true}const h=top*CL_FR[i];m.position.copy(P.position);m.quaternion.copy(P.quaternion);m.scale.setScalar(R+h);const u=m.material.uniforms;u.cop.value=S.cop[i];u.cfade.value=f;u.coff.value=cloudOff[i];u.ctint.value.set(S.ccolor);const side=hc>h?T.FrontSide:T.BackSide;if(m.material.side!==side)m.material.side=side;m.renderOrder=hc>h?20+i:20+(CLOUD_N-i)}}
 function refreshCloudChips(){const top=chTop244(),atm=!!B[S.body][1],hint=$("cloudhint");if(hint)hint.textContent=atm?"Upload up to five cloud maps or looping videos (equirectangular; PNG with transparency, or white clouds on black; black stays invisible). They sit tightly stacked inside the troposphere.":"This world has no atmosphere, so clouds are not shown here.";
  for(let i=0;i<CLOUD_N;i++){const n=i+1,c=$("cl"+n+"status"),pk=$("cl"+n+"pick"),al=$("cl"+n+"alt");if(!c)continue;if(al)al.textContent="≈ "+(top*CL_FR[i]).toFixed(1)+" km up";const f=cloudFiles[i];drawThumb("cl"+n+"thumb",cloudTex[i]?cloudTex[i].image:null);if(cloudTex[i]){c.classList.add("ok");pk.classList.add("ok");pk.textContent="Change image";c.textContent="✓ Uploaded · "+((f&&f.name)||"cloud image")+(cloudVid[i]?" (video)":"")}else{c.classList.remove("ok");pk.classList.remove("ok");pk.textContent="Choose image";c.textContent="No image chosen"}}}
@@ -3794,7 +3794,21 @@ const TGM=PHYS.gmT(),
  TRHO=[[0,1.225],[10,.4135],[20,.0889],[30,.0184],[40,.004],[50,.001027],[60,3.1e-4],[70,8.28e-5],[80,1.85e-5],[90,3.4e-6],[100,5.6e-7],[110,9.7e-8],[120,2.2e-8],[150,2.1e-9],[200,2.5e-10],[300,1.9e-11],[400,3.7e-12],[500,7e-13],[600,2e-13],[800,2e-14],[1000,4e-15]],
  _oA=new V,_oh=new V,_oe=new V,_oP=new V,_oQ=new V,_oD=new V,_oE=new V,_oN=new V,ORBL=new Map();
 const TDRAG=1.25e-3;/* real quadratic drag: decel = rho v^2 / (2 beta), beta = 400 kg/m3 x length; as a rate k = 1.25e-3 rho v / L(km) per second */
-function tossRho(H){H=Math.max(0,H);const k=S.ad||1;
+/* v277: thrown models live in the planet's real air and on the game clock.
+   - clock: paused time freezes them, slow time is slow motion, normal speeds run in real time, faster-than-default time speeds them up like the clouds (same cap)
+   - air density also follows the Atmosphere panel pressure (density is proportional to pressure)
+   - wind: the same wind that drifts the clouds (westward, strongest at the equator), weaker near the ground, and stronger on fast-spinning worlds (shorter day = stronger jets)
+   - the spin itself: Coriolis turns them, and the spin lightens them at the equator */
+let TPK=1,TPKt=0;
+function tossPk(){const n=performance.now();if(n-TPKt>500){TPKt=n;TPK=1;try{const A=ATM246.get(S.body);if(A&&A.on)TPK=Math.max(0,Math.min(1e3,(+A.p>=0?+A.p:1)/Math.max(+A.p0||1,1e-9)))}catch(e){}}return TPK}
+function tossClk(){if(!S.ar)return 0;const TM=window.TIME_V229;if(!TM)return 1;const r=TM.rate();return r<1?Math.max(0,r):Math.max(1,TM.cloudK())}
+function spinK(){const h=S.dayH>0?S.dayH:24;return Math.max(.2,Math.min(6,Math.sqrt(24/h)))}
+function spinW(){return 6.283185307/((S.dayH>0?S.dayH:24)*3600)}
+/* surface gravity minus the spin's outward pull at latitude la (km/s^2), never below a tenth */
+function gSpin(la,h){const g0=(GSM[S.body]||9.81)/1000,Om=spinW(),c=Math.cos(la);return Math.max(.1*g0,g0-Om*Om*(B[S.body][0]+(h||0))*c*c)}
+/* westward wind in km per simulated second at latitude la and height H km: the low cloud layer's drift (cloudOff moves 0.0004*cdr turns per second at the default time rate of 275 sim s per real s), slowed to a quarter at the ground */
+function tossWind(la,H){const R=B[S.body][0],c=Math.max(0,Math.cos(la));return -6.283185307*R*c*.0004*(+S.cdr||0)/275.02*spinK()*(.25+.75*Math.min(1,Math.sqrt(Math.max(0,H)/2)))}
+function tossRho(H){H=Math.max(0,H);const k=(S.ad||1)*TPK;
  if(S.body==='earth'){if(H>=1000)return 0;let i=1;while(TRHO[i][0]<H)i++;const a=TRHO[i-1],b=TRHO[i],f=(H-a[0])/(b[0]-a[0]);return k*Math.exp(Math.log(a[1])*(1-f)+Math.log(b[1])*f)}
  return k*(({mars:.02,venus:65})[S.body]||.5)*Math.exp(-H/Math.max(AU.Hr.value,1))}
 function orbLineFor(m){let o=ORBL.get(m.id);if(!o){const n=361,g=new T.BufferGeometry(),pos=new Float32Array(n*3);g.setAttribute('position',new T.BufferAttribute(pos,3));const l=new T.Line(g,new T.LineBasicMaterial({color:0x5fd0ff,transparent:true,opacity:.8}));l.frustumCulled=false;l.renderOrder=10;l.visible=false;sc.add(l);o={l,g,pos,n};ORBL.set(m.id,o)}return o}
@@ -3849,26 +3863,33 @@ function tossOrb(m,t,dt,R,L,air){
  try{orbDraw(m,t,mu,R,air);if(!((t._sc=(t._sc||0)+1)%10))orbStat(t,mu,R)}catch(e){console.warn('orbit line',e)}
  return true}
 // toss physics: a released model is a free object (gravity, air drag, bounce, tumble) until it comes to rest
-function tossStep(m,dt){const t=m.tos;if(!t||t.held||!m.sz)return;dt=Math.min(dt||0,.05);if(dt<=0)return;
+const TMUS=.7,TMUK=.5;/* v277: static / sliding friction against the ground for the wind push */
+function tossStep(m,dt){const t=m.tos;if(!t||t.held||!m.sz)return;dt=Math.min(dt||0,.05)*tossClk();if(dt<=0)return;tossPk();
  const R=B[S.body][0],L=Math.max(Math.max(m.sz[0],m.sz[2])*m.baseScale*m.scale/100,1e-6),air=!!B[S.body][1];
  if(tossOrb(m,t,dt,R,L,air))return;
- const g=(GSM[S.body]||9.81)/1000*Math.max(1,L*1000/2.5),n=Math.max(1,Math.ceil(dt/.01)),hs=dt/n;
+ const g0=(GSM[S.body]||9.81)/1000,gm=Math.max(1,L*1000/2.5),Om=spinW(),n=Math.max(1,Math.min(240,Math.ceil(dt/.01))),hs=dt/n;
+ let blow=false;/* v277: the wind at the ground is strong enough to beat static friction: the model keeps sliding downwind and never settles */
+ if(air){const W=tossWind(m.lat,Math.max(0,m.alt)),rho=tossRho(Math.max(0,m.alt));blow=TDRAG*rho*W*W/L>TMUS*gSpin(m.lat,0)*gm}
+ if(blow&&t.h<=0){let wet=false;try{wet=AST.isWater(m.lat,m.lon)}catch(e){}if(wet){m.tos=null;try{modPersist()}catch(e){}return}}
  for(let i=0;i<n;i++){
-  const cl=Math.max(.05,Math.cos(m.lat));
+  const cl=Math.max(.05,Math.cos(m.lat)),sl=Math.sin(m.lat),c0=Math.cos(m.lat);
   m.lat=Math.max(-1.5,Math.min(1.5,m.lat+t.vN*hs/R));m.lon+=t.vE*hs/(R*cl);if(m.lon>Math.PI)m.lon-=2*Math.PI;else if(m.lon<-Math.PI)m.lon+=2*Math.PI;
+  /* v277: rotating-frame forces. Gravity is lessened by the spin (most at the equator, never below a tenth), and Coriolis turns the path (right in the north, left in the south) */
+  const g=gSpin(m.lat,t.h)*gm;
+  if(Om>0){const aE=2*Om*(sl*t.vN-c0*t.vU),aN=-2*Om*sl*t.vE,aU=2*Om*c0*t.vE;t.vE+=aE*hs;t.vN+=aN*hs;t.vU+=aU*hs}
   t.h+=t.vU*hs;t.vU-=g*hs;
-  if(air){const rho=tossRho(t.h+Math.max(0,m.alt));if(rho>0){const k=Math.exp(-TDRAG*rho*Math.sqrt(t.vE*t.vE+t.vN*t.vN+t.vU*t.vU)/L*hs);t.vE*=k;t.vN*=k;t.vU*=k}}
+  if(air){const H=t.h+Math.max(0,m.alt),rho=tossRho(H);if(rho>0){/* v277: drag works on the speed through the AIR, so the wind carries the model */const W=tossWind(m.lat,H),rE=t.vE-W,k=Math.exp(-TDRAG*rho*Math.sqrt(rE*rE+t.vN*t.vN+t.vU*t.vU)/L*hs);t.vE=W+rE*k;t.vN*=k;t.vU*=k}}
   if(t.w.lengthSq()>1e-8){_tax.copy(t.w);const wl=_tax.length();_tq.setFromAxisAngle(_tax.divideScalar(wl),wl*hs);t.q.premultiply(_tq)}
   if(t.h<=0){t.h=0;
    const impactSpeed=Math.max(0,-t.vU);
    if(m.builtin==='rainbow-rift'&&impactSpeed>(window.__riftImpactK||1)*Math.max(L*6,Math.sqrt(2*g*L*4))){try{window.__rainbowRiftImpact&&window.__rainbowRiftImpact(m)}catch(e){console.warn('rainbow rift impact',e)}m.tos=null;return}
    if(m.builtin==='stellar-core'&&impactSpeed>Math.max(g*.12,L*.6)){let boom=false;try{boom=!!(window.__stellarImpact&&window.__stellarImpact(m,impactSpeed/Math.max(L,1e-6)))}catch(err){console.warn('stellar impact',err)}if(boom)return}
    if(t.vU<-Math.max(g*.12,L*.6)){let wt=false;try{wt=AST.tossImpact(m,AST.isWater(m.lat,m.lon)?-t.vU/Math.sqrt(Math.max(1,L*1000/2.5)):-t.vU,L,m.lat,m.lon)===2}catch(e){console.warn('toss impact',e);try{toast('Impact error: '+e.message,4000)}catch(_){}}t.wet=wt;t.vU=-t.vU*(wt?.03:.35);t.vE*=wt?.5:.8;t.vN*=wt?.5:.8;t.w.multiplyScalar(wt?.4:.7)}else t.vU=0;
-   const f=Math.exp(-(t.wet?9:3.5)*hs);t.vE*=f;t.vN*=f;t.w.multiplyScalar(Math.exp(-2.5*hs));
+   if(blow&&!t.wet){const sp=Math.hypot(t.vE,t.vN),d=TMUK*g*hs;if(sp<=d){t.vE=0;t.vN=0}else{const k=1-d/sp;t.vE*=k;t.vN*=k}}else{const f=Math.exp(-(t.wet?9:3.5)*hs);t.vE*=f;t.vN*=f}t.w.multiplyScalar(Math.exp(-2.5*hs));
    t.q.slerp(_tI,1-Math.exp(-3*hs))}
  }
- const sp=Math.hypot(t.vE,t.vN),onG=t.h<=0&&Math.abs(t.vU)<g*hs*2;
- if(onG&&sp<.35*L&&t.w.length()<.6){t.rest=(t.rest||0)+dt;t.q.slerp(_tI,1-Math.exp(-10*dt));
+ const sp=Math.hypot(t.vE,t.vN),onG=t.h<=0&&Math.abs(t.vU)<g0*gm*hs*2;
+ if(onG&&!blow&&sp<.35*L&&t.w.length()<.6){t.rest=(t.rest||0)+dt;t.q.slerp(_tI,1-Math.exp(-10*dt));
   if(t.rest>.3&&2*Math.acos(Math.min(1,Math.abs(t.q.w)))<.02){m.tos=null;try{modPersist()}catch(e){}}}
  else t.rest=0}
 /* v102: resting surface models follow the slope of the ground under them. They used to stay perfectly level and were only lifted by the height at their centre, so on steep bump-map relief the downhill wheels hung in the air. Ground is sampled at four points around the footprint with the same latched height the model lift uses, a plane is fitted, and the model is tilted onto it (smoothed, capped at ~57 degrees). */
@@ -3894,7 +3915,13 @@ function modSlopeQ(m,dt){
  if(Math.abs(m._slE)<1e-4&&Math.abs(m._slN)<1e-4)return null;
  _slEa.set(-so,0,-co);_slNa.set(-sl*co,cl,sl*so);
  _slQa.setFromAxisAngle(_slEa,m._slE);_slQb.setFromAxisAngle(_slNa,m._slN);return _slQc.copy(_slQb).multiply(_slQa)}
-function modTick(dt){try{orbSweep()}catch(e){}if(MODFX){try{MODFX.tick(dt)}catch(e){console.warn('modfx tick',e)}}for(const m of MOD.items){if(m.mixer&&dt&&m.visible&&!m.destroyed)m.mixer.update(dt);if(m.mode==='surface'){if(m.tos)tossStep(m,dt);const fxq=MODFX?MODFX.pose(m,dt):null;let slq=null;const driveAir=typeof DRIVE!=='undefined'&&DRIVE.on&&DRIVE.car===m&&DRIVE.airborne;if(!driveAir&&!m.tos&&!(m.fx&&(m.fx.wk>.02||m.fx.sinking))){try{slq=modSlopeQ(m,dt)}catch(_e){slq=null}}else{m._slE=undefined;m._slX=0;m._slXs=0}m.group.position.copy(modAnchor(m));m.group.quaternion.copy(P.quaternion);/* v103: the slope tilt is a planet-frame rotation, so it goes BEFORE the upright/float pose (the built-in car has float+upright on by default, which made v102 skip it) */if(slq)m.group.quaternion.multiply(slq);if(fxq)m.group.quaternion.multiply(fxq);if(m.tos&&m.tos.q)m.group.quaternion.multiply(m.tos.q);m.group.quaternion.multiply(m.localQ)}else{if(!m.orbitPoint){m.orbitPoint=new V();m.orbitPoint.copy(modAnchor(m));m.orbitQ.copy(P.quaternion).multiply(m.localQ)}m.group.position.copy(m.orbitPoint);m.group.quaternion.copy(m.orbitQ)}}modLight();if(window.__stellarTick)window.__stellarTick(dt)}
+/* v277: a model standing on the ground starts sliding when the wind's push beats its static friction (a 4 m car needs about 120 m/s of wind in Earth air) */
+function windPush(m,dt){if(!m.sz||m.destroyed||m.sunk||!B[S.body][1]||!(dt>0)||!S.ar)return;m._wpT=(m._wpT||0)-dt;if(m._wpT>0)return;m._wpT=.25;
+ if(typeof DRIVE!=='undefined'&&DRIVE.on&&DRIVE.car===m)return;if(m.fx&&(m.fx.wk>.02||m.fx.sinking))return;
+ tossPk();const L=Math.max(Math.max(m.sz[0],m.sz[2])*m.baseScale*m.scale/100,1e-6),H=Math.max(0,m.alt),W=tossWind(m.lat,H),rho=tossRho(H),g=gSpin(m.lat,0)*Math.max(1,L*1000/2.5);
+ if(!(TDRAG*rho*W*W/L>TMUS*g))return;try{if(AST.isWater(m.lat,m.lon))return}catch(e){}
+ m.tos={h:0,vE:0,vN:0,vU:0,q:new T.Quaternion(),w:new V(),rest:0}}
+function modTick(dt){try{orbSweep()}catch(e){}if(MODFX){try{MODFX.tick(dt)}catch(e){console.warn('modfx tick',e)}}for(const m of MOD.items){if(m.mixer&&dt&&m.visible&&!m.destroyed)m.mixer.update(dt);if(m.mode==='surface'){if(m.tos)tossStep(m,dt);else windPush(m,dt);const fxq=MODFX?MODFX.pose(m,dt):null;let slq=null;const driveAir=typeof DRIVE!=='undefined'&&DRIVE.on&&DRIVE.car===m&&DRIVE.airborne;if(!driveAir&&!m.tos&&!(m.fx&&(m.fx.wk>.02||m.fx.sinking))){try{slq=modSlopeQ(m,dt)}catch(_e){slq=null}}else{m._slE=undefined;m._slX=0;m._slXs=0}m.group.position.copy(modAnchor(m));m.group.quaternion.copy(P.quaternion);/* v103: the slope tilt is a planet-frame rotation, so it goes BEFORE the upright/float pose (the built-in car has float+upright on by default, which made v102 skip it) */if(slq)m.group.quaternion.multiply(slq);if(fxq)m.group.quaternion.multiply(fxq);if(m.tos&&m.tos.q)m.group.quaternion.multiply(m.tos.q);m.group.quaternion.multiply(m.localQ)}else{if(!m.orbitPoint){m.orbitPoint=new V();m.orbitPoint.copy(modAnchor(m));m.orbitQ.copy(P.quaternion).multiply(m.localQ)}m.group.position.copy(m.orbitPoint);m.group.quaternion.copy(m.orbitQ)}}modLight();if(window.__stellarTick)window.__stellarTick(dt)}
 const _mls=new V,_mlp=new V,_mlu=new V,_mlc=new T.Color(),_mlw=new T.Color(1,.5,.24),_mlh=new T.Color(),_mlx=new V,_mla=new V,_mlg=new T.Color(),_mlq=new T.Color(0xffe2c0);
 const msstep=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 /* v195: the sky is a real light on models. Its colour is the body's own (Earth blue, Mars butterscotch, Venus amber), it thins with the model's altitude, and the dome, the sun-side glow and the twilight bands are all aligned to the model's local up and the sun's azimuth instead of world +Y. */
