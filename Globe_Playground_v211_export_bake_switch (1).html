@@ -8488,8 +8488,8 @@ window.__modStage=(root,name)=>new Promise(res=>{
 #smePick .sme-act button{flex:1 1 150px;min-height:44px;border-radius:10px;border:1px solid #3b5b9c;background:#13234a;color:#e6efff;font-weight:600;font-size:14px;cursor:pointer}
 #smePick .sme-act button.pri{background:linear-gradient(135deg,#0e7490,#1d4ed8);border-color:#38bdf8}
 #smePick .sme-info{padding:0 16px 8px;font-size:12px;color:#8aa0c8;line-height:1.4}
-#smeList{overflow:auto;padding:4px 12px 16px;display:grid;grid-template-columns:1fr;gap:8px;-webkit-overflow-scrolling:touch}
-.sme-it{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #223666;border-radius:12px;background:#101d3d}
+#smeList{overflow:auto;padding:4px 12px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;-webkit-overflow-scrolling:touch}
+.sme-it{min-width:0;display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #223666;border-radius:12px;background:#101d3d}
 .sme-it.use{cursor:pointer}.sme-it.use:active{background:#17306a}
 .sme-th{flex:0 0 84px;height:48px;border-radius:8px;overflow:hidden;background:repeating-conic-gradient(#1b2748 0 25%,#142040 0 50%) 0 0/12px 12px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#6f86b5}
 .sme-th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -8556,7 +8556,19 @@ async function renderPick(){
  const tot=a.reduce((s,x)=>s+(x.size||0),0);let est='';try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(e&&e.quota)est=' · browser storage '+mb(e.usage||0)+' of '+mb(e.quota)}}catch(e){}
  info.textContent=a.length+' collected map'+(a.length===1?'':'s')+' · '+mb(tot)+est+(pickLayer==null?'':' · tap a map to use it on this layer');
  list.innerHTML=a.map(x=>'<div class="sme-it'+(pickLayer==null?'':' use')+'" data-id="'+esc(x.id)+'"><div class="sme-th" data-th="'+esc(x.id)+'">'+(x.th?'':'no preview')+'</div><div class="sme-meta"><b>'+esc(x.name)+'</b><small>'+esc(x.label||'Map')+(x.w?' · '+x.w+'×'+x.h:'')+' · '+mb(x.size||0)+'</small></div><button type="button" class="sme-ico" data-a="ren" aria-label="Rename">✏️</button><button type="button" class="sme-ico" data-a="del" aria-label="Delete">🗑</button></div>').join('');
+ fixPrev(a,list);
  for(const x of a){if(!x.th)continue;get(PFX+x.id+':t').then(b=>{if(!b)return;const el=list.querySelector('[data-th="'+x.id+'"]');if(!el||q('smeList')!==list)return;const u=URL.createObjectURL(b);urls.push(u);el.textContent='';const im=new Image();im.src=u;im.alt='';el.appendChild(im)})}}
+/* v274: maps whose list entry was lost (shown as Recovered / no preview) get their label, size and preview back, one at a time */
+let fixing=0;async function fixPrev(a,list){if(fixing)return;fixing=1;let ch=0;try{for(const x of a)if(!x.th){const t=list.querySelector('[data-th="'+x.id+'"]');if(t&&!t.querySelector('img'))t.textContent='making preview…'}for(const x of a){if(x.th&&x.label!=='Recovered')continue;if(q('smeList')!==list||pick.style.display!=='flex')break;
+  if(x.label==='Recovered'){x.label=String(x.name||'Map').split(' · ')[0].replace(/\s*\(\d+\)$/,'')||'Map';ch=1}
+  let tb=null;if(!x.th){try{const t0=await dbopRaw('get',PFX+x.id+':t');if(t0 instanceof Blob&&t0.size)tb=t0}catch(e){}}const b=(!tb||!x.w)?await get(PFX+x.id):null;
+  if(b&&!x.w){try{const hd=new DataView(await b.slice(0,24).arrayBuffer());if(hd.byteLength>=24&&hd.getUint32(0)===0x89504E47){x.w=hd.getUint32(16);x.h=hd.getUint32(20);ch=1}}catch(e){}}
+  if(!x.th&&!tb&&b){tb=await mkThumb(b);if(tb){try{await put(PFX+x.id+':t',tb)}catch(e){}}}
+  if(!x.th&&tb){x.th=true;ch=1}
+  const el=list.querySelector('[data-id="'+x.id+'"]');if(el){const sm=el.querySelector('.sme-meta small');if(sm)sm.textContent=(x.label||'Map')+(x.w?' · '+x.w+'×'+x.h:'')+' · '+mb(x.size||0);
+   const th=el.querySelector('.sme-th');if(th&&tb&&!th.querySelector('img')){const u=URL.createObjectURL(tb);urls.push(u);th.textContent='';const im=new Image();im.src=u;im.alt='';th.appendChild(im)}}
+  if(ch){ch=0;const cur=loadIdx();saveIdx(cur.map(y=>y.id===x.id?x:y))}
+  await new Promise(r=>setTimeout(r,30))}}catch(e){}finally{fixing=0}}
 async function onListClick(e){
  const it=e.target.closest('.sme-it');if(!it)return;const id=it.dataset.id,a=loadIdx(),x=a.find(v=>v.id===id);if(!x)return;
  const act=e.target.closest('.sme-ico');
